@@ -1,17 +1,18 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve the word classifier rejection/calibration and neutral-capability policy.
-# Owner: Bavly.
-# Expected inputs: Finite raw outputs, exact logits/probabilities semantics, approved
-#   validation-selected thresholds/calibration and quality evidence.
-# Expected outputs: Future supported usable prediction or explicit no-result with defensible
-#   neutral semantics.
-# Responsibilities: Separate score/margin/quality/rejection decisions from backend
-#   eligibility/commit authority; freeze policy/version with artifact.
-# Connections: predict.py, evaluate.py, owner configs and Ali adapter/recognition gate.
-# Future implementation: Implement deterministic decision math only after validated operating
-#   point and shared score translation agreement.
-# Rules and limitations: No backend transcript state machine, softmax twice, score as accuracy
-#   or neutral=true from low score/no hand; automatic boundaries need independent evidence.
-# Expected tests or acceptance: Score boundaries/nonfinite/wrong-output vectors rejected;
-#   acceptance/coverage/negative evaluation documented; no policy change without version and
-#   affected event tests.
+"""Version 1 deterministic recognition decision."""
+
+import math
+import numpy as np
+
+
+def decide(probabilities, classes, minimum_confidence=0.60):
+    probabilities = np.asarray(probabilities, dtype=np.float64)
+    if probabilities.ndim != 1 or probabilities.size != len(classes):
+        raise ValueError("probabilities must match the class map")
+    if not np.all(np.isfinite(probabilities)):
+        return "not sure", [], None
+
+    order = np.argsort(probabilities)[::-1]
+    top = [(classes[index], float(probabilities[index])) for index in order[:3]]
+    if top and top[0][1] >= minimum_confidence:
+        return top[0][0], top, top[0][1]
+    return "not sure", top, top[0][1] if top else None

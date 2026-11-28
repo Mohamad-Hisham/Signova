@@ -1,17 +1,35 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve side-effect-free word inference from a trusted frozen release.
-# Owner: Bavly.
-# Expected inputs: Approved artifact/model instance, class map/decision recipe and ordered
-#   sequences, timestamps, true lengths/presence masks and verified boundary context.
-# Expected outputs: Future usable/rejected recognition evidence and safe diagnostics, never
-#   transcript changes.
-# Responsibilities: Invoke exact deterministic preprocessing/architecture/decision policy,
-#   validate finite outputs/class mapping and respect evaluated live-window capability and
-#   resettable per-stream state.
-# Connections: model.py, preprocessing.py, decision.py and backend/app/models/word.py.
-# Future implementation: Expose the agreed owner package predictor; exact callable/reset context
-#   and null-score translation await contract acceptance.
-# Rules and limitations: Do not import train.py, train/download/save user inputs, emit
-#   candidate/item IDs, mutate transcript or synthesize neutral from uncertainty.
-# Expected tests or acceptance: Golden labels/rejections/parity match tolerances; invalid
-#   input/runtime unavailable safe; simultaneous streams do not share trackers/hidden state.
+"""Side-effect-free inference wrapper for a frozen Version 1 checkpoint."""
+
+import numpy as np
+import torch
+
+from .decision import decide
+from .model import load_model
+from .preprocessing import prepare_features
+
+
+class WordPredictor:
+    def __init__(self, checkpoint_path, device="cpu", minimum_confidence=0.60):
+        self.model, self.checkpoint = load_model(checkpoint_path, device)
+        self.device = device
+        self.classes = list(self.checkpoint["classes"])
+        self.minimum_confidence = minimum_confidence
+
+    def predict(self, joints, presence):
+        features = prepare_features(
+            np.asarray(joints, dtype=np.float32),
+            np.asarray(presence, dtype=bool),
+        )
+        batch = torch.from_numpy(features)[None].to(self.device)
+        with torch.no_grad():
+            probabilities = torch.softmax(self.model(batch), dim=1)[0].cpu().numpy()
+        label, top3, score = decide(
+            probabilities,
+            self.classes,
+            self.minimum_confidence,
+        )
+        return {
+            "label": label,
+            "top3": top3,
+            "score": score,
+        }
