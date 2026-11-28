@@ -2,7 +2,7 @@
 
 Owner: **Bavly**.
 
-Comment-only dataset, model, training, evaluation, prediction, export, preprocessing and decision modules.
+Version 1 dataset, model, training, evaluation, prediction, export, preprocessing and decision modules.
 
 | Boundary | Responsibility |
 |---|---|
@@ -15,12 +15,12 @@ Comment-only dataset, model, training, evaluation, prediction, export, preproces
 
 | Entry | Purpose |
 |---|---|
-| [dataset.py](dataset.py) | Reserve the word model-specific loader for Basil approved immutable releases. |
-| [decision.py](decision.py) | Reserve the word classifier rejection/calibration and neutral-capability policy. |
-| [evaluate.py](evaluate.py) | Reserve word scientific evaluation, rejection coverage and target-runtime benchmarks. |
-| [export.py](export.py) | Reserve optional word inference export and complete versioned package assembly. |
-| [model.py](model.py) | Reserve the independent word model architecture definition used by training and inference. |
-| [predict.py](predict.py) | Reserve side-effect-free word inference from a trusted frozen release. |
-| [preprocessing.py](preprocessing.py) | Reserve the exact deterministic word training-evaluation-serving input recipe. |
-| [train.py](train.py) | Reserve offline word training and controlled validation checkpoint selection. |
+| [dataset.py](dataset.py) | Clip dataset and train/evaluation sample selection. |
+| [decision.py](decision.py) | Top-class and minimum-confidence rejection policy. |
+| [evaluate.py](evaluate.py) | Leave-one-signer-out and confusion-matrix helpers. |
+| [export.py](export.py) | PyTorch checkpoint assembly. |
+| [model.py](model.py) | Independent temporal word model architecture and checkpoint loader. |
+| [predict.py](predict.py) | Side-effect-free checkpoint inference wrapper. |
+| [preprocessing.py](preprocessing.py) | MediaPipe extraction, normalization and 322-feature recipe. |
+| [train.py](train.py) | Offline training folds and probability prediction. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |

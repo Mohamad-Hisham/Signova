@@ -1,17 +1,43 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve word scientific evaluation, rejection coverage and target-runtime benchmarks.
-# Owner: Bavly.
-# Expected inputs: Frozen predictor/map/recipe, independent labeled protocol, negative examples
-#   and annotated live event sequences.
-# Expected outputs: Future sample-ID predictions, per-class metrics, group support,
-#   acceptance/negative results and latency/memory reports.
-# Responsibilities: Declare populations/denominators/test exposure; measure clip classification
-#   separately from one-to-one matched live commits, misses, duplicates and completion latency.
-# Connections: predict.py, decision.py, reports, Basil grouping/exposure audit and Hisham
-#   acceptance.
-# Future implementation: Implement measured evaluation with fixed class order and approved
-#   group-aware uncertainty where feasible.
-# Rules and limitations: No fabricated accuracy/counts, test-driven retuning disguised as final
-#   evidence, or synthetic software tests claimed as recognition quality.
-# Expected tests or acceptance: Metric denominators/undefined cases correct; final runtime
-#   rather than earlier checkpoint evaluated; hardware/version and limitations included.
+"""Leave-One-Signer-Out and confusion-matrix evaluation for Version 1."""
+
+import numpy as np
+
+from .dataset import ClipDataset
+from .train import predict, train_fold
+
+
+def run_leave_one_signer_out(clips, signs, signers, sign_ids, epochs=40, device=None):
+    sign_to_index = {sign: index for index, sign in enumerate(sign_ids)}
+    keep = np.array([index for index, sign in enumerate(signs) if sign in sign_to_index])
+    labels = np.array([sign_to_index[signs[index]] for index in keep])
+    held_signers = np.array([signers[index] for index in keep])
+    predictions = np.zeros(len(keep), dtype=int)
+
+    for held_signer in sorted(set(held_signers.tolist())):
+        test_indices = held_signers == held_signer
+        train_indices = ~test_indices
+        model = train_fold(
+            clips,
+            keep[train_indices],
+            labels[train_indices],
+            len(sign_ids),
+            epochs=epochs,
+            device=device,
+        )
+        test_dataset = ClipDataset(
+            clips,
+            keep[test_indices],
+            labels[test_indices],
+            train=False,
+        )
+        predictions[test_indices] = predict(model, test_dataset).argmax(axis=1)
+
+    return keep, labels, held_signers, predictions
+
+
+def confusion_matrix(true_labels, predicted_labels, class_count):
+    matrix = np.zeros((class_count, class_count), dtype=np.int64)
+    for true, predicted in zip(true_labels, predicted_labels):
+        if 0 <= true < class_count and 0 <= predicted < class_count:
+            matrix[true, predicted] += 1
+    return matrix

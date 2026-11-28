@@ -1,19 +1,51 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve the word model-specific loader for Basil approved immutable releases.
-# Owner: Bavly.
-# Expected inputs: Frozen manifests, semantic IDs mapped to explicit class indices, ordered
-#   sequences, timestamps, true lengths/presence masks and verified boundary context.
-# Expected outputs: Future validated batches with exact owner-approved shape/dtype/labels and
-#   sample lineage.
-# Responsibilities: Resolve safe relative paths, enforce verified labels and split lineage,
-#   apply each representation transform once; preserve time order, trailing lengths and interior
-#   presence separately.
-# Connections: Basil data/manifests and recipes, owner configs/tests/reports, and the dedicated
-#   Ali word adapter.
-# Future implementation: Implement a receiver-approved loader and first-batch demonstration
-#   after the input contract is frozen.
-# Rules and limitations: No arbitrary frame labels, signer leakage, invented class count,
-#   training augmentation on evaluation or unapproved data access.
-# Expected tests or acceptance: Fresh train/validation batches match recipe/labels;
-#   unsafe/missing paths, stale recipes, wrong dtype and nonmonotonic timestamps/masks fail
-#   before training.
+"""Version 1 clip dataset built from extracted joints and presence masks."""
+
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+
+from .preprocessing import (
+    SEQ_LEN,
+    augment,
+    build_features,
+    normalize,
+    resample_idx,
+)
+
+
+class ClipDataset(Dataset):
+    def __init__(self, clips, indices, labels, train=False):
+        self.clips = clips
+        self.indices = np.asarray(indices, dtype=int)
+        self.labels = np.asarray(labels, dtype=int)
+        self.train = train
+        if len(self.indices) != len(self.labels):
+            raise ValueError("indices and labels must have the same length")
+
+    def __len__(self):
+        return len(self.indices)
+
+    def __getitem__(self, position):
+        joints, presence = self.clips[int(self.indices[position])]
+        joints = normalize(joints, presence)
+        presence = presence.copy()
+        rng = np.random.default_rng()
+
+        if self.train and len(joints) >= 12:
+            start, end = rng.integers(0, 3, 2)
+            joints = joints[start:len(joints) - end]
+            presence = presence[start:len(presence) - end]
+
+        selected = resample_idx(
+            len(joints),
+            SEQ_LEN,
+            rng if self.train else None,
+            0.5 if self.train else 0.0,
+        )
+        joints = joints[selected]
+        presence = presence[selected]
+        if self.train:
+            joints, presence = augment(joints, presence, rng)
+
+        features = build_features(joints, presence)
+        return torch.from_numpy(features), int(self.labels[position])
