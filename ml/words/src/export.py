@@ -1,16 +1,23 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve optional word inference export and complete versioned package assembly.
-# Owner: Bavly.
-# Expected inputs: Evaluated checkpoint, explicit architecture/map/recipe/policy and
-#   target-runtime requirements.
-# Expected outputs: Future immutable trusted artifact with manifest paths/checksums, parity
-#   evidence and integration reference.
-# Responsibilities: Keep framework reference and optimized/exported candidates separate; verify
-#   names/dtypes/axes, raw numerical tolerance and accepted/rejected behavior.
-# Connections: model.py, predict.py, evaluate.py, reports and artifacts/words/.
-# Future implementation: Export only when justified and supported; trusted PyTorch runtime may
-#   be the simpler accepted first handoff.
-# Rules and limitations: No actual export/weights now, default mandatory ONNX, silent
-#   padding/length changes, fake manifests or in-place release replacement.
-# Expected tests or acceptance: Future runtime warmup/golden/full decision parity, target
-#   hardware latency/memory and immutable file hashes pass before promotion.
+"""Build a Version 1 PyTorch checkpoint package."""
+
+import torch
+
+from .preprocessing import FEATURE_DIM, PAD, REST_Y, SEQ_LEN
+
+
+def save_checkpoint(model, path, classes, sign_ids, test_accuracy,
+                    rest_y=REST_Y, pad=PAD, hidden=96, dropout=0.4):
+    checkpoint = {
+        "state_dict": {name: value.cpu() for name, value in model.state_dict().items()},
+        "classes": list(classes),
+        "sign_ids": list(sign_ids),
+        "hid": hidden,
+        "p": dropout,
+        "feature_dim": FEATURE_DIM,
+        "seq_len": SEQ_LEN,
+        "rest_y": float(rest_y),
+        "pad": int(pad),
+        "test_acc": float(test_accuracy),
+    }
+    torch.save(checkpoint, path)
+    return checkpoint

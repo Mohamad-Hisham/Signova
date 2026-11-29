@@ -1,17 +1,55 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve the independent word model architecture definition used by training and
-#   inference.
-# Owner: Bavly.
-# Expected inputs: Approved task/class map, representation contract and owner experiment
-#   configuration.
-# Expected outputs: Future model structure and declared output semantics matching immutable
-#   checkpoint/export.
-# Responsibilities: Keep architecture construction separate from training entrypoints; encode
-#   temporal order and required context without pretending a window classifier is a segmenter.
-# Connections: dataset.py, train.py, predict.py, export.py and owner requirements/configs.
-# Future implementation: Define the smallest evidence-supported architecture after
-#   baseline/input review; no architecture is chosen by this scaffold.
-# Rules and limitations: No weights, imports, layers or classifier now; do not combine
-#   alphabet/word classes or hardcode illustrative dimensions.
-# Expected tests or acceptance: Future checkpoint reload matches exact architecture/output
-#   count; shape/finite tests and runtime parity independent of training execution.
+"""Version 1 Arabic word temporal classifier."""
+
+import torch
+import torch.nn as nn
+
+from .preprocessing import FEATURE_DIM
+
+
+class ArSLNet(nn.Module):
+    def __init__(self, in_dim=FEATURE_DIM, n_cls=20, hid=128, p=0.3):
+        super().__init__()
+        self.register_buffer("mu", torch.zeros(in_dim))
+        self.register_buffer("sd", torch.ones(in_dim))
+        self.input = nn.Sequential(
+            nn.Linear(in_dim, hid),
+            nn.GELU(),
+            nn.Dropout(p),
+        )
+        self.conv = nn.Sequential(
+            nn.Conv1d(hid, hid, 5, padding=2),
+            nn.BatchNorm1d(hid),
+            nn.GELU(),
+            nn.Dropout(p),
+        )
+        self.lstm = nn.LSTM(
+            hid,
+            hid,
+            num_layers=2,
+            batch_first=True,
+            bidirectional=True,
+            dropout=p,
+        )
+        self.attention = nn.Linear(2 * hid, 1)
+        self.head = nn.Sequential(
+            nn.Dropout(p),
+            nn.Linear(2 * hid, n_cls),
+        )
+
+    def forward(self, features):
+        hidden = self.input((features - self.mu) / self.sd)
+        hidden = hidden + self.conv(hidden.transpose(1, 2)).transpose(1, 2)
+        sequence, _ = self.lstm(hidden)
+        weights = torch.softmax(self.attention(sequence), dim=1)
+        return self.head((sequence * weights).sum(dim=1))
+
+
+def load_model(path, device="cpu"):
+    checkpoint = torch.load(path, map_location=device)
+    model = ArSLNet(
+        n_cls=len(checkpoint["classes"]),
+        hid=checkpoint.get("hid", 128),
+        p=checkpoint.get("p", 0.3),
+    )
+    model.load_state_dict(checkpoint["state_dict"])
+    return model.to(device).eval(), checkpoint
