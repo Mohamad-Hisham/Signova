@@ -16,6 +16,7 @@ Offline source, manifest, label, preparation, script, audit and ignored payload 
 | Entry | Purpose |
 |---|---|
 | [configs/](configs/README.md) | Future separate alphabet/word preparation and split-rule specifications. |
+| [dashboard/](dashboard/index.html) | Interactive bilingual Data Engineering Hub & EDA Dashboard with MediaPipe landmark explorer. |
 | [features/](features/README.md) | Ignored owner-specific extracted tensors/features with timing and masks. |
 | [interim/](interim/README.md) | Ignored quarantine and source-preserving intermediate derivatives. |
 | [labels/](labels/README.md) | Stable semantic-label and review/version rules. |

@@ -15,6 +15,8 @@ Offline inventory, cleaning, splitting, release validation and packaging placeho
 
 | Entry | Purpose |
 |---|---|
+| [build_eda_letters.py](build_eda_letters.py) | Generates the Track 1 Alphabet EDA notebook with embedded real figures and data metrics. |
+| [build_eda_words.py](build_eda_words.py) | Generates the Track 2 KArSL-100 Words EDA notebook with embedded real video analysis and LOSO metrics. |
 | [build_manifests.py](build_manifests.py) | Reserve stable sample/asset/annotation and safe release manifest assembly. |
 | [clean.py](clean.py) | Reserve source-preserving reviewed photo/video cleaning and quarantine. |
 | [inventory.py](inventory.py) | Reserve source intake and photo/video inventory without altering originals. |

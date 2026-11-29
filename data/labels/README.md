@@ -15,6 +15,8 @@ Stable semantic-label and review/version rules.
 
 | Entry | Purpose |
 |---|---|
+| [arabic_alphabet_32.json](arabic_alphabet_32.json) | Standardized 32-class Arabic alphabet mapping with Unicode characters and aliases. |
+| [karsl_100_vocab.json](karsl_100_vocab.json) | 100-word KArSL vocabulary catalogue, including 31 focused medical/daily signs. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
 
 ## Semantic versus model mapping

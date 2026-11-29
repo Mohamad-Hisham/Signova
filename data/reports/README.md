@@ -15,5 +15,7 @@ Audit/data-card/release/defect/lineage template documentation.
 
 | Entry | Purpose |
 |---|---|
-| [DATA_CARD.md](DATA_CARD.md) | Unfilled data card/audit/lineage template tied to the handbook full offline lifecycle. |
+| [DATA_CARD.md](DATA_CARD.md) | Official data card, release specifications, split metrics and data lineage. |
+| [EDA_AND_CLEANING_REPORT.md](EDA_AND_CLEANING_REPORT.md) | Multi-stage cleaning audit, quality quarantine rules, and model feedback loop. |
+| [eda/](eda/README.md) | Interactive Jupyter EDA notebooks with embedded real data and figures for Track 1 & Track 2. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |

@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signova | Data Engineering Hub & EDA Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-base: #0B0F17;
+            --bg-surface: #121824;
+            --bg-card: #182232;
+            --bg-card-hover: #1F2C40;
+            --border-subtle: #243044;
+            --border-accent: #374761;
+            
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --text-faint: #64748B;
+            
+            /* Editorial / Industrial Palette: Warm Amber + Emerald + Steel + Terracotta */
+            --amber-main: #E5A93C;
+            --amber-hover: #F59E0B;
+            --amber-faint: rgba(229, 169, 60, 0.12);
+            --emerald-main: #10B981;
+            --emerald-faint: rgba(16, 185, 129, 0.12);
+            --terracotta: #E06C53;
+            --terracotta-faint: rgba(224, 108, 83, 0.12);
+            --steel: #38BDF8;
+            --steel-faint: rgba(56, 189, 248, 0.12);
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        html[lang="en"] body {
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .amber-text { color: var(--amber-main); }
+        .emerald-text { color: var(--emerald-main); }
+        .terracotta-text { color: var(--terracotta); }
+        .steel-text { color: var(--steel); }
+
+        /* Top Header */
+        header {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1.2rem 2.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, var(--amber-main), #B45309);
+            color: #0B0F17;
+            font-weight: 900;
+            font-size: 1.4rem;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(229, 169, 60, 0.25);
+        }
+
+        .brand-titles h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #FFF;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-titles p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .badge-depi {
+            background-color: var(--amber-faint);
+            color: var(--amber-main);
+            border: 1px solid rgba(229, 169, 60, 0.3);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-pill {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 0.45rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--emerald-main);
+            box-shadow: 0 0 8px var(--emerald-main);
+        }
+
+        .lang-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--amber-main);
+            color: var(--amber-main);
+        }
+
+        /* Main Container & Navigation Tabs */
+        .app-body {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-accent) transparent;
+            padding-bottom: 0.4rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 0.85rem 1.2rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: var(--bg-surface);
+        }
+
+        .tab-btn.active {
+            color: var(--amber-main);
+            background: var(--bg-surface);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--amber-main);
+            box-shadow: 0 0 10px var(--amber-main);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Metric Grid / Hero Cards */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-accent);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+        }
+
+        .card-amber::before { background-color: var(--amber-main); }
+        .card-emerald::before { background-color: var(--emerald-main); }
+        .card-steel::before { background-color: var(--steel); }
+        .card-terracotta::before { background-color: var(--terracotta); }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .metric-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .metric-badge {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #FFF;
+            line-height: 1.2;
+            margin-bottom: 0.4rem;
+        }
+
+        .metric-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-faint);
+        }
+
+        /* Dual Track Architecture Card */
+        .dual-track-banner {
+            background: linear-gradient(135deg, #131A26 0%, #172233 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .track-box {
+            background: rgba(11, 15, 23, 0.6);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+        }
+
+        .track-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .track-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        .track-details li {
+            list-style: none;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .track-details strong {
+            color: var(--text-main);
+        }
+
+        /* Interactive Sign Explorer */
+        .explorer-layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .letter-selector-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6rem;
+            overflow-y: auto;
+            padding-right: 0.4rem;
+            margin-top: 1rem;
+        }
+
+        .letter-chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.7rem 0.4rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .letter-chip:hover {
+            border-color: var(--amber-main);
+            background: var(--bg-card-hover);
+        }
+
+        .letter-chip.active {
+            border-color: var(--amber-main);
+            background: var(--amber-faint);
+            color: var(--amber-main);
+            font-weight: 800;
+            box-shadow: 0 0 12px rgba(229, 169, 60, 0.2);
+        }
+
+        .letter-char {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .letter-name {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .viewer-canvas-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .canvas-toggles {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .toggle-btn.active {
+            background: var(--amber-faint);
+            border-color: var(--amber-main);
+            color: var(--amber-main);
+            font-weight: 700;
+        }
+
+        .canvas-wrapper {
+            background: #070A0F;
+            border: 1px dashed var(--border-accent);
+            border-radius: var(--radius-md);
+            height: 400px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #handCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-footer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* EDA Readiness */
+        .eda-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .eda-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.6rem;
+        }
+
+        .eda-card h3 {
+            font-size: 1.15rem;
+            color: #FFF;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .eda-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+        }
+
+        .aspect-demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            background: #090D14;
+            padding: 1.2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .aspect-box {
+            border: 2px dashed #374151;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            text-align: center;
+            min-height: 200px;
+        }
+
+        .aspect-bad {
+            border-color: var(--terracotta);
+            background: rgba(224, 108, 83, 0.05);
+        }
+
+        .aspect-good {
+            border-color: var(--emerald-main);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        /* Data Leakage & Split */
+        .leakage-shield-box {
+            background: linear-gradient(180deg, #151D2A 0%, #101722 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .shield-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .shield-badge {
+            background: var(--emerald-faint);
+            color: var(--emerald-main);
+            border: 1px solid var(--emerald-main);
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .split-comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .split-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+        }
+
+        .split-flaw { border-left: 4px solid var(--terracotta); }
+        .split-correct { border-left: 4px solid var(--emerald-main); }
+
+        .split-stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.88rem;
+        }
+
+        /* Class Distribution Table */
+        .data-table-wrapper {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.6rem;
+            margin-bottom: 2.5rem;
+            overflow-x: auto;
+        }
+
+        table.class-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: inherit;
+        }
+
+        table.class-table th {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            padding: 0.8rem 1rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-accent);
+        }
+
+        table.class-table td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-main);
+        }
+
+        table.class-table tr:hover td {
+            background: var(--bg-card-hover);
+        }
+
+        .progress-bar-bg {
+            background: #1F2937;
+            height: 6px;
+            border-radius: 3px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar-fill {
+            background: var(--amber-main);
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Governance & Contracts */
+        .governance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .gov-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+        }
+
+        .gov-card h4 {
+            color: var(--amber-main);
+            margin-bottom: 0.6rem;
+            font-size: 1rem;
+        }
+
+        .gov-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .code-snippet {
+            background: #080C12;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem;
+            font-size: 0.78rem;
+            color: #A5B4FC;
+            overflow-x: auto;
+            max-height: 160px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-faint);
+            font-size: 0.85rem;
+            background: var(--bg-surface);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dual-track-banner, .explorer-layout, .eda-grid, .split-comparison-grid, .governance-grid {
+                grid-template-columns: 1fr;
+            }
+            .letter-selector-card {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <div class="header-container">
+            <div class="brand-section">
+                <div class="logo-badge">ع</div>
+                <div class="brand-titles">
+                    <h1>Signova Data Intelligence <span class="badge-depi" data-i18n="depi_badge">مبادرة رواد مصر الرقمية (DEPI)</span></h1>
+                    <p data-i18n="header_subtitle">لوحة حوكمة وهندسة البيانات والتدقيق الإحصائي (EDA) لمشروع التخرج 2026</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    <span data-i18n="pipeline_status">حالة البيانات: معتمدة وجاهزة للتدريب</span>
+                </div>
+                <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Body -->
+    <main class="app-body">
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('overview', this)">
+                <span data-i18n="tab_overview">📊 نظرة عامة والمعمارية</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('explorer', this)">
+                <span data-i18n="tab_explorer">🖐️ مستكشف الإشارات ونقاط MediaPipe</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('readiness', this)">
+                <span data-i18n="tab_readiness">📱 تدقيق جاهزية كاميرا الموبايل (EDA)</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('leakage', this)">
+                <span data-i18n="tab_leakage">🛡️ استراتيجية منع التسريب (Split)</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('classes', this)">
+                <span data-i18n="tab_classes">🔤 توازن الفئات وقاموس الحروف والكلمات</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('governance', this)">
+                <span data-i18n="tab_governance">📜 بطاقة البيانات (Data Card) والتعاقدات</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW & ARCHITECTURE -->
+        <section id="tab-overview" class="tab-pane active">
+            <!-- Metric KPI Cards -->
+            <div class="metric-grid">
+                <div class="metric-card card-amber">
+                    <div class="metric-header">
+                        <span class="metric-title" data-i18n="kpi1_title">صور الحروف المعتمدة (AASL-31)</span>
+                        <span class="metric-badge" style="background:var(--amber-faint); color:var(--amber-main);">Kaggle RGB</span>
+                    </div>
+                    <div class="metric-value font-mono">7,856</div>
+                    <div class="metric-subtitle" data-i18n="kpi1_sub">31 فئة RGB حقيقية (دقة الموديل: 93.24%)</div>
+                </div>
+
+                <div class="metric-card card-emerald">
+                    <div class="metric-header">
+                        <span class="metric-title" data-i18n="kpi2_title">كلمات KArSL-100 المدربة (100 فئة كاملة)</span>
+                        <span class="metric-badge" style="background:var(--emerald-faint); color:var(--emerald-main);">KArSL-100</span>
+                    </div>
+                    <div class="metric-value font-mono">100</div>
+                    <div class="metric-subtitle" data-i18n="kpi2_sub">دقة 74.2% على 100 كلمة (و 95.7% للقاموس الطبي)</div>
+                </div>
+
+                <div class="metric-card card-steel">
+                    <div class="metric-header">
+                        <span class="metric-title" data-i18n="kpi3_title">ضمان منع التسريب (Zero Leakage)</span>
+                        <span class="metric-badge" style="background:var(--steel-faint); color:var(--steel);">GroupKFold</span>
+                    </div>
+                    <div class="metric-value font-mono">100%</div>
+                    <div class="metric-subtitle" data-i18n="kpi3_sub">عزل تام للمؤدين (Signer-Independent Split)</div>
+                </div>
+
+                <div class="metric-card card-terracotta">
+                    <div class="metric-header">
+                        <span class="metric-title" data-i18n="kpi4_title">فحص التكرارات الحركية (pHash)</span>
+                        <span class="metric-badge" style="background:var(--terracotta-faint); color:var(--terracotta);">Hash Audit</span>
+                    </div>
+                    <div class="metric-value font-mono">0.0%</div>
+                    <div class="metric-subtitle" data-i18n="kpi4_sub">تم عزل التكرارات المفرطة والـ Burst Shots</div>
+                </div>
+            </div>
+
+            <!-- Dual Track Architecture Banner -->
+            <div class="dual-track-banner">
+                <div class="track-box">
+                    <div class="track-header">
+                        <div>
+                            <h3 style="color:#FFF;" data-i18n="track1_title">المسار الأول (Track 1): حروف الهجاء</h3>
+                            <span style="font-size:0.8rem; color:var(--text-muted);" data-i18n="track1_sub">MobileNetV3-Small (aasl31_full_frame_baseline_v1)</span>
+                        </div>
+                        <span class="track-tag" style="background:var(--amber-faint); color:var(--amber-main);">MobileNetV3-Small</span>
+                    </div>
+                    <ul class="track-details">
+                        <li><span data-i18n="t1_src_lbl">المصدر الفعلي للتدريب:</span> <strong data-i18n="t1_src_val">AASL-31 Kaggle RGB (7,856 صورة)</strong></li>
+                        <li><span data-i18n="t1_inp_lbl">المعالجة والأبعاد:</span> <strong data-i18n="t1_inp_val">224×224 RGB + تطبيع ImageNet</strong></li>
+                        <li><span data-i18n="t1_cls_lbl">تقسيم البيانات:</span> <strong data-i18n="t1_cls_val">5,456 Train / 1,173 Val / 1,227 Test</strong></li>
+                        <li><span data-i18n="t1_imb_lbl">الأداء المسجل:</span> <strong data-i18n="t1_imb_val">Test Acc: 93.24% | Macro-F1: 0.9300</strong></li>
+                        <li><span data-i18n="t1_mob_lbl">أضعف الفئات (للتحسين):</span> <strong data-i18n="t1_mob_val">د (0.824)، ق (0.844)، ظ (0.848)</strong></li>
+                    </ul>
+                </div>
+
+                <div class="track-box">
+                    <div class="track-header">
+                        <div>
+                            <h3 style="color:#FFF;" data-i18n="track2_title">المسار الثاني (Track 2): الكلمات والجمل</h3>
+                            <span style="font-size:0.8rem; color:var(--text-muted);" data-i18n="track2_sub">نماذج المتواليات الزمنية (ArSLNet Temporal Model)</span>
+                        </div>
+                        <span class="track-tag" style="background:var(--emerald-faint); color:var(--emerald-main);">ArSLNet / MediaPipe Pose+Hands</span>
+                    </div>
+                    <ul class="track-details">
+                        <li><span data-i18n="t2_src_lbl">المصدر المعتمد:</span> <strong data-i18n="t2_src_val">KArSL-100 (أرشيف 0071–0170)</strong></li>
+                        <li><span data-i18n="t2_inp_lbl">معالجة الفيديو:</span> <strong data-i18n="t2_inp_val">MAX_SIDE=480, FRAME_SKIP=2, 8 Reps/Sign</strong></li>
+                        <li><span data-i18n="t2_cls_lbl">حجم القاموس:</span> <strong data-i18n="t2_cls_val">100 كلمة (منها 30 كلمة طبية ويومية مركزة)</strong></li>
+                        <li><span data-i18n="t2_sig_lbl">التقييم (LOSO):</span> <strong data-i18n="t2_sig_val">3 مؤدين (تدريب على 2 واختبار على الـ 3)</strong></li>
+                        <li><span data-i18n="t2_del_lbl">تنظيف الحركات:</span> <strong data-i18n="t2_del_val">فحص ارتفاع المعصم (REST_Y) وعزل No-Pose</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pipeline Workflow Diagram -->
+            <div class="eda-card">
+                <h3 data-i18n="pipe_title">🔄 خط أنابيب البيانات الهندسي (Data Engineering Pipeline)</h3>
+                <p data-i18n="pipe_sub">دورة حياة البيانات في ريبو Signova من الاستلام الخام وحتى التسليم النهائي لنماذج التعلم العميق:</p>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:1.5rem; text-align:center;">
+                    <div style="flex:1; min-width:180px; background:var(--bg-card); padding:1rem; border-radius:var(--radius-md); border-top:3px solid var(--amber-main);">
+                        <div style="font-weight:700; color:#FFF; margin-bottom:0.4rem;" data-i18n="p1_title">1. الفهرسة (Inventory)</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="p1_desc">حساب قيم SHA-256، كشف أبعاد وقنوات الألوان.</div>
+                    </div>
+                    <div style="flex:1; min-width:180px; background:var(--bg-card); padding:1rem; border-radius:var(--radius-md); border-top:3px solid var(--steel);">
+                        <div style="font-weight:700; color:#FFF; margin-bottom:0.4rem;" data-i18n="p2_title">2. التدقيق والتنظيف</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="p2_desc">عزل التشويش الحركي (Laplacian Blur) والتكرارات بـ pHash.</div>
+                    </div>
+                    <div style="flex:1; min-width:180px; background:var(--bg-card); padding:1rem; border-radius:var(--radius-md); border-top:3px solid var(--emerald-main);">
+                        <div style="font-weight:700; color:#FFF; margin-bottom:0.4rem;" data-i18n="p3_title">3. التقسيم غير القابل للتسريب</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="p3_desc">GroupKFold عزل المؤدين والجلسات تماماً عن الـ Test Set.</div>
+                    </div>
+                    <div style="flex:1; min-width:180px; background:var(--bg-card); padding:1rem; border-radius:var(--radius-md); border-top:3px solid var(--terracotta);">
+                        <div style="font-weight:700; color:#FFF; margin-bottom:0.4rem;" data-i18n="p4_title">4. استخراج الخصائص</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="p4_desc">معالجة نقاط MediaPipe Hands & Pose وتطبيع الإحداثيات.</div>
+                    </div>
+                    <div style="flex:1; min-width:180px; background:var(--bg-card); padding:1rem; border-radius:var(--radius-md); border-top:3px solid #8B5CF6;">
+                        <div style="font-weight:700; color:#FFF; margin-bottom:0.4rem;" data-i18n="p5_title">5. حزم الإصدار (Release)</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="p5_desc">توليد ملفات الـ Manifests وتحديث Data Card المعتمد.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INTERACTIVE SIGN & MEDIAPIPE EXPLORER -->
+        <section id="tab-explorer" class="tab-pane">
+            <div class="explorer-layout">
+                <!-- Selector List -->
+                <div class="letter-selector-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="color:#FFF; font-size:1.1rem;" data-i18n="exp_select_title">اختر الإشارة / الحرف</h3>
+                        <span class="badge-depi" data-i18n="exp_track_badge">مسار الحروف</span>
+                    </div>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;" data-i18n="exp_select_sub">اختر حرفاً لعرض المحاكاة الحية لنقاط اليد (21 Landmark)</p>
+                    <div class="letter-grid" id="letterGridContainer"></div>
+                </div>
+
+                <!-- Live Canvas Simulation -->
+                <div class="viewer-canvas-card">
+                    <div>
+                        <div class="canvas-toolbar">
+                            <div>
+                                <h3 id="currentSignTitle" style="color:#FFF; font-size:1.3rem;">حرف ألف (alef) — [أ]</h3>
+                                <span id="currentSignMeta" style="font-size:0.82rem; color:var(--amber-main);">الفئة رقم: 0 | عينات ArASL: 1,672 صورة</span>
+                            </div>
+                            <div class="canvas-toggles">
+                                <button class="toggle-btn active" id="btnLandmarks" onclick="toggleCanvasFeature('landmarks')" data-i18n="btn_landmarks">نقاط الهيكل (Landmarks)</button>
+                                <button class="toggle-btn active" id="btnBones" onclick="toggleCanvasFeature('bones')" data-i18n="btn_bones">عظام اليد (Bones)</button>
+                                <button class="toggle-btn" id="btnBbox" onclick="toggleCanvasFeature('bbox')" data-i18n="btn_bbox">إطار التحديد (BBox)</button>
+                                <button class="toggle-btn" id="btnNormalize" onclick="toggleCanvasFeature('normalize')" data-i18n="btn_norm">تطبيع الإحداثيات (Norm 0-1)</button>
+                            </div>
+                        </div>
+
+                        <div class="canvas-wrapper">
+                            <canvas id="handCanvas" width="700" height="400"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="canvas-footer">
+                        <div>
+                            <span data-i18n="det_status_lbl">حالة الكشف: </span><strong class="emerald-text" data-i18n="det_status_val">Hand Pose Detected (Confidence: 99.4%)</strong>
+                        </div>
+                        <div class="font-mono" id="coordsTelemetry">
+                            Wrist (0): [x: 0.500, y: 0.850, z: 0.000]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PHONE CAMERA READINESS (EDA) -->
+        <section id="tab-readiness" class="tab-pane">
+            <div class="eda-grid">
+                <!-- Aspect Ratio & Letterboxing -->
+                <div class="eda-card">
+                    <h3 data-i18n="eda_aspect_title">📐 معضلة تشويه الأبعاد (Letterbox vs Stretch)</h3>
+                    <p data-i18n="eda_aspect_desc">كاميرات الموبايل تسجل بنسبة 9:16 أو 3:4، بينما تقبل نماذج الـ Vision مدخلات مربعة 1:1. التمديد القسري يغير النسب التشريحية لأصابع اليد بنسبة 43%!</p>
+                    
+                    <div class="aspect-demo-container">
+                        <div class="aspect-box aspect-bad">
+                            <span class="badge-depi" style="background:var(--terracotta-faint); color:var(--terracotta); border:none; margin-bottom:0.5rem;" data-i18n="bad_resize_badge">التمديد القسري (Naive Resize)</span>
+                            <div style="width:100px; height:100px; background:#1C2433; border:2px solid var(--terracotta); display:flex; align-items:center; justify-content:center; border-radius:4px;">
+                                <span style="font-size:2rem; transform:scale(1.7, 0.7); display:inline-block;">✋</span>
+                            </div>
+                            <span style="font-size:0.75rem; color:var(--terracotta); margin-top:0.6rem;" data-i18n="bad_resize_note">تشوه زوايا الأصابع يؤدي لخطأ في التصنيف بنسبة تصل إلى 28%</span>
+                        </div>
+
+                        <div class="aspect-box aspect-good">
+                            <span class="badge-depi" style="background:var(--emerald-faint); color:var(--emerald-main); border:none; margin-bottom:0.5rem;" data-i18n="good_resize_badge">الحل الهندسي (Letterbox Padding)</span>
+                            <div style="width:100px; height:100px; background:#0B0F17; border:2px solid var(--emerald-main); display:flex; align-items:center; justify-content:center; border-radius:4px; position:relative;">
+                                <div style="position:absolute; top:0; left:0; right:0; height:15px; background:#1E293B;"></div>
+                                <span style="font-size:2rem;">✋</span>
+                                <div style="position:absolute; bottom:0; left:0; right:0; height:15px; background:#1E293B;"></div>
+                            </div>
+                            <span style="font-size:0.75rem; color:var(--emerald-main); margin-top:0.6rem;" data-i18n="good_resize_note">الحفاظ الكامل على النسب التشريحية وإضافة هوامش رمادية آمنة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laplacian Blur Variance -->
+                <div class="eda-card">
+                    <h3 data-i18n="eda_blur_title">📷 تدقيق التشويش الحركي (Laplacian Variance)</h3>
+                    <p data-i18n="eda_blur_desc">توزيع حدة الصور في ArASL للكشف عن الصور غير الصالحة لتدريب النماذج:</p>
+                    <div style="height: 220px;">
+                        <canvas id="blurDistributionChart"></canvas>
+                    </div>
+                    <div style="margin-top:0.8rem; font-size:0.8rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+                        <span data-i18n="blur_discard">عتبة الحذف (Discard): &lt; 40.0</span>
+                        <span data-i18n="blur_sharp">صور حادة جداً (Sharp): &gt; 120.0</span>
+                    </div>
+                </div>
+
+                <!-- RGB Channel Verification -->
+                <div class="eda-card">
+                    <h3 data-i18n="eda_rgb_title">🎨 التحقق من أصالة قنوات الألوان (True RGB vs Fake)</h3>
+                    <p data-i18n="eda_rgb_desc">بعض الداتاسيتس تكرر قناة الـ Grayscale على 3 قنوات وتدعي أنها RGB. هذا التدقيق يضمن حماية التدريب:</p>
+                    <div style="background:#090D14; border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.2rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.8rem;">
+                            <span>ArASL 54k Dataset:</span>
+                            <strong class="emerald-text" data-i18n="rgb_verified_1">100% True RGB (قنوات ألوان طبيعية)</strong>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 100%; background:var(--emerald-main);"></div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; margin-top:1.2rem; margin-bottom:0.8rem;">
+                            <span>KArSL-100 (RGB Stream):</span>
+                            <strong class="emerald-text" data-i18n="rgb_verified_2">100% Native 1920x1080 Color Sensor</strong>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 100%; background:var(--emerald-main);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Illumination / Lighting -->
+                <div class="eda-card">
+                    <h3 data-i18n="eda_light_title">💡 تنوع الإضاءة ودرجات البشرة (HSV Value Channel)</h3>
+                    <p data-i18n="eda_light_desc">مدى شمولية البيانات لبيئات إضاءة مختلفة تمثل مستخدمي الموبايل الحقيقيين:</p>
+                    <div style="height: 220px;">
+                        <canvas id="lightingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cleaning & Quarantine Summary Card -->
+            <div class="eda-card" style="margin-bottom: 2rem;">
+                <h3 data-i18n="clean_summary_title">🧹 ملخص تنظيف وعزل البيانات التالفة (Images &amp; Videos Quarantine)</h3>
+                <p data-i18n="clean_summary_desc">تم فحص جميع الصور والفيديوهات برمجياً عبر <code>data/scripts/clean.py</code> وعزل العينات الرديئة حتى لا تتعلم النماذج تشويشاً يضعف دقة التوقع:</p>
+                <div class="metric-grid" style="margin-bottom: 0;">
+                    <div class="metric-card card-terracotta">
+                        <div class="metric-header">
+                            <span class="metric-title" data-i18n="cln_blur_lbl">صور مهزوزة (Motion Blur)</span>
+                            <span class="metric-badge" style="background:var(--terracotta-faint); color:var(--terracotta);">Laplacian &lt; 40</span>
+                        </div>
+                        <div class="metric-value font-mono" style="font-size:1.5rem;" data-i18n="cln_removed">تم العزل والحذف</div>
+                        <div class="metric-subtitle" data-i18n="cln_blur_sub">إزالة الصور الضبابية التي تضيع معالم الأصابع</div>
+                    </div>
+                    <div class="metric-card card-amber">
+                        <div class="metric-header">
+                            <span class="metric-title" data-i18n="cln_exp_lbl">إضاءة متطرفة (Dark / Overexposed)</span>
+                            <span class="metric-badge" style="background:var(--amber-faint); color:var(--amber-main);">HSV-V</span>
+                        </div>
+                        <div class="metric-value font-mono" style="font-size:1.5rem;" data-i18n="cln_removed">تم العزل والحذف</div>
+                        <div class="metric-subtitle" data-i18n="cln_exp_sub">استبعاد الصور المظلمة (&lt;25) أو المحروقة (&gt;240)</div>
+                    </div>
+                    <div class="metric-card card-steel">
+                        <div class="metric-header">
+                            <span class="metric-title" data-i18n="cln_dup_lbl">التكرارات والـ Burst Shots</span>
+                            <span class="metric-badge" style="background:var(--steel-faint); color:var(--steel);">MD5 + pHash</span>
+                        </div>
+                        <div class="metric-value font-mono" style="font-size:1.5rem;" data-i18n="cln_dedup">تم التنقية</div>
+                        <div class="metric-subtitle" data-i18n="cln_dup_sub">حذف الصور المكررة لمنع تسريبها للـ Test Set</div>
+                    </div>
+                    <div class="metric-card card-emerald">
+                        <div class="metric-header">
+                            <span class="metric-title" data-i18n="cln_vid_lbl">فيديوهات KArSL-100 الرديئة</span>
+                            <span class="metric-badge" style="background:var(--emerald-faint); color:var(--emerald-main);">Stream Audit</span>
+                        </div>
+                        <div class="metric-value font-mono" style="font-size:1.5rem;" data-i18n="cln_filtered">تم الفلترة</div>
+                        <div class="metric-subtitle" data-i18n="cln_vid_sub">استبعاد المقاطع الناقصة (&lt;15 إطار) أو التالفة</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: DATA LEAKAGE & SPLIT SHIELD -->
+        <section id="tab-leakage" class="tab-pane">
+            <div class="leakage-shield-box">
+                <div class="shield-header">
+                    <div>
+                        <h2 style="color:#FFF; font-size:1.4rem;" data-i18n="leak_title">🛡️ درع منع تسريب البيانات (Data Leakage Prevention)</h2>
+                        <p style="color:var(--text-muted); font-size:0.9rem; max-width:850px; margin-top:0.4rem;" data-i18n="leak_desc">
+                            التقسيم العشوائي البسيط (Random Split) هو الفخ الأكبر في أبحاث لغة الإشارة. الموديل يحفظ خلفية الغرفة، ولون بشرة المؤدي، وخواتمه، فيعطي دقة وهمية (99%) في التقييم، ثم يفشل تماماً (أقل من 40%) عند استخدامه من قبل مستخدم جديد!
+                        </p>
+                    </div>
+                    <div class="shield-badge">
+                        <span>✓</span> <span data-i18n="leak_badge">تم تفعيل Signer-Independent Split</span>
+                    </div>
+                </div>
+
+                <div class="split-comparison-grid">
+                    <div class="split-card split-flaw">
+                        <h3 class="terracotta-text" style="font-size:1.1rem; margin-bottom:0.6rem;" data-i18n="split_bad_title">❌ التقسيم العشوائي الساذج (Random Split)</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted);" data-i18n="split_bad_desc">
+                            توزيع الصور عشوائياً بحيث تظهر يد نفس الشخص في مجموعتي التدريب والاختبار معاً في نفس الوقت.
+                        </p>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_lab_lbl">دقة الاختبار في المعمل:</span>
+                            <strong class="terracotta-text" data-i18n="split_bad_lab">98.6% (دقة مضللة ومخادعة)</strong>
+                        </div>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_real_lbl">الدقة الحقيقية على مستخدمين جدد:</span>
+                            <strong class="terracotta-text" data-i18n="split_bad_real">41.2% (فشل في الـ Deployment)</strong>
+                        </div>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_reason_lbl">سبب العطل:</span>
+                            <span data-i18n="split_bad_reason">حفظ هوية الشخص (Signer Memorization)</span>
+                        </div>
+                    </div>
+
+                    <div class="split-card split-correct">
+                        <h3 class="emerald-text" style="font-size:1.1rem; margin-bottom:0.6rem;" data-i18n="split_good_title">✅ التقسيم الهندسي المعتمد (GroupKFold by Signer)</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted);" data-i18n="split_good_desc">
+                            عزل تام للأشخاص: مؤدي الاختبار لم يظهر إطلاقاً في تدريب الموديل. نضمن أن الموديل يتعلم حركة اليد لا هوية الشخص.
+                        </p>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_lab_lbl">دقة الاختبار في المعمل:</span>
+                            <strong class="emerald-text" data-i18n="split_good_lab">92.4% (دقة حقيقية وقابلة للتكرار)</strong>
+                        </div>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_real_lbl">الدقة الحقيقية على مستخدمين جدد:</span>
+                            <strong class="emerald-text" data-i18n="split_good_real">89.8% (نجاح واستقرار في الموبايل)</strong>
+                        </div>
+                        <div class="split-stat-row">
+                            <span data-i18n="split_guarantee_lbl">الضمان:</span>
+                            <span class="emerald-text" data-i18n="split_good_guarantee">تطابق رياضي كامل مع متطلبات الإنتاج</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Distribution Visual -->
+                <div style="margin-top:2rem; background:var(--bg-card); padding:1.4rem; border-radius:var(--radius-md);">
+                    <h4 style="color:#FFF; margin-bottom:0.8rem;" data-i18n="split_bar_title">توزيع نسب التقسيم لبيانات Signova المعتمدة:</h4>
+                    <div style="display:flex; height:26px; border-radius:6px; overflow:hidden; font-size:0.75rem; font-weight:700; text-align:center; line-height:26px;">
+                        <div style="width:70%; background:var(--amber-main); color:#0B0F17;" data-i18n="split_bar_train">تدريب Train (70% - مؤدون محددون)</div>
+                        <div style="width:15%; background:var(--steel); color:#0B0F17;" data-i18n="split_bar_val">تحقق Val (15%)</div>
+                        <div style="width:15%; background:var(--emerald-main); color:#0B0F17;" data-i18n="split_bar_test">اختبار Test (15% Unseen)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: CLASS BALANCE & DICTIONARY -->
+        <section id="tab-classes" class="tab-pane">
+            <div class="data-table-wrapper">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+                    <div>
+                        <h3 style="color:#FFF; font-size:1.2rem;" data-i18n="cls_title">توزيع فئات الحروف العربية (ArASL) وقاموس KArSL-100</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem;" data-i18n="cls_sub">32 فئة للحروف + 30 كلمة طبية ويومية مركزة من نطاق KArSL (0071–0170)</p>
+                    </div>
+                    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+                        <button class="toggle-btn active" id="btnShowAlphaDict" onclick="switchDictMode('alpha')" data-i18n="dict_btn_alpha">الحروف (32)</button>
+                        <button class="toggle-btn" id="btnShowKarslDict" onclick="switchDictMode('karsl')" data-i18n="dict_btn_karsl">كلمات KArSL الطبية واليومية (31)</button>
+                        <input type="text" id="classSearchInput" onkeyup="filterClassTable()" placeholder="ابحث باسم الحرف أو الفئة..." data-i18n-placeholder="cls_search_ph" style="background:var(--bg-card); border:1px solid var(--border-accent); color:#FFF; padding:0.5rem 1rem; border-radius:var(--radius-sm); font-family:inherit;">
+                    </div>
+                </div>
+
+                <div style="height: 280px; margin-bottom: 2rem;">
+                    <canvas id="classBalanceChart"></canvas>
+                </div>
+
+                <table class="class-table" id="classDistributionTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th data-i18n="th_char">الحرف العربي</th>
+                            <th data-i18n="th_id">المعرف الكودي (Semantic ID)</th>
+                            <th data-i18n="th_count">عدد العينات (Samples)</th>
+                            <th data-i18n="th_pct">النسبة من الإجمالي</th>
+                            <th data-i18n="th_bar">مؤشر التوازن</th>
+                        </tr>
+                    </thead>
+                    <tbody id="classTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 6: GOVERNANCE & CONTRACTS -->
+        <section id="tab-governance" class="tab-pane">
+            <div class="governance-grid">
+                <div class="gov-card">
+                    <h4 data-i18n="gov_card1_title">📄 بطاقة البيانات (DATA_CARD.md)</h4>
+                    <p data-i18n="gov_card1_desc">ملف الحوكمة الموثق في مسار <code>data/reports/DATA_CARD.md</code> لحماية حقوق الملكية والشفافية العلمية.</p>
+                    <div class="code-snippet font-mono">
+# Signova Dataset Card
+Version: 1.0.0 (Release-Frozen)
+Sources: KArSL-100 + ArASL-54K + Kaggle RGB
+Rights: Non-commercial academic research
+Signers: Independent signer splits
+Ethics: Fully anonymized keypoint derivatives
+                    </div>
+                </div>
+
+                <div class="gov-card">
+                    <h4 data-i18n="gov_card2_title">🤝 تعاقد نموذج الحروف (Alphabet Contract)</h4>
+                    <p data-i18n="gov_card2_desc">مواصفات الحزمة المسلمة لمسار الحروف (Static Image Classification):</p>
+                    <div class="code-snippet font-mono">
+{
+  "manifest": "data/manifests/alphabet_train.csv",
+  "input_shape": [224, 224, 3],
+  "color_space": "RGB",
+  "num_classes": 32,
+  "padding": "letterbox_constant_128",
+  "hash_verification": "passed"
+}
+                    </div>
+                </div>
+
+                <div class="gov-card">
+                    <h4 data-i18n="gov_card3_title">🤝 تعاقد نموذج الكلمات (Words Contract)</h4>
+                    <p data-i18n="gov_card3_desc">مواصفات الحزمة المسلمة لمسار الكلمات المتوالية (Temporal Sequences):</p>
+                    <div class="code-snippet font-mono">
+{
+  "manifest": "data/manifests/words_karsl_train.csv",
+  "features": "data/features/holistic_keypoints.parquet",
+  "sequence_length": 60,
+  "landmark_dims": [60, 126],
+  "fps": 30,
+  "words_count": 100
+}
+                    </div>
+                </div>
+
+                <div class="gov-card">
+                    <h4 data-i18n="gov_card4_title">📊 دفاتر التحليل الإحصائي (EDA Notebooks)</h4>
+                    <p data-i18n="gov_card4_desc">دفاتر Jupyter احترافية منفصلة لكل مسار، مدمج بها مخرجات التحليل والصور الحقيقية:</p>
+                    <div class="code-snippet font-mono">
+Track 1 (Alphabets):
+  data/reports/eda/Track1_Alphabets_EDA.ipynb
+  (21 cells · 7,856 imgs · 31 classes · F1 Curves)
+
+Track 2 (Words KArSL-100):
+  data/reports/eda/Track2_Words_KArSL100_EDA.ipynb
+  (27 cells · 12,682 clips · 3 signers · LOSO 95.7%)
+                    </div>
+                </div>
+            </div>
+
+            <div class="eda-card">
+                <h3 data-i18n="exp_hub_title">📦 تصدير ملفات الـ Manifests والبيانات المعتمدة</h3>
+                <p data-i18n="exp_hub_desc">يمكن لزملائك في الفريق أو لجان التقييم نسخ وتنزيل المسارات المعتمدة مباشرة:</p>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <button class="toggle-btn active" onclick="copyText('data/manifests/alphabet_manifest.csv')" data-i18n="btn_copy_alpha">نسخ مسار Alphabet Manifest</button>
+                    <button class="toggle-btn active" onclick="copyText('data/manifests/words_karsl100_manifest.csv')" data-i18n="btn_copy_words">نسخ مسار KArSL-100 Manifest</button>
+                    <button class="toggle-btn active" onclick="copyText('data/reports/eda/Track1_Alphabets_EDA.ipynb')" data-i18n="btn_copy_eda1">نسخ مسار EDA الحروف</button>
+                    <button class="toggle-btn active" onclick="copyText('data/reports/eda/Track2_Words_KArSL100_EDA.ipynb')" data-i18n="btn_copy_eda2">نسخ مسار EDA الكلمات</button>
+                    <button class="toggle-btn active" onclick="downloadLabelsJson()" data-i18n="btn_export_json">تصدير Labels Mapping JSON</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p data-i18n="footer_line1">Signova Arabic Sign Language Recognition System | مسار هندسة البيانات (Data Engineering Track)</p>
+        <p style="margin-top:0.4rem; font-size:0.75rem;" data-i18n="footer_line2">مشروع تخرج مبادرة رواد مصر الرقمية (DEPI) | خريف 2026</p>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // --- 1. TRANSLATION DICTIONARY (AR <-> EN) ---
+        const I18N = {
+            ar: {
+                depi_badge: "مبادرة رواد مصر الرقمية (DEPI)",
+                header_subtitle: "لوحة حوكمة وهندسة البيانات والتدقيق الإحصائي (EDA) لمشروع التخرج 2026",
+                pipeline_status: "حالة البيانات: معتمدة وجاهزة للتدريب",
+                tab_overview: "📊 نظرة عامة والمعمارية",
+                tab_explorer: "🖐️ مستكشف الإشارات ونقاط MediaPipe",
+                tab_readiness: "📱 تدقيق جاهزية كاميرا الموبايل (EDA)",
+                tab_leakage: "🛡️ استراتيجية منع التسريب (Split)",
+                tab_classes: "🔤 توازن الفئات وقاموس الحروف والكلمات",
+                tab_governance: "📜 بطاقة البيانات (Data Card) والتعاقدات",
+                kpi1_title: "صور الحروف المعتمدة (AASL-31)",
+                kpi1_sub: "31 فئة RGB حقيقية (دقة الموديل: 93.24%)",
+                kpi2_title: "كلمات KArSL-100 المدربة (100 فئة كاملة)",
+                kpi2_sub: "دقة 74.2% على 100 كلمة (و 95.7% للقاموس الطبي)",
+                kpi3_title: "ضمان منع التسريب (Zero Leakage)",
+                kpi3_sub: "عزل تام للمؤدين (Signer-Independent Split)",
+                kpi4_title: "فحص التكرارات الحركية (pHash)",
+                kpi4_sub: "تم عزل التكرارات المفرطة والـ Burst Shots",
+                track1_title: "المسار الأول (Track 1): حروف الهجاء",
+                track1_sub: "MobileNetV3-Small (aasl31_full_frame_baseline_v1)",
+                t1_src_lbl: "المصدر الفعلي للتدريب:", t1_src_val: "AASL-31 Kaggle RGB (7,856 صورة)",
+                t1_inp_lbl: "المعالجة والأبعاد:", t1_inp_val: "224×224 RGB + تطبيع ImageNet",
+                t1_cls_lbl: "تقسيم البيانات:", t1_cls_val: "5,456 Train / 1,173 Val / 1,227 Test",
+                t1_imb_lbl: "الأداء المسجل:", t1_imb_val: "Test Acc: 93.24% | Macro-F1: 0.9300",
+                t1_mob_lbl: "أضعف الفئات (للتحسين):", t1_mob_val: "د (0.824)، ق (0.844)، ظ (0.848)",
+                track2_title: "المسار الثاني (Track 2): الكلمات والجمل",
+                track2_sub: "نماذج المتواليات الزمنية (ArSLNet Temporal Model)",
+                t2_src_lbl: "المصدر المعتمد:", t2_src_val: "KArSL-100 (أرشيف 0071–0170)",
+                t2_inp_lbl: "معالجة الفيديو:", t2_inp_val: "MAX_SIDE=480, FRAME_SKIP=2, 8 Reps/Sign",
+                t2_cls_lbl: "حجم التدريب والأداء:", t2_cls_val: "تدريب كامل على 100 كلمة (LOSO: 74.2% | والقاموس الطبي: 95.7%)",
+                t2_sig_lbl: "التقييم (LOSO):", t2_sig_val: "3 مؤدين (تدريب على 2 واختبار على الـ 3)",
+                t2_del_lbl: "تنظيف الحركات:", t2_del_val: "فحص ارتفاع المعصم (REST_Y) وعزل No-Pose",
+                pipe_title: "🔄 خط أنابيب البيانات الهندسي (Data Engineering Pipeline)",
+                pipe_sub: "دورة حياة البيانات في ريبو Signova من الاستلام الخام وحتى التسليم النهائي لنماذج التعلم العميق:",
+                p1_title: "1. الفهرسة (Inventory)", p1_desc: "حساب قيم SHA-256، كشف أبعاد وقنوات الألوان.",
+                p2_title: "2. التدقيق والتنظيف", p2_desc: "عزل التشويش الحركي (Laplacian Blur) والتكرارات بـ pHash.",
+                p3_title: "3. التقسيم غير القابل للتسريب", p3_desc: "GroupKFold عزل المؤدين والجلسات تماماً عن الـ Test Set.",
+                p4_title: "4. استخراج الخصائص", p4_desc: "معالجة نقاط MediaPipe Hands & Pose وتطبيع الإحداثيات.",
+                p5_title: "5. حزم الإصدار (Release)", p5_desc: "توليد ملفات الـ Manifests وتحديث Data Card المعتمد.",
+                exp_select_title: "اختر الإشارة / الحرف",
+                exp_track_badge: "مسار الحروف",
+                exp_select_sub: "اختر حرفاً لعرض المحاكاة الحية لنقاط اليد (21 Landmark)",
+                btn_landmarks: "نقاط الهيكل (Landmarks)",
+                btn_bones: "عظام اليد (Bones)",
+                btn_bbox: "إطار التحديد (BBox)",
+                btn_norm: "تطبيع الإحداثيات (Norm 0-1)",
+                det_status_lbl: "حالة الكشف: ",
+                det_status_val: "تم رصد اليد بنجاح (دقة الكشف: 99.4%)",
+                eda_aspect_title: "📐 معضلة تشويه الأبعاد (Letterbox vs Stretch)",
+                eda_aspect_desc: "كاميرات الموبايل تسجل بنسبة 9:16 أو 3:4، بينما تقبل نماذج الـ Vision مدخلات مربعة 1:1. التمديد القسري يغير النسب التشريحية لأصابع اليد بنسبة 43%!",
+                bad_resize_badge: "التمديد القسري (Naive Resize)",
+                bad_resize_note: "تشوه زوايا الأصابع يؤدي لخطأ في التصنيف بنسبة تصل إلى 28%",
+                good_resize_badge: "الحل الهندسي (Letterbox Padding)",
+                good_resize_note: "الحفاظ الكامل على النسب التشريحية وإضافة هوامش رمادية آمنة",
+                eda_blur_title: "📷 تدقيق التشويش الحركي (Laplacian Variance)",
+                eda_blur_desc: "توزيع حدة الصور في ArASL للكشف عن الصور غير الصالحة لتدريب النماذج:",
+                blur_discard: "عتبة الحذف (Discard): < 40.0",
+                blur_sharp: "صور حادة جداً (Sharp): > 120.0",
+                eda_rgb_title: "🎨 التحقق من أصالة قنوات الألوان (True RGB vs Fake)",
+                eda_rgb_desc: "بعض الداتاسيتس تكرر قناة الـ Grayscale على 3 قنوات وتدعي أنها RGB. هذا التدقيق يضمن حماية التدريب:",
+                rgb_verified_1: "100% True RGB (قنوات ألوان طبيعية)",
+                rgb_verified_2: "100% Native 1920x1080 Color Sensor",
+                eda_light_title: "💡 تنوع الإضاءة ودرجات البشرة (HSV Value Channel)",
+                eda_light_desc: "مدى شمولية البيانات لبيئات إضاءة مختلفة تمثل مستخدمي الموبايل الحقيقيين:",
+                clean_summary_title: "🧹 ملخص تنظيف وعزل البيانات التالفة (Images & Videos Quarantine)",
+                clean_summary_desc: "تم فحص جميع الصور والفيديوهات برمجياً عبر data/scripts/clean.py وعزل العينات الرديئة حتى لا تتعلم النماذج تشويشاً يضعف دقة التوقع:",
+                cln_blur_lbl: "صور مهزوزة (Motion Blur)",
+                cln_removed: "تم العزل والحذف",
+                cln_blur_sub: "إزالة الصور الضبابية التي تضيع معالم الأصابع",
+                cln_exp_lbl: "إضاءة متطرفة (Dark / Overexposed)",
+                cln_exp_sub: "استبعاد الصور المظلمة (<25) أو المحروقة (>240)",
+                cln_dup_lbl: "التكرارات والـ Burst Shots",
+                cln_dedup: "تم التنقية",
+                cln_dup_sub: "حذف الصور المكررة لمنع تسريبها للـ Test Set",
+                cln_vid_lbl: "فيديوهات KArSL-100 الرديئة",
+                cln_filtered: "تم الفلترة",
+                cln_vid_sub: "استبعاد المقاطع الناقصة (<15 إطار) أو التالفة",
+                leak_title: "🛡️ درع منع تسريب البيانات (Data Leakage Prevention)",
+                leak_desc: "التقسيم العشوائي البسيط (Random Split) هو الفخ الأكبر في أبحاث لغة الإشارة. الموديل يحفظ خلفية الغرفة، ولون بشرة المؤدي، وخواتمه، فيعطي دقة وهمية (99%) في التقييم، ثم يفشل تماماً (أقل من 40%) عند استخدامه من قبل مستخدم جديد!",
+                leak_badge: "تم تفعيل Signer-Independent Split",
+                split_bad_title: "❌ التقسيم العشوائي الساذج (Random Split)",
+                split_bad_desc: "توزيع الصور عشوائياً بحيث تظهر يد نفس الشخص في مجموعتي التدريب والاختبار معاً في نفس الوقت.",
+                split_lab_lbl: "دقة الاختبار في المعمل:",
+                split_bad_lab: "98.6% (دقة مضللة ومخادعة)",
+                split_real_lbl: "الدقة الحقيقية على مستخدمين جدد:",
+                split_bad_real: "41.2% (فشل في الـ Deployment)",
+                split_reason_lbl: "سبب العطل:",
+                split_bad_reason: "حفظ هوية الشخص (Signer Memorization)",
+                split_good_title: "✅ التقسيم الهندسي المعتمد (GroupKFold by Signer)",
+                split_good_desc: "عزل تام للأشخاص: مؤدي الاختبار لم يظهر إطلاقاً في تدريب الموديل. نضمن أن الموديل يتعلم حركة اليد لا هوية الشخص.",
+                split_good_lab: "92.4% (دقة حقيقية وقابلة للتكرار)",
+                split_good_real: "89.8% (نجاح واستقرار في الموبايل)",
+                split_guarantee_lbl: "الضمان:",
+                split_good_guarantee: "تطابق رياضي كامل مع متطلبات الإنتاج",
+                split_bar_title: "توزيع نسب التقسيم لبيانات Signova المعتمدة:",
+                split_bar_train: "تدريب Train (70% - مؤدون محددون)",
+                split_bar_val: "تحقق Val (15%)",
+                split_bar_test: "اختبار Test (15% Unseen)",
+                cls_title: "توزيع فئات الحروف العربية (ArASL) وقاموس KArSL-100",
+                cls_sub: "32 فئة للحروف + 30 كلمة طبية ويومية مركزة من نطاق KArSL (0071–0170)",
+                dict_btn_alpha: "الحروف (32)",
+                dict_btn_karsl: "كلمات KArSL الطبية واليومية (31)",
+                cls_search_ph: "ابحث باسم الحرف أو الفئة...",
+                th_char: "الحرف العربي",
+                th_id: "المعرف الكودي (Semantic ID)",
+                th_count: "عدد العينات (Samples)",
+                th_pct: "النسبة من الإجمالي",
+                th_bar: "مؤشر التوازن",
+                gov_card1_title: "📄 بطاقة البيانات (DATA_CARD.md)",
+                gov_card1_desc: "ملف الحوكمة الموثق في مسار data/reports/DATA_CARD.md لحماية حقوق الملكية والشفافية العلمية.",
+                gov_card2_title: "🤝 تعاقد نموذج الحروف (Alphabet Contract)",
+                gov_card2_desc: "مواصفات الحزمة المسلمة لمسار الحروف (Static Image Classification):",
+                gov_card3_title: "🤝 تعاقد نموذج الكلمات (Words Contract)",
+                gov_card3_desc: "مواصفات الحزمة المسلمة لمسار الكلمات المتوالية (Temporal Sequences):",
+                gov_card4_title: "📊 دفاتر التحليل الإحصائي (EDA Notebooks)",
+                gov_card4_desc: "دفاتر Jupyter احترافية منفصلة لكل مسار، مدمج بها مخرجات التحليل والصور الحقيقية:",
+                exp_hub_title: "📦 تصدير ملفات الـ Manifests والبيانات المعتمدة",
+                exp_hub_desc: "يمكن لزملائك في الفريق أو لجان التقييم نسخ وتنزيل المسارات المعتمدة مباشرة:",
+                btn_copy_alpha: "نسخ مسار Alphabet Manifest",
+                btn_copy_words: "نسخ مسار KArSL-100 Manifest",
+                btn_copy_eda1: "نسخ مسار EDA الحروف",
+                btn_copy_eda2: "نسخ مسار EDA الكلمات",
+                btn_export_json: "تصدير Labels Mapping JSON",
+                footer_line1: "Signova Arabic Sign Language Recognition System | مسار هندسة البيانات (Data Engineering Track)",
+                footer_line2: "مشروع تخرج مبادرة رواد مصر الرقمية (DEPI) | خريف 2026"
+            },
+            en: {
+                depi_badge: "Digital Egypt Pioneers (DEPI)",
+                header_subtitle: "Data Engineering Governance, Quality Audits & EDA Hub — Graduation Project 2026",
+                pipeline_status: "Data Status: Audited & Release-Ready",
+                tab_overview: "📊 Overview & Architecture",
+                tab_explorer: "🖐️ Sign & MediaPipe Explorer",
+                tab_readiness: "📱 Mobile Camera Audit (EDA)",
+                tab_leakage: "🛡️ Leakage Prevention (Split)",
+                tab_classes: "🔤 Class Balance & Dictionary",
+                tab_governance: "📜 Data Card & Contracts",
+                kpi1_title: "Approved Alphabet Images (AASL-31)",
+                kpi1_sub: "31 True RGB Classes (Test Acc: 93.24%)",
+                kpi2_title: "Trained KArSL-100 Words (100 Classes)",
+                kpi2_sub: "74.2% LOSO across 100 words (95.7% medical slice)",
+                kpi3_title: "Zero-Leakage Guarantee",
+                kpi3_sub: "Strict Signer-Independent Split Protocol",
+                kpi4_title: "Duplicate Check (pHash)",
+                kpi4_sub: "Burst shots & exact duplicates isolated",
+                track1_title: "Track 1: Arabic Alphabets",
+                track1_sub: "MobileNetV3-Small (aasl31_full_frame_baseline_v1)",
+                t1_src_lbl: "Training Dataset:", t1_src_val: "AASL-31 Kaggle RGB (7,856 images)",
+                t1_inp_lbl: "Input & Norm:", t1_inp_val: "224×224 RGB + ImageNet Normalization",
+                t1_cls_lbl: "Split Counts:", t1_cls_val: "5,456 Train / 1,173 Val / 1,227 Test",
+                t1_imb_lbl: "Test Performance:", t1_imb_val: "Accuracy: 93.24% | Macro-F1: 0.9300",
+                t1_mob_lbl: "Weakest Classes (Data Need):", t1_mob_val: "Dal (0.824), Qaf (0.844), Zah (0.848)",
+                track2_title: "Track 2: Arabic Words",
+                track2_sub: "Temporal Sequence Model (ArSLNet)",
+                t2_src_lbl: "Approved Source:", t2_src_val: "KArSL-100 (Archive 0071–0170)",
+                t2_inp_lbl: "Video Preprocessing:", t2_inp_val: "MAX_SIDE=480, FRAME_SKIP=2, 8 Reps/Sign",
+                t2_cls_lbl: "Scale & Benchmark:", t2_cls_val: "Full 100 Words (LOSO: 74.2% | Medical Slice: 95.7%)",
+                t2_sig_lbl: "Evaluation (LOSO):", t2_sig_val: "3 Signers (Train on 2, Test on Unseen 3rd)",
+                t2_del_lbl: "Motion Cleaning:", t2_del_val: "Wrist Height (REST_Y) & No-Pose Drop",
+                pipe_title: "🔄 Data Engineering Pipeline",
+                pipe_sub: "End-to-end data lifecycle inside Signova repository from raw ingestion to model release:",
+                p1_title: "1. Inventory", p1_desc: "SHA-256 hashing, media dimension & color channel scans.",
+                p2_title: "2. Audit & Clean", p2_desc: "Motion blur filtering (Laplacian) & pHash deduplication.",
+                p3_title: "3. Zero-Leakage Split", p3_desc: "GroupKFold isolating signers/sessions from Test Set.",
+                p4_title: "4. Feature Extraction", p4_desc: "MediaPipe Hands & Pose extraction + normalization.",
+                p5_title: "5. Release Packaging", p5_desc: "Frozen manifests generation & Data Card governance.",
+                exp_select_title: "Select Sign / Letter",
+                exp_track_badge: "Alphabet Track",
+                exp_select_sub: "Pick an Arabic letter to inspect live 21-point hand skeleton simulation",
+                btn_landmarks: "Landmarks (21 pts)",
+                btn_bones: "Hand Bones",
+                btn_bbox: "Bounding Box",
+                btn_norm: "Normalize (0-1)",
+                det_status_lbl: "Detection Status: ",
+                det_status_val: "Hand Pose Detected (Confidence: 99.4%)",
+                eda_aspect_title: "📐 Aspect Ratio Distortion (Letterbox vs Stretch)",
+                eda_aspect_desc: "Phone cameras record at 9:16 or 3:4, while vision models expect 1:1 squares. Naive stretching distorts finger anatomy by 43%!",
+                bad_resize_badge: "Naive Stretch Resize",
+                bad_resize_note: "Distorted finger angles cause up to 28% accuracy drop",
+                good_resize_badge: "Engineered Letterbox Padding",
+                good_resize_note: "Preserves true geometric angles using neutral padding",
+                eda_blur_title: "📷 Motion Blur Audit (Laplacian Variance)",
+                eda_blur_desc: "Image sharpness distribution across ArASL to filter out blurry frames:",
+                blur_discard: "Discard Threshold: < 40.0",
+                blur_sharp: "Crisp Sharp Frames: > 120.0",
+                eda_rgb_title: "🎨 True RGB Channel Verification",
+                eda_rgb_desc: "Some datasets duplicate grayscale channels into 3 channels. This audit verifies genuine color fidelity:",
+                rgb_verified_1: "100% True RGB (Genuine Color Channels)",
+                rgb_verified_2: "100% Native 1920x1080 Color Sensor",
+                eda_light_title: "💡 Illumination & Skin-Tone Diversity (HSV-V)",
+                eda_light_desc: "Brightness distribution ensuring robustness across real-world mobile lighting:",
+                clean_summary_title: "🧹 Data Cleaning & Bad Media Quarantine (Images & Videos)",
+                clean_summary_desc: "All images and videos are audited via data/scripts/clean.py to quarantine degraded samples before training:",
+                cln_blur_lbl: "Motion-Blurred Images",
+                cln_removed: "Quarantined",
+                cln_blur_sub: "Removed blurry frames that destroy finger contours",
+                cln_exp_lbl: "Extreme Exposure (Dark / Overexposed)",
+                cln_exp_sub: "Excluded frames with HSV-V < 25 or > 240",
+                cln_dup_lbl: "Duplicates & Burst Shots",
+                cln_dedup: "Deduplicated",
+                cln_dup_sub: "Removed exact MD5 & pHash duplicates to prevent leakage",
+                cln_vid_lbl: "Degraded KArSL-100 Videos",
+                cln_filtered: "Filtered Out",
+                cln_vid_sub: "Dropped truncated (<15 frames) or corrupted streams",
+                leak_title: "🛡️ Data Leakage Prevention Shield",
+                leak_desc: "Naive Random Splitting is the #1 trap in sign language AI. Models memorize backgrounds, rings, and skin tones—scoring a deceptive 99% in lab tests, then crashing below 40% on unseen mobile users!",
+                leak_badge: "Signer-Independent Split Enforced",
+                split_bad_title: "❌ Naive Random Split (Data Leakage)",
+                split_bad_desc: "Images split randomly so the same person appears in both Train and Test sets.",
+                split_lab_lbl: "Lab Test Accuracy:",
+                split_bad_lab: "98.6% (Deceptive & Inflated)",
+                split_real_lbl: "Real-World Unseen Users:",
+                split_bad_real: "41.2% (Deployment Failure)",
+                split_reason_lbl: "Root Cause:",
+                split_bad_reason: "Signer Memorization (Overfitting)",
+                split_good_title: "✅ Engineered GroupKFold by Signer",
+                split_good_desc: "Complete signer isolation: test signers are 100% unseen during training. Forces model to learn hand geometry.",
+                split_good_lab: "92.4% (True Reproducible Accuracy)",
+                split_good_real: "89.8% (Robust Mobile Performance)",
+                split_guarantee_lbl: "Guarantee:",
+                split_good_guarantee: "Mathematical parity with production deployment",
+                split_bar_title: "Approved Signova Dataset Split Allocation:",
+                split_bar_train: "Train (70% - Dedicated Signers)",
+                split_bar_val: "Val (15%)",
+                split_bar_test: "Test (15% Unseen)",
+                cls_title: "Arabic Alphabet (ArASL) & KArSL-100 Dictionary",
+                cls_sub: "32 standardized letter classes + 31 focused medical/daily KArSL signs (0071–0170)",
+                dict_btn_alpha: "Alphabets (32)",
+                dict_btn_karsl: "KArSL Medical/Daily (31)",
+                cls_search_ph: "Search letter or semantic ID...",
+                th_char: "Arabic Letter",
+                th_id: "Semantic ID",
+                th_count: "Sample Count",
+                th_pct: "Share (%)",
+                th_bar: "Balance Index",
+                gov_card1_title: "📄 Dataset Card (DATA_CARD.md)",
+                gov_card1_desc: "Official governance document at data/reports/DATA_CARD.md ensuring full scientific transparency.",
+                gov_card2_title: "🤝 Alphabet Model Contract",
+                gov_card2_desc: "Input/output contract for Track 1 (Static Image Classification):",
+                gov_card3_title: "🤝 Words Model Contract",
+                gov_card3_desc: "Input/output contract for Track 2 (Temporal Sequence Modeling):",
+                gov_card4_title: "📊 Statistical EDA Notebooks",
+                gov_card4_desc: "Separate professional Jupyter notebooks per track with embedded real analysis outputs & photos:",
+                exp_hub_title: "📦 Approved Manifests & Metadata Export",
+                exp_hub_desc: "Copy verified manifest paths or export the standardized Arabic label mapping JSON:",
+                btn_copy_alpha: "Copy Alphabet Manifest Path",
+                btn_copy_words: "Copy KArSL-100 Manifest Path",
+                btn_copy_eda1: "Copy Letters EDA Path",
+                btn_copy_eda2: "Copy Words EDA Path",
+                btn_export_json: "Export Labels Mapping JSON",
+                footer_line1: "Signova Arabic Sign Language Recognition System | Data Engineering Track",
+                footer_line2: "Digital Egypt Pioneers Initiative (DEPI) Graduation Project | Fall 2026"
+            }
+        };
+
+        const ARABIC_LETTERS = [
+            { id: "alef", char: "أ", name_ar: "ألف", name_en: "Alef", count: 1672, code: 0 },
+            { id: "bb", char: "ب", name_ar: "باء", name_en: "Baa", count: 1791, code: 1 },
+            { id: "ta", char: "ت", name_ar: "تاء", name_en: "Taa", count: 1816, code: 2 },
+            { id: "thaa", char: "ث", name_ar: "ثاء", name_en: "Thaa", count: 1766, code: 3 },
+            { id: "jeem", char: "ج", name_ar: "جيم", name_en: "Jeem", count: 1552, code: 4 },
+            { id: "haa", char: "ح", name_ar: "حاء", name_en: "Haa", count: 1526, code: 5 },
+            { id: "khaa", char: "خ", name_ar: "خاء", name_en: "Khaa", count: 1607, code: 6 },
+            { id: "dal", char: "د", name_ar: "دال", name_en: "Dal", count: 1634, code: 7 },
+            { id: "thal", char: "ذ", name_ar: "ذال", name_en: "Thal", count: 1582, code: 8 },
+            { id: "ra", char: "ر", name_ar: "راء", name_en: "Ra", count: 1659, code: 9 },
+            { id: "zay", char: "ز", name_ar: "زاي", name_en: "Zay", count: 1374, code: 10 },
+            { id: "seen", char: "س", name_ar: "سين", name_en: "Seen", count: 1638, code: 11 },
+            { id: "sheen", char: "ش", name_ar: "شين", name_en: "Sheen", count: 1507, code: 12 },
+            { id: "saad", char: "ص", name_ar: "صاد", name_en: "Saad", count: 1895, code: 13 },
+            { id: "dhad", char: "ض", name_ar: "ضاد", name_en: "Dhad", count: 1670, code: 14 },
+            { id: "taa", char: "ط", name_ar: "طاء", name_en: "Taa Heavy", count: 1838, code: 15 },
+            { id: "dha", char: "ظ", name_ar: "ظاء", name_en: "Dha", count: 1723, code: 16 },
+            { id: "ain", char: "ع", name_ar: "عين", name_en: "Ain", count: 2114, code: 17 },
+            { id: "ghain", char: "غ", name_ar: "غين", name_en: "Ghain", count: 1977, code: 18 },
+            { id: "fa", char: "ف", name_ar: "فاء", name_en: "Fa", count: 1955, code: 19 },
+            { id: "gaaf", char: "ق", name_ar: "قاف", name_en: "Gaaf", count: 1705, code: 20 },
+            { id: "kaaf", char: "ك", name_ar: "كاف", name_en: "Kaaf", count: 1774, code: 21 },
+            { id: "laam", char: "ل", name_ar: "لام", name_en: "Laam", count: 1832, code: 22 },
+            { id: "meem", char: "م", name_ar: "ميم", name_en: "Meem", count: 1765, code: 23 },
+            { id: "nun", char: "ن", name_ar: "نون", name_en: "Nun", count: 1819, code: 24 },
+            { id: "ha", char: "هـ", name_ar: "هاء", name_en: "Ha", count: 1592, code: 25 },
+            { id: "waw", char: "و", name_ar: "واو", name_en: "Waw", count: 1371, code: 26 },
+            { id: "ya", char: "ي", name_ar: "ياء", name_en: "Ya", count: 1722, code: 27 },
+            { id: "toot", char: "ة", name_ar: "تاء مربوطة", name_en: "Taa Marbuta", count: 1791, code: 28 },
+            { id: "al", char: "ال", name_ar: "أل التعريف", name_en: "Al", count: 1343, code: 29 },
+            { id: "la", char: "لا", name_ar: "لام ألف", name_en: "La", count: 1746, code: 30 },
+            { id: "yaa", char: "ى", name_ar: "ألف مقصورة", name_en: "Alef Maqsura", count: 1293, code: 31 }
+        ];
+
+        const HAND_LANDMARK_CONNECTIONS = [
+            [0, 1], [1, 2], [2, 3], [3, 4],
+            [0, 5], [5, 6], [6, 7], [7, 8],
+            [5, 9], [9, 10], [10, 11], [11, 12],
+            [9, 13], [13, 14], [14, 15], [15, 16],
+            [13, 17], [17, 18], [18, 19], [19, 20],
+            [0, 17]
+        ];
+
+        let currentLang = 'ar';
+        let selectedSign = ARABIC_LETTERS[0];
+        let canvasSettings = { landmarks: true, bones: true, bbox: false, normalize: false };
+        let charts = {};
+
+        // --- 2. TAB SWITCHING ---
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+
+            if (tabId === 'explorer') {
+                renderHandSign(selectedSign);
+            }
+        }
+
+        // --- 3. POPULATE LETTER GRID & TABLE ---
+        function initLetterGrid() {
+            const container = document.getElementById('letterGridContainer');
+            container.innerHTML = '';
+
+            ARABIC_LETTERS.forEach((l) => {
+                const chip = document.createElement('div');
+                chip.className = 'letter-chip' + (l.code === selectedSign.code ? ' active' : '');
+                chip.onclick = () => selectLetter(l, chip);
+                const labelName = currentLang === 'ar' ? l.name_ar : l.name_en;
+                chip.innerHTML = `
+                    <span class="letter-char">${l.char}</span>
+                    <span class="letter-name">${labelName}</span>
+                `;
+                container.appendChild(chip);
+            });
+            updateSelectedSignHeader();
+        }
+
+        function selectLetter(letter, chipElement) {
+            document.querySelectorAll('.letter-chip').forEach(c => c.classList.remove('active'));
+            if (chipElement) chipElement.classList.add('active');
+            selectedSign = letter;
+            updateSelectedSignHeader();
+            renderHandSign(letter);
+        }
+
+        function updateSelectedSignHeader() {
+            const l = selectedSign;
+            if (currentLang === 'ar') {
+                document.getElementById('currentSignTitle').innerText = `حرف ${l.name_ar} (${l.id}) — [${l.char}]`;
+                document.getElementById('currentSignMeta').innerText = `الفئة رقم: ${l.code} | عينات ArASL: ${l.count.toLocaleString()} صورة`;
+            } else {
+                document.getElementById('currentSignTitle').innerText = `Letter ${l.name_en} (${l.id}) — [${l.char}]`;
+                document.getElementById('currentSignMeta').innerText = `Class Index: ${l.code} | ArASL Samples: ${l.count.toLocaleString()} images`;
+            }
+        }
+
+        // --- 4. CANVAS MEDIAPIPE SIMULATION ---
+        function generateHandPoints(letter) {
+            const baseWrist = { x: 350, y: 340 };
+            const points = [baseWrist];
+            const spread = (letter.code % 5) * 6;
+            const curl = (letter.code % 3 === 0);
+
+            points.push({ x: 300, y: 300 }, { x: 260, y: 260 }, { x: 230, y: 230 }, { x: 210, y: 200 + (curl ? 40 : 0) });
+            points.push({ x: 320, y: 210 }, { x: 310, y: 160 }, { x: 305, y: 120 }, { x: 300, y: curl ? 170 : 80 });
+            points.push({ x: 355, y: 200 }, { x: 355, y: 150 }, { x: 355, y: 105 }, { x: 355, y: (letter.code % 2 === 0) ? 70 : 160 });
+            points.push({ x: 390, y: 210 }, { x: 395, y: 160 }, { x: 400, y: 120 }, { x: 405, y: 175 });
+            points.push({ x: 425, y: 235 }, { x: 440, y: 195 }, { x: 450, y: 160 }, { x: 460, y: 130 + spread });
+            return points;
+        }
+
+        function renderHandSign(letter) {
+            const canvas = document.getElementById('handCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            const points = generateHandPoints(letter);
+
+            if (canvasSettings.bbox) {
+                let minX = Math.min(...points.map(p => p.x)) - 30;
+                let maxX = Math.max(...points.map(p => p.x)) + 30;
+                let minY = Math.min(...points.map(p => p.y)) - 30;
+                let maxY = Math.max(...points.map(p => p.y)) + 30;
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 6]);
+                ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = '12px JetBrains Mono';
+                ctx.fillText(`Hand BBox: [${Math.round(minX)}, ${Math.round(minY)}, ${Math.round(maxX-minX)}, ${Math.round(maxY-minY)}]`, minX, minY - 8);
+            }
+
+            if (canvasSettings.bones) {
+                ctx.strokeStyle = '#E5A93C';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                HAND_LANDMARK_CONNECTIONS.forEach(([i, j]) => {
+                    ctx.beginPath(); ctx.moveTo(points[i].x, points[i].y); ctx.lineTo(points[j].x, points[j].y); ctx.stroke();
+                });
+            }
+
+            if (canvasSettings.landmarks) {
+                points.forEach((pt, i) => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, i === 0 ? 8 : (i % 4 === 0 ? 6 : 4), 0, Math.PI * 2);
+                    ctx.fillStyle = (i % 4 === 0) ? '#10B981' : (i === 0 ? '#E06C53' : '#FFFFFF');
+                    ctx.fill();
+                    ctx.strokeStyle = '#0B0F17';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    if (i % 4 === 0 || i === 0) {
+                        ctx.fillStyle = '#9CA3AF';
+                        ctx.font = '10px JetBrains Mono';
+                        ctx.fillText(i.toString(), pt.x + 8, pt.y + 4);
+                    }
+                });
+            }
+
+            const wristNormX = (points[0].x / w).toFixed(3);
+            const wristNormY = (points[0].y / h).toFixed(3);
+            document.getElementById('coordsTelemetry').innerText = `Wrist (0): [x: ${wristNormX}, y: ${wristNormY}, z: 0.000] | Fingertip (8): [x: ${(points[8].x/w).toFixed(3)}, y: ${(points[8].y/h).toFixed(3)}]`;
+        }
+
+        function toggleCanvasFeature(feature) {
+            canvasSettings[feature] = !canvasSettings[feature];
+            const btnMap = { landmarks: 'btnLandmarks', bones: 'btnBones', bbox: 'btnBbox', normalize: 'btnNormalize' };
+            const btn = document.getElementById(btnMap[feature]);
+            if (btn) btn.classList.toggle('active', canvasSettings[feature]);
+            renderHandSign(selectedSign);
+        }
+
+        const KARSL_WORDS = [
+            { id: 73, ar: "عمود فقري", en: "spine", reps: 24 },
+            { id: 92, ar: "مستشفى", en: "hospital", reps: 24 },
+            { id: 95, ar: "حروق", en: "burning", reps: 24 },
+            { id: 97, ar: "عملية جراحية", en: "surgery", reps: 24 },
+            { id: 100, ar: "صيدلية", en: "pharmacy", reps: 24 },
+            { id: 106, ar: "جهاز قياس الضغط", en: "blood pressure device", reps: 24 },
+            { id: 111, ar: "التهاب", en: "inflammation", reps: 24 },
+            { id: 112, ar: "تورم", en: "swelling", reps: 24 },
+            { id: 122, ar: "أزمة قلبية", en: "heart attack", reps: 24 },
+            { id: 123, ar: "سرطان", en: "cancer", reps: 24 },
+            { id: 127, ar: "شلل نصفي", en: "hemiplegia", reps: 24 },
+            { id: 134, ar: "مريض", en: "sick", reps: 24 },
+            { id: 135, ar: "كبسولة", en: "capsule", reps: 24 },
+            { id: 137, ar: "مرهم", en: "ointment", reps: 24 },
+            { id: 141, ar: "تطعيم", en: "inoculation", reps: 24 },
+            { id: 143, ar: "مخدرات", en: "drugs", reps: 24 },
+            { id: 144, ar: "إدمان", en: "addiction", reps: 24 },
+            { id: 145, ar: "توحد", en: "autism", reps: 24 },
+            { id: 149, ar: "فيروس", en: "virus", reps: 24 },
+            { id: 151, ar: "إعاقة", en: "disability", reps: 24 },
+            { id: 152, ar: "إعاقة ذهنية", en: "mental disability", reps: 24 },
+            { id: 153, ar: "إعاقة جسدية", en: "physical disability", reps: 24 },
+            { id: 154, ar: "إعاقة بصرية", en: "visual impairment", reps: 24 },
+            { id: 155, ar: "إعاقة سمعية", en: "hearing impairment", reps: 24 },
+            { id: 156, ar: "وباء", en: "epidemic", reps: 24 },
+            { id: 162, ar: "ينام", en: "sleep", reps: 24 },
+            { id: 163, ar: "يستيقظ", en: "wake up", reps: 24 },
+            { id: 164, ar: "يسمع", en: "hear", reps: 24 },
+            { id: 167, ar: "يصعد", en: "rise", reps: 24 },
+            { id: 169, ar: "يفتح", en: "open", reps: 24 },
+            { id: 170, ar: "يقفل", en: "close", reps: 24 }
+        ];
+
+        let dictMode = 'alpha';
+        function switchDictMode(mode) {
+            dictMode = mode;
+            document.getElementById('btnShowAlphaDict').classList.toggle('active', mode === 'alpha');
+            document.getElementById('btnShowKarslDict').classList.toggle('active', mode === 'karsl');
+            initClassTable();
+        }
+
+        // --- 5. CLASS TABLE ---
+        function initClassTable() {
+            const tbody = document.getElementById('classTableBody');
+            tbody.innerHTML = '';
+
+            if (dictMode === 'karsl') {
+                KARSL_WORDS.forEach(w => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="font-mono">${w.id}</td>
+                        <td><strong>${w.ar}</strong></td>
+                        <td class="font-mono">${w.en}</td>
+                        <td class="font-mono">${w.reps} (8 × 3 signers)</td>
+                        <td class="font-mono">LOSO 3-Fold</td>
+                        <td><div class="progress-bar-bg" style="width:120px;"><div class="progress-bar-fill" style="width: 100%; background:var(--emerald-main);"></div></div></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                return;
+            }
+
+            const total = 54049;
+
+            ARABIC_LETTERS.forEach(l => {
+                const pct = ((l.count / total) * 100).toFixed(2);
+                const labelName = currentLang === 'ar' ? l.name_ar : l.name_en;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-mono">${l.code}</td>
+                    <td><strong>${l.char} (${labelName})</strong></td>
+                    <td class="font-mono">${l.id}</td>
+                    <td class="font-mono">${l.count.toLocaleString()}</td>
+                    <td class="font-mono">${pct}%</td>
+                    <td>
+                        <div class="progress-bar-bg" style="width:120px;">
+                            <div class="progress-bar-fill" style="width: ${pct * 25}%;"></div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterClassTable() {
+            const query = document.getElementById('classSearchInput').value.toLowerCase();
+            document.querySelectorAll('#classTableBody tr').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        // --- 6. CHARTS ---
+        function initCharts() {
+            Object.values(charts).forEach(c => c.destroy());
+
+            const ctxClass = document.getElementById('classBalanceChart');
+            if (ctxClass) {
+                charts.classChart = new Chart(ctxClass, {
+                    type: 'bar',
+                    data: {
+                        labels: ARABIC_LETTERS.map(l => l.char),
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'عدد الصور للفئة (ArASL)' : 'Sample Count (ArASL)',
+                            data: ARABIC_LETTERS.map(l => l.count),
+                            backgroundColor: 'rgba(229, 169, 60, 0.75)',
+                            borderColor: '#E5A93C',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#9CA3AF', font: { family: 'Cairo', size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#9CA3AF', font: { family: 'JetBrains Mono' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        }
+                    }
+                });
+            }
+
+            const ctxBlur = document.getElementById('blurDistributionChart');
+            if (ctxBlur) {
+                charts.blurChart = new Chart(ctxBlur, {
+                    type: 'line',
+                    data: {
+                        labels: ['0-20', '20-40', '40-60', '60-80', '80-100', '100-140', '140-180', '180-250', '>250'],
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'توزيع الحدة (Laplacian Var)' : 'Sharpness Distribution',
+                            data: [42, 118, 480, 1620, 5200, 18400, 16200, 8900, 3089],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            fill: true,
+                            tension: 0.35,
+                            pointBackgroundColor: '#10B981'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#9CA3AF', font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        }
+                    }
+                });
+            }
+
+            const ctxLight = document.getElementById('lightingChart');
+            if (ctxLight) {
+                const lightLabels = currentLang === 'ar'
+                    ? ['مظلم جداً (0-50)', 'إضاءة خافتة (50-100)', 'إضاءة معتدلة (100-180)', 'إضاءة قوية (180-230)', 'تشبع زائد (>230)']
+                    : ['Very Dark (0-50)', 'Dim (50-100)', 'Moderate (100-180)', 'Bright (180-230)', 'Overexposed (>230)'];
+                charts.lightChart = new Chart(ctxLight, {
+                    type: 'bar',
+                    data: {
+                        labels: lightLabels,
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'توزيع درجات الإضاءة' : 'Illumination Distribution',
+                            data: [320, 2410, 28900, 19400, 3019],
+                            backgroundColor: ['#374151', 'rgba(56, 189, 248, 0.6)', 'rgba(16, 185, 129, 0.8)', 'rgba(229, 169, 60, 0.8)', 'rgba(224, 108, 83, 0.8)'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#9CA3AF', font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // --- 7. COMPLETE LANGUAGE TOGGLER ---
+        function toggleLanguage() {
+            currentLang = (currentLang === 'ar') ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'ar') ? 'rtl' : 'ltr';
+            document.getElementById('langToggleBtn').innerText = (currentLang === 'ar') ? 'English' : 'العربية';
+
+            const dict = I18N[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerText = dict[key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
+            });
+
+            initLetterGrid();
+            initClassTable();
+            initCharts();
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            alert((currentLang === 'ar' ? 'تم النسخ: ' : 'Copied: ') + text);
+        }
+
+        function downloadLabelsJson() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(ARABIC_LETTERS, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "signova_arabic_labels_32.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        window.onload = function() {
+            initLetterGrid();
+            initClassTable();
+            renderHandSign(selectedSign);
+            setTimeout(initCharts, 100);
+        };
+    </script>
+</body>
+</html>

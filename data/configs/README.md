@@ -15,6 +15,7 @@ Future separate alphabet/word preparation and split-rule specifications.
 
 | Entry | Purpose |
 |---|---|
+| [pipeline_config.json](pipeline_config.json) | End-to-end data pipeline configuration for Track 1 (AASL-31) and Track 2 (KArSL-100). |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
 
 ## Future recipe fields
