@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
-  CircleHelp,
   Languages,
   ShieldCheck,
   Sparkles,
@@ -11,9 +10,11 @@ import {
   Video,
 } from "lucide-react";
 import "./HomePage.css";
+import SiteNavbar from "../shared/SiteNavbar";
 
 type Props = {
   onOpenMode: (mode: "word" | "alphabet") => void;
+  onOpenLibrary: () => void;
 };
 
 const workflow = [
@@ -34,36 +35,19 @@ const workflow = [
   },
 ];
 
-export default function HomePage({ onOpenMode }: Props) {
+export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
   const scrollToModes = () => {
     document.getElementById("modes")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <div className="home-shell">
-      <header className="site-header">
-        <div className="container nav-inner">
-          <a className="brand" href="#" aria-label="Signova home">
-            <span className="brand-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            <span>Signova</span>
-          </a>
-
-          <nav className="nav-links" aria-label="Primary navigation">
-            <a href="#modes">Modes</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#privacy">Privacy</a>
-          </nav>
-
-          <button className="nav-action" type="button" onClick={scrollToModes}>
-            <CircleHelp size={17} aria-hidden="true" />
-            Get started
-          </button>
-        </div>
-      </header>
+      <SiteNavbar
+        activePage="home"
+        onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onOpenLibrary={onOpenLibrary}
+        onGetStarted={scrollToModes}
+      />
 
       <main>
         <section className="hero">

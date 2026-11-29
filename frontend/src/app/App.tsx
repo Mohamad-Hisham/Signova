@@ -7,6 +7,9 @@ const AlphabetTranslatorPage = lazy(
 const WordTranslatorPage = lazy(
   () => import("../features/recognition/pages/WordTranslatorPage"),
 );
+const SignLibraryPage = lazy(
+  () => import("../features/sign-library/SignLibrary"),
+);
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname);
@@ -39,11 +42,22 @@ export default function App() {
       </Suspense>
     );
   }
+  if (path === "/sign-library") {
+    return (
+      <Suspense fallback={<div className="route-loading" role="status">Loading Sign Library…</div>}>
+        <SignLibraryPage
+          onHome={() => navigate("/")}
+          onOpenLibrary={() => navigate("/sign-library")}
+        />
+      </Suspense>
+    );
+  }
   return (
     <HomePage
       onOpenMode={mode =>
         navigate(mode === "word" ? "/translator/words" : "/translator/alphabet")
       }
+      onOpenLibrary={() => navigate("/sign-library")}
     />
   );
 }

@@ -1,0 +1,985 @@
+.sign-library-shell {
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 90% 48%, rgba(84, 188, 217, 0.07), transparent 28%),
+    var(--cloud-50);
+}
+
+.sign-library-hero {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 38%, rgba(34, 199, 189, 0.13), transparent 24%),
+    linear-gradient(135deg, var(--navy-950) 0%, #0a192a 62%, #10253a 100%);
+  color: var(--white);
+}
+
+.sign-library-hero::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 36px;
+  background: var(--cloud-50);
+  clip-path: polygon(0 60%, 100% 0, 100% 100%, 0 100%);
+  content: "";
+}
+
+.sign-library-hero-orb {
+  position: absolute;
+  border: 1px solid rgba(84, 188, 217, 0.13);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sign-library-hero-orb-one {
+  top: 90px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+}
+
+.sign-library-hero-orb-two {
+  right: 14%;
+  bottom: 20px;
+  width: 78px;
+  height: 78px;
+  border-color: rgba(255, 173, 102, 0.2);
+}
+
+.sign-library-hero-content {
+  position: relative;
+  z-index: 1;
+  min-height: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding-top: 85px;
+  padding-bottom: 50px;
+}
+
+.sign-library-intro {
+  max-width: 700px;
+}
+
+.sign-library-eyebrow,
+.sign-library-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #16877f;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sign-library-eyebrow {
+  margin-bottom: 18px;
+  color: var(--teal-300);
+}
+
+.sign-library-intro h1 {
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(44px, 6vw, 66px);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+
+.sign-library-intro > p {
+  max-width: 590px;
+  margin: 20px 0 0;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.sign-library-scroll-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 26px;
+  color: var(--teal-300);
+  font-size: 13px;
+  font-weight: 800;
+  transition: gap 180ms ease;
+}
+
+.sign-library-scroll-link:hover {
+  gap: 13px;
+}
+
+.sign-library-hero-stamp {
+  width: 156px;
+  height: 156px;
+  flex: 0 0 auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  border: 1px solid rgba(134, 232, 223, 0.22);
+  border-radius: 34px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.16);
+  color: var(--teal-300);
+  text-align: center;
+  transform: rotate(3deg);
+}
+
+.sign-library-hero-stamp span {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sign-library-main {
+  position: relative;
+  z-index: 2;
+  padding-top: 32px;
+  padding-bottom: 76px;
+}
+
+.sign-library-explorer {
+  margin-bottom: 58px;
+  border: 1px solid rgba(220, 231, 228, 0.9);
+  border-radius: var(--radius-lg);
+  padding: clamp(22px, 4vw, 34px);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+}
+
+.sign-library-search-heading,
+.sign-library-results-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.sign-library-search-heading {
+  margin-bottom: 20px;
+}
+
+.sign-library-search-heading h2,
+.sign-library-results-heading h2 {
+  margin: 8px 0 0;
+  color: var(--ink-900);
+  font-size: clamp(22px, 3vw, 29px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.sign-library-entry-count {
+  border: 1px solid var(--cloud-200);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--ink-500);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sign-search {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--cloud-200);
+  border-radius: 15px;
+  padding: 7px 8px 7px 18px;
+  background: var(--cloud-50);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.sign-search:focus-within {
+  border-color: rgba(34, 199, 189, 0.72);
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgba(34, 199, 189, 0.11);
+}
+
+.sign-search-icon {
+  flex: 0 0 auto;
+  color: #16877f;
+}
+
+.sign-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink-900);
+  font-size: 14px;
+}
+
+.sign-search input::placeholder {
+  color: #87949f;
+}
+
+.sign-search-clear,
+.sign-details-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-500);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.sign-search-clear:hover,
+.sign-details-close:hover {
+  background: var(--cloud-100);
+  color: var(--ink-900);
+}
+
+.sign-search-submit {
+  height: 46px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 11px;
+  padding-inline: 20px;
+  background: var(--navy-900);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 180ms var(--ease-out), background 180ms ease;
+}
+
+.sign-search-submit:hover {
+  background: #142a42;
+  transform: translateY(-1px);
+}
+
+.sign-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.sign-category-chip {
+  min-height: 37px;
+  border: 1px solid var(--cloud-200);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--white);
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 700;
+  transition: 180ms ease;
+}
+
+.sign-category-chip:hover {
+  border-color: rgba(34, 199, 189, 0.5);
+  color: #147c75;
+}
+
+.sign-category-chip.is-active {
+  border-color: var(--navy-900);
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.sign-library-results-heading {
+  margin-bottom: 20px;
+}
+
+.sign-library-results-heading p {
+  margin: 0 0 3px;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sign-library-sample-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 23px;
+  border: 1px solid rgba(255, 173, 102, 0.38);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: rgba(255, 173, 102, 0.09);
+}
+
+.sample-notice-icon {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 173, 102, 0.2);
+  color: #a45b21;
+}
+
+.sign-library-sample-notice p {
+  margin: 0;
+  color: #715238;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.sign-library-sample-notice strong {
+  color: #68401d;
+}
+
+.sign-word-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+
+.sign-word-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--cloud-200);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: transform 220ms var(--ease-out), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.sign-word-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(34, 199, 189, 0.5);
+  box-shadow: var(--shadow-md);
+}
+
+.sign-word-card-open {
+  width: 100%;
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+
+.sign-media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 17px;
+  background: var(--cloud-100);
+}
+
+.sign-word-card .sign-media {
+  aspect-ratio: 1.52;
+  border-radius: 0;
+}
+
+.sign-media > img,
+.sign-media > video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.sign-media-illustration {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(85, 216, 208, 0.26), transparent 31%),
+    linear-gradient(145deg, #10243a 0%, #0b1728 100%);
+  color: rgba(134, 232, 223, 0.86);
+}
+
+.sign-art-orbit {
+  position: absolute;
+  border: 1px solid rgba(134, 232, 223, 0.19);
+  border-radius: 50%;
+}
+
+.sign-art-orbit-one {
+  width: 65%;
+  aspect-ratio: 1;
+}
+
+.sign-art-orbit-two {
+  width: 45%;
+  aspect-ratio: 1;
+  border-color: rgba(84, 188, 217, 0.25);
+}
+
+.sign-art-drop {
+  position: absolute;
+  top: 22%;
+  right: 27%;
+  color: var(--cyan-400);
+  opacity: 0.88;
+  animation: sign-drop-float 4s ease-in-out infinite;
+}
+
+.sign-art-hand {
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+  color: var(--teal-300);
+  filter: drop-shadow(0 8px 20px rgba(34, 199, 189, 0.2));
+}
+
+.sign-media-label {
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  left: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: rgba(7, 17, 31, 0.63);
+  color: var(--white);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sign-media-caption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sign-media-missing {
+  aspect-ratio: 1.52;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink-500);
+  font-size: 11px;
+}
+
+.sign-word-card-body {
+  padding: 18px 19px 19px;
+}
+
+.sign-word-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sign-word-card-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.sign-word-arabic {
+  color: var(--navy-900);
+  font-family: var(--font-arabic);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sign-word-english {
+  color: var(--ink-500);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sign-word-open-icon {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--cloud-100);
+  color: #16877f;
+  transition: transform 180ms var(--ease-out), background 180ms ease;
+}
+
+.sign-word-card:hover .sign-word-open-icon {
+  background: rgba(34, 199, 189, 0.14);
+  transform: translate(-2px, 2px);
+}
+
+.sign-word-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sign-word-category,
+.sign-sample-tag,
+.sign-approved-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 6px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.sign-word-category {
+  background: var(--cloud-100);
+  color: var(--ink-700);
+}
+
+.sign-sample-tag {
+  background: rgba(255, 173, 102, 0.18);
+  color: #96521e;
+}
+
+.sign-approved-tag {
+  background: rgba(41, 165, 139, 0.12);
+  color: #16806c;
+}
+
+.sign-word-details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 17px;
+  color: #16877f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sign-empty-state {
+  min-height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 1px dashed var(--cloud-200);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  background: rgba(255, 255, 255, 0.66);
+  text-align: center;
+}
+
+.sign-empty-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: rgba(34, 199, 189, 0.12);
+  color: #16877f;
+}
+
+.sign-empty-state h2 {
+  margin: 16px 0 7px;
+  color: var(--ink-900);
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+
+.sign-empty-state p {
+  max-width: 450px;
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.sign-empty-clear {
+  margin-top: 17px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--navy-900);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sign-library-footer {
+  border-top: 1px solid var(--cloud-200);
+  padding: 22px 0;
+  background: var(--white);
+}
+
+.sign-library-footer .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--ink-500);
+  font-size: 11px;
+}
+
+.sign-library-footer .container span:first-child {
+  color: var(--ink-700);
+  font-weight: 800;
+}
+
+.sign-details-dialog {
+  width: min(940px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(90vh, 860px);
+  overflow: auto;
+  border: 1px solid rgba(220, 231, 228, 0.86);
+  border-radius: 25px;
+  padding: 0;
+  background: var(--white);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-lg);
+}
+
+.sign-details-dialog::backdrop {
+  background: rgba(5, 14, 25, 0.72);
+  backdrop-filter: blur(7px);
+}
+
+.sign-details-content {
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.sign-details-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.sign-details-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #16877f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sign-details-close {
+  width: 42px;
+  height: 42px;
+  background: var(--cloud-100);
+  color: var(--ink-700);
+}
+
+.sign-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
+  align-items: stretch;
+  gap: clamp(22px, 4vw, 38px);
+}
+
+.sign-details-media .sign-media {
+  min-height: 340px;
+  height: 100%;
+  aspect-ratio: 1.22;
+}
+
+.sign-media-detail .sign-media-label {
+  top: 18px;
+  left: 18px;
+  padding: 8px 12px;
+  font-size: 10px;
+}
+
+.sign-media-detail .sign-media-caption {
+  bottom: 20px;
+  font-size: 12px;
+}
+
+.sign-details-info {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 7px 0;
+}
+
+.sign-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sign-details-info h2 {
+  margin: 22px 0 0;
+  color: var(--navy-900);
+  font-family: var(--font-arabic);
+  font-size: clamp(46px, 7vw, 68px);
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
+
+.sign-details-english {
+  margin: 2px 0 0;
+  color: #16877f;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.sign-details-description {
+  margin: 20px 0 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.sign-learning-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  border: 1px solid var(--cloud-200);
+  border-radius: 13px;
+  padding: 12px;
+  background: var(--cloud-50);
+}
+
+.learning-unavailable-mark {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(84, 188, 217, 0.16);
+  color: #287c96;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sign-learning-unavailable p {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.sign-learning-notes {
+  width: 100%;
+  margin-top: 22px;
+  border-top: 1px solid var(--cloud-200);
+  padding-top: 18px;
+}
+
+.sign-learning-notes h3 {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: 14px;
+}
+
+.sign-learning-notes ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-inline-start: 18px;
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sign-details-disclaimer {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--cloud-200);
+  padding-top: 16px;
+  color: var(--ink-500);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@keyframes sign-drop-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (max-width: 900px) {
+  .sign-word-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .sign-library-hero,
+  .sign-library-hero-content {
+    min-height: 350px;
+  }
+
+  .sign-library-hero-content {
+    padding-top: 92px;
+  }
+
+  .sign-library-hero-stamp {
+    width: 116px;
+    height: 116px;
+    border-radius: 27px;
+  }
+
+  .sign-library-hero-stamp svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .sign-library-hero-stamp span {
+    font-size: 11px;
+  }
+
+  .sign-library-main {
+    padding-top: 25px;
+  }
+
+  .sign-library-explorer {
+    margin-bottom: 46px;
+  }
+
+  .sign-details-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sign-details-media .sign-media {
+    min-height: 260px;
+    max-height: 390px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sign-library-hero,
+  .sign-library-hero-content {
+    min-height: 330px;
+  }
+
+  .sign-library-hero-content {
+    align-items: flex-start;
+    padding-top: 116px;
+  }
+
+  .sign-library-intro {
+    max-width: 100%;
+  }
+
+  .sign-library-eyebrow {
+    margin-bottom: 13px;
+    font-size: 9px;
+  }
+
+  .sign-library-intro h1 {
+    font-size: 46px;
+  }
+
+  .sign-library-intro > p {
+    max-width: 330px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+
+  .sign-library-hero-stamp {
+    display: none;
+  }
+
+  .sign-library-explorer {
+    border-radius: 18px;
+    padding: 20px 16px;
+  }
+
+  .sign-library-search-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sign-library-search-heading h2 {
+    font-size: 22px;
+  }
+
+  .sign-search {
+    min-height: 58px;
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .sign-search input {
+    font-size: 12px;
+  }
+
+  .sign-search-submit {
+    height: 42px;
+    padding-inline: 12px;
+    font-size: 11px;
+  }
+
+  .sign-category-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 1px 5px;
+    scrollbar-width: thin;
+  }
+
+  .sign-category-chip {
+    flex: 0 0 auto;
+  }
+
+  .sign-library-results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sign-word-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sign-word-card .sign-media {
+    aspect-ratio: 1.65;
+  }
+
+  .sign-library-footer .container {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sign-details-dialog {
+    width: calc(100% - 20px);
+    max-height: 94vh;
+    border-radius: 19px;
+  }
+
+  .sign-details-content {
+    padding: 17px;
+  }
+
+  .sign-details-topline {
+    margin-bottom: 15px;
+  }
+
+  .sign-details-media .sign-media {
+    min-height: 230px;
+    aspect-ratio: 1.15;
+  }
+
+  .sign-details-info h2 {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-art-drop {
+    animation: none;
+  }
+}
