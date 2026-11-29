@@ -1,16 +1,67 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve deterministic signer/session/parent/duplicate-aware split assignment.
-# Owner: Basil.
-# Expected inputs: Known legitimate grouping/lineage, reviewed coverage objective and
-#   training/development/test constraints.
-# Expected outputs: Future frozen train/validation/test manifests, seed/rules, overlap/coverage
-#   audit and limitations.
-# Responsibilities: Build connected leakage groups before split, preserve derivatives membership
-#   and independent evaluation objectives.
-# Connections: manifests, configs, data reports and Osama/Bavly model evaluation.
-# Future implementation: Implement reproducible group assignment with explicit
-#   feasibility/coverage reporting.
-# Rules and limitations: No random frame split for new-signer claims, invented signer identity,
-#   test oversampling or moving hard test data into train.
-# Expected tests or acceptance: No cross-boundary signer/parent/duplicate overlap; missing
-#   independent class support stated; learned transforms/augmentation train-only.
+"""Signova Signer-Independent Splitting CLI.
+
+Prevents data leakage by grouping samples by signer_id / session_group before
+assigning train, validation, and test splits deterministically.
+"""
+
+import argparse
+import csv
+import hashlib
+from pathlib import Path
+
+
+def assign_group_split(group_id: str, seed: int, train_r: float, val_r: float) -> str:
+    """Deterministically assign a group to train, val, or test using stable hashing."""
+    digest = hashlib.sha256(f"{seed}:{group_id}".encode("utf-8")).hexdigest()
+    bucket = int(digest[:8], 16) / 0xFFFFFFFF
+    if bucket < train_r:
+        return "train"
+    if bucket < train_r + val_r:
+        return "val"
+    return "test"
+
+
+def run_split(
+    audit_csv: Path,
+    output_csv: Path,
+    group_col: str = "signer_id",
+    seed: int = 42,
+    train_ratio: float = 0.70,
+    val_ratio: float = 0.15,
+) -> None:
+    """Assign splits to all 'keep' records without splitting any signer group."""
+    rows = []
+    split_counts = {"train": 0, "val": 0, "test": 0}
+
+    with open(audit_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row.get("audit_status") != "keep":
+                continue
+            group_val = row.get(group_col) or Path(row["relative_path"]).stem.split("_")[0]
+            split_name = assign_group_split(group_val, seed, train_ratio, val_ratio)
+            split_counts[split_name] += 1
+            rows.append({**row, "group_id": group_val, "split": split_name})
+
+    output_csv.parent.mkdir(parents=True, exist_ok=True)
+    if rows:
+        with open(output_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    print(f"[split] Assigned {len(rows)} clean items -> {split_counts}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Signova Zero-Leakage Group Split CLI")
+    parser.add_argument("--audit", type=Path, required=True, help="Input cleaning audit CSV")
+    parser.add_argument("--output", type=Path, required=True, help="Output split CSV")
+    parser.add_argument("--group-col", type=str, default="signer_id", help="Column identifying signer/session")
+    parser.add_argument("--seed", type=int, default=42, help="Deterministic seed")
+    args = parser.parse_args()
+    run_split(args.audit, args.output, group_col=args.group_col, seed=args.seed)
+
+
+if __name__ == "__main__":
+    main()

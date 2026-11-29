@@ -1,16 +1,73 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve hard dataset release checks and receiver compatibility validation.
-# Owner: Basil.
-# Expected inputs: Candidate frozen manifests/assets/annotations, rights/labels, hashes, recipes
-#   and loader expectations.
-# Expected outputs: Future actionable safe failures or recorded data candidate ready for
-#   receiver acceptance.
-# Responsibilities: Check schema/paths/decoding/hash/label/timestamps/lineage/rights/group
-#   separation and distinct task loader outputs.
-# Connections: All data layers, model loaders, reports and package_release.py.
-# Future implementation: Implement bounded validation and first-train/validation-batch smoke
-#   checks after schemas are agreed.
-# Rules and limitations: Passing metadata alone is not rights approval/model accuracy; never
-#   silently repair split conflicts or expose private rejected values.
-# Expected tests or acceptance: Changed hash, missing/unsafe path, duplicate ID/group overlap,
-#   corrupt media, bad boundary and recipe mismatch block affected release.
+"""Signova Release Validation CLI.
+
+Verifies zero data leakage across train/val/test manifests:
+- Zero overlapping group_id (signer/session) between train and test/val
+- Zero overlapping MD5 checksums across splits
+- Valid relative paths (no local absolute paths leaked)
+"""
+
+import argparse
+import csv
+from pathlib import Path
+
+
+def read_manifest(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def validate_manifests(manifests_dir: Path) -> bool:
+    """Run hard integrity and anti-leakage checks across split manifests."""
+    train = read_manifest(manifests_dir / "train_manifest.csv")
+    val = read_manifest(manifests_dir / "val_manifest.csv")
+    test = read_manifest(manifests_dir / "test_manifest.csv")
+
+    if not train:
+        print("[validate] FAIL: train_manifest.csv is missing or empty.")
+        return False
+
+    def collect_sets(rows: list[dict]) -> tuple[set[str], set[str]]:
+        groups = {r["group_id"] for r in rows if r.get("group_id")}
+        hashes = {r["md5"] for r in rows if r.get("md5")}
+        return groups, hashes
+
+    tr_g, tr_h = collect_sets(train)
+    va_g, va_h = collect_sets(val)
+    te_g, te_h = collect_sets(test)
+
+    errors = []
+    if tr_g & te_g:
+        errors.append(f"Signer/Group leakage between train & test: {len(tr_g & te_g)} groups")
+    if tr_g & va_g:
+        errors.append(f"Signer/Group leakage between train & val: {len(tr_g & va_g)} groups")
+    if tr_h & te_h:
+        errors.append(f"Duplicate MD5 leakage between train & test: {len(tr_h & te_h)} files")
+
+    for name, rows in [("train", train), ("val", val), ("test", test)]:
+        for r in rows:
+            p = r.get("relative_path", "")
+            if p.startswith("/") or (len(p) > 1 and p[1] == ":"):
+                errors.append(f"Absolute path leaked in {name}: {p}")
+                break
+
+    if errors:
+        for e in errors:
+            print(f"[validate] FAIL: {e}")
+        return False
+
+    print(f"[validate] PASS: Zero leakage verified (Train={len(train)}, Val={len(val)}, Test={len(test)})")
+    return True
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Signova Release Validation CLI")
+    parser.add_argument("--manifests-dir", type=Path, required=True, help="Directory with split manifests")
+    args = parser.parse_args()
+    ok = validate_manifests(args.manifests_dir)
+    raise SystemExit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

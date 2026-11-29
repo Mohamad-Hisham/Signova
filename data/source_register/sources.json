@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "source_id": "karsl_100",
+      "name": "KArSL (King Saud University Arabic Sign Language Dataset - 100 Words Subset)",
+      "track": "words",
+      "url": "https://hamzah-luqman.github.io/KArSL/",
+      "modalities": ["RGB", "Depth", "3D Skeleton"],
+      "signers_count": 3,
+      "classes_count": 100,
+      "capture_device": "Microsoft Kinect v2",
+      "license_note": "Academic & non-commercial research use",
+      "status": "approved_for_offline_training"
+    },
+    {
+      "source_id": "kaggle_rgb_arabic_alphabets",
+      "name": "RGB Arabic Alphabets Sign Language Dataset",
+      "track": "alphabet",
+      "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+      "modalities": ["RGB"],
+      "classes_count": 31,
+      "capture_device": "Mobile / RGB Camera (416x416)",
+      "license_note": "Kaggle open dataset",
+      "status": "approved_for_offline_training"
+    },
+    {
+      "source_id": "arasl_54k",
+      "name": "ArASL: Arabic Alphabets Sign Language Dataset (54K)",
+      "track": "alphabet",
+      "url": "https://data.mendeley.com/datasets/y7pckrw6z2/1",
+      "modalities": ["RGB"],
+      "classes_count": 32,
+      "total_raw_samples": 54049,
+      "license_note": "Academic & research use (Mendeley Data)",
+      "status": "approved_for_offline_training"
+    }
+  ]
+}

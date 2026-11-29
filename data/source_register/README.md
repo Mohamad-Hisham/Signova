@@ -15,6 +15,7 @@ Reviewed public-safe source/rights reference specifications.
 
 | Entry | Purpose |
 |---|---|
+| [sources.json](sources.json) | Structured source register defining provenance, licenses, and scopes for KArSL-100, Kaggle RGB, and ArASL-54K. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
 
 ## Safe source references
