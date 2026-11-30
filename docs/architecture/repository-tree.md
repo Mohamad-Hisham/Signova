@@ -203,25 +203,42 @@ Signova/
 ├── ml/
 │   ├── alphabet/
 │   │   ├── configs/
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   └── aasl31_full_frame_baseline.yaml
 │   │   ├── reports/
+│   │   │   ├── evidence/
+│   │   │   │   └── aasl31_full_frame_baseline_v1/
+│   │   │   │       ├── PROVENANCE.json
+│   │   │   │       ├── README.md
+│   │   │   │       ├── Untitled13.ipynb
+│   │   │   │       ├── manifest.csv
+│   │   │   │       ├── test_classification_report.csv
+│   │   │   │       ├── test_confusion_matrix_counts.csv
+│   │   │   │       └── training_history.csv
 │   │   │   ├── MODEL_CARD.md
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   └── RUN_SUMMARY_AASL31.md
 │   │   ├── src/
 │   │   │   ├── README.md
+│   │   │   ├── audit_hand_detection.py
+│   │   │   ├── camera.py
 │   │   │   ├── dataset.py
 │   │   │   ├── decision.py
 │   │   │   ├── evaluate.py
 │   │   │   ├── model.py
 │   │   │   ├── predict.py
 │   │   │   ├── preprocessing.py
-│   │   │   └── train.py
+│   │   │   ├── train.py
+│   │   │   └── webcam_experiment.py
 │   │   ├── tests/
 │   │   │   └── README.md
 │   │   ├── README.md
+│   │   ├── requirements-webcam.in
 │   │   ├── requirements.in
 │   │   └── requirements.lock.txt
 │   ├── common/
+│   │   ├── assets/
+│   │   │   └── hand_landmarker.task
 │   │   ├── contracts/
 │   │   │   └── README.md
 │   │   ├── evaluation/
@@ -230,11 +247,15 @@ Signova/
 │   │   │   └── README.md
 │   │   └── README.md
 │   ├── words/
+│   │   ├── assets/
+│   │   │   └── pose_landmarker_lite.task
 │   │   ├── configs/
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   └── karsl_vocab_v1.json
 │   │   ├── reports/
 │   │   │   ├── MODEL_CARD.md
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   └── karsl_vocab_v1.ipynb
 │   │   ├── src/
 │   │   │   ├── README.md
 │   │   │   ├── dataset.py
@@ -244,12 +265,13 @@ Signova/
 │   │   │   ├── model.py
 │   │   │   ├── predict.py
 │   │   │   ├── preprocessing.py
+│   │   │   ├── segmentation.py
 │   │   │   └── train.py
 │   │   ├── tests/
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   └── test_runtime.py
 │   │   ├── README.md
-│   │   ├── requirements.in
-│   │   └── requirements.lock.txt
+│   │   └── requirements.in
 │   └── README.md
 ├── scripts/
 │   ├── README.md

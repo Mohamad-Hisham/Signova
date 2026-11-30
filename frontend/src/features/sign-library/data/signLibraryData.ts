@@ -1,35 +1,36 @@
-import { sampleSigns } from "./sampleSigns";
-import type { SignWord } from "../types/signLibrary.types";
+import type { SignEntry } from "../../../api/contracts";
 
-export function getSignLibraryWords(): SignWord[] {
-  return sampleSigns;
+function normalizeSearch(value: string): string {
+  return value
+    .normalize("NFC")
+    .replace(/[\u0640\u064b-\u0652\u0670]/g, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
 
-export function filterSignWords(
-  words: SignWord[],
+export function filterSigns(
+  entries: SignEntry[],
   query: string,
-  category: string,
-): SignWord[] {
-  const normalizedQuery = query.trim().normalize("NFC").toLocaleLowerCase();
+  category: string | null,
+): SignEntry[] {
+  const normalizedQuery = normalizeSearch(query);
 
-  return words.filter(word => {
-    const matchesCategory = category === "All Words" || word.category === category;
-    if (!matchesCategory) return false;
+  return entries.filter(entry => {
+    if (category !== null && entry.category !== category) return false;
     if (!normalizedQuery) return true;
 
     return [
-      word.arabicWord,
-      word.englishWord ?? "",
-      word.category,
-      ...word.tags,
-    ].some(value =>
-      value.normalize("NFC").toLocaleLowerCase().includes(normalizedQuery),
-    );
+      entry.arabic,
+      entry.english ?? "",
+      entry.category,
+      ...(entry.aliases ?? []),
+    ].some(value => normalizeSearch(value).includes(normalizedQuery));
   });
 }
 
-export function getSignCategories(words: SignWord[]): string[] {
-  return [...new Set(words.map(word => word.category))].sort((a, b) =>
-    a.localeCompare(b),
+export function getSignCategories(entries: SignEntry[]): string[] {
+  return [...new Set(entries.map(entry => entry.category))].sort((a, b) =>
+    a.localeCompare(b, "en"),
   );
 }

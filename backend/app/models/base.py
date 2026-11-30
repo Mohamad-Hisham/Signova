@@ -1,22 +1,11 @@
-# Signova scaffold — documentation placeholder; no implementation.
-# Purpose: Reserve common adapter evidence and runtime lifecycle interface.
-# Owner: Hisham.
-# Expected inputs: Owner-specific approved predictor outputs and validated model-bound samples.
-# Expected outputs: Future normalized evidence plus model version/readiness/reset semantics.
-# Responsibilities: Hide runtime/tensor/class-index differences from networking and explicitly
-#   distinguish usable, rejected and evaluated neutral.
-# Connections: alphabet.py, word.py, fake.py, model-interface contract and recognition service.
-# Future implementation: Declare common interface only after rejected-score and callable-layer
-#   decisions are accepted.
-# Rules and limitations: No shared hardcoded tensor shape, false neutral, browser schema leakage
-#   or enforced identical model preprocessing.
-# Expected tests or acceptance: Both adapters map trusted IDs/finite scores and reject invalid
-#   output; null raw-score handling follows recorded decision.
+"""Shared recognition evidence, adapter contracts and model registry."""
 
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from hashlib import file_digest, sha256
+from pathlib import Path
+from typing import Protocol, runtime_checkable
 
 
 @dataclass(frozen=True)
@@ -38,9 +27,38 @@ class ModelAdapter(Protocol):
     window_samples: int
     required_sample_fps: float | None
 
+
+class WindowModelAdapter(ModelAdapter, Protocol):
     def predict(self, frames: list[bytes], times_ms: list[float]) -> Prediction: ...
 
     def reset_stream(self, stream_id: str) -> None: ...
+
+
+class SegmentStream(Protocol):
+    def predict(
+        self, jpeg: bytes, capture_ms: float, *, reset: bool = False
+    ) -> Prediction | None: ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class SegmentModelAdapter(ModelAdapter, Protocol):
+    def open_stream(self) -> SegmentStream: ...
+
+
+RecognitionAdapter = WindowModelAdapter | SegmentModelAdapter
+
+
+def artifact_sha256(source: Path | bytes, expected: str | None) -> str:
+    if isinstance(source, bytes):
+        digest = sha256(source).hexdigest()
+    else:
+        with source.open("rb") as artifact:
+            digest = file_digest(artifact, "sha256").hexdigest()
+    if expected is not None and digest != expected.lower():
+        raise ValueError("Model artifact SHA-256 does not match its configuration")
+    return digest
 
 
 def validate_prediction(
@@ -82,16 +100,16 @@ def validate_prediction(
 
 class AdapterRegistry:
     def __init__(self) -> None:
-        self._adapters: dict[str, ModelAdapter] = {}
+        self._adapters: dict[str, RecognitionAdapter] = {}
 
-    def register(self, mode: str, adapter: ModelAdapter) -> None:
+    def register(self, mode: str, adapter: RecognitionAdapter) -> None:
         if mode not in ("alphabet", "word"):
             raise ValueError("Adapter mode must be alphabet or word")
         if mode in self._adapters:
             raise ValueError("Adapter mode is already registered")
         self._adapters[mode] = adapter
 
-    def get(self, mode: str) -> ModelAdapter:
+    def get(self, mode: str) -> RecognitionAdapter:
         adapter = self._adapters.get(mode)
         if adapter is None:
             raise KeyError("Recognition adapter is unavailable")

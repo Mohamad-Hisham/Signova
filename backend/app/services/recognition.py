@@ -1,16 +1,20 @@
 """Bound sample windows, inference and candidate ownership per capture stream."""
 
 import asyncio
+import logging
 import math
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import TypeVar
+from typing import TypeVar, cast
 
 from app.models.base import (
     AdapterRegistry,
-    ModelAdapter,
     Prediction,
+    RecognitionAdapter,
+    SegmentModelAdapter,
+    SegmentStream,
+    WindowModelAdapter,
     validate_prediction,
 )
 from app.services.word_gate import WordGate, WordGateState
@@ -18,6 +22,7 @@ from app.utilities.ids import new_uuid
 from app.utilities.time import Clock
 
 Result = TypeVar("Result")
+logger = logging.getLogger(__name__)
 
 
 class StaleStreamError(Exception):
@@ -62,10 +67,11 @@ class PendingFrame:
 class StreamState:
     stream_id: str
     mode: str
-    adapter: ModelAdapter
+    adapter: RecognitionAdapter
     gate: WordGate
     window_samples: int
     required_sample_fps: float | None
+    segment_stream: SegmentStream | None = None
     next_frame_seq: int = 1
     last_capture_ms: float | None = None
     last_arrival: float | None = None
@@ -99,7 +105,7 @@ class RecognitionService:
     def __init__(
         self,
         clock: Clock,
-        adapters: AdapterRegistry | Mapping[str, ModelAdapter],
+        adapters: AdapterRegistry | Mapping[str, RecognitionAdapter],
         *,
         max_window_samples: int = 60,
         candidate_ttl_seconds: float = 2.0,
@@ -126,6 +132,7 @@ class RecognitionService:
         self.max_inferences = max_inferences
         self.streams: dict[str, StreamState] = {}
         self._inferences: set[asyncio.Task] = set()
+        self._stream_closures: set[asyncio.Task] = set()
 
     def start_stream(self, mode: str) -> StreamState:
         if isinstance(self.adapters, AdapterRegistry):
@@ -154,6 +161,11 @@ class RecognitionService:
             ),
             window_samples=window_samples,
             required_sample_fps=getattr(adapter, "required_sample_fps", None),
+            segment_stream=(
+                adapter.open_stream()
+                if isinstance(adapter, SegmentModelAdapter)
+                else None
+            ),
         )
         self.streams[state.stream_id] = state
         return state
@@ -162,6 +174,12 @@ class RecognitionService:
         state = self.streams.pop(stream_id, None)
         if state is not None:
             state.break_continuity()
+            if state.segment_stream is not None:
+                task = asyncio.create_task(
+                    asyncio.to_thread(state.segment_stream.close)
+                )
+                self._stream_closures.add(task)
+                task.add_done_callback(self._stream_closed)
 
     def break_continuity(self, stream_id: str) -> None:
         state = self.streams.get(stream_id)
@@ -171,7 +189,9 @@ class RecognitionService:
     async def shutdown(self) -> None:
         for stream_id in list(self.streams):
             self.invalidate_stream(stream_id)
-        await asyncio.gather(*self._inferences, return_exceptions=True)
+        await asyncio.gather(
+            *self._inferences, *self._stream_closures, return_exceptions=True
+        )
 
     def admit_frame(
         self,
@@ -278,17 +298,28 @@ class RecognitionService:
         times_ms: list[float],
         reset_adapter: bool,
     ) -> tuple[list[bytes], Prediction | None]:
-        frames = [*frames, pending.load_jpeg()][-state.window_samples :]
-        if reset_adapter:
-            state.adapter.reset_stream(state.stream_id)
-        if len(frames) < state.window_samples:
+        jpeg = pending.load_jpeg()
+        if state.segment_stream is not None:
+            prediction = state.segment_stream.predict(
+                jpeg, pending.capture_ms, reset=reset_adapter
+            )
+        else:
+            adapter = cast(WindowModelAdapter, state.adapter)
+            frames = [*frames, jpeg][-state.window_samples :]
+            if reset_adapter:
+                adapter.reset_stream(state.stream_id)
+            if len(frames) < state.window_samples:
+                return frames, None
+            if state.required_sample_fps is not None and len(times_ms) > 1:
+                span_ms = times_ms[-1] - times_ms[0]
+                sample_fps = 1000 * (len(times_ms) - 1) / span_ms
+                if sample_fps + 1e-9 < state.required_sample_fps:
+                    raise InsufficientRateError
+            prediction = adapter.predict(frames, times_ms)
+
+        if prediction is None:
             return frames, None
-        if state.required_sample_fps is not None and len(times_ms) > 1:
-            span_ms = times_ms[-1] - times_ms[0]
-            sample_fps = 1000 * (len(times_ms) - 1) / span_ms
-            if sample_fps + 1e-9 < state.required_sample_fps:
-                raise InsufficientRateError
-        prediction = validate_prediction(state.adapter.predict(frames, times_ms))
+        prediction = validate_prediction(prediction)
         if prediction.model_version != state.adapter.model_version:
             raise ValueError("Recognition returned evidence for a different model")
         return frames, prediction
@@ -298,9 +329,27 @@ class RecognitionService:
         if not task.cancelled():
             task.exception()
 
+    def _stream_closed(self, task: asyncio.Task) -> None:
+        self._stream_closures.discard(task)
+        if not task.cancelled() and (error := task.exception()) is not None:
+            logger.warning(
+                "Recognition stream cleanup failed (%s)", type(error).__name__
+            )
+
     def _update_preview(
         self, state: StreamState, prediction: Prediction | None
     ) -> None:
+        if state.segment_stream is not None:
+            if prediction is None:
+                return
+            if not prediction.usable or prediction.neutral:
+                state.clear_preview()
+                return
+            state.candidate_id = new_uuid()
+            state.preview = prediction
+            state.preview_deadline = self.clock.deadline(self.candidate_ttl_seconds)
+            return
+
         previous = self._current_preview(state)
         eligible = state.gate.update(prediction)
         if (
@@ -328,7 +377,10 @@ class RecognitionService:
         preview = self._current_preview(state)
         if preview is None:
             return None
-        eligible = state.gate.eligible_candidate() is not None
+        eligible = (
+            state.segment_stream is not None
+            or state.gate.eligible_candidate() is not None
+        )
         return {
             "candidate_id": state.candidate_id,
             "stream_id": stream_id,
@@ -347,9 +399,16 @@ class RecognitionService:
 
     def current_candidate(self, stream_id: str) -> tuple[str, Prediction] | None:
         state = self.streams.get(stream_id)
-        if state is None or self._current_preview(state) is None:
+        if state is None:
             return None
-        eligible = state.gate.eligible_candidate()
+        preview = self._current_preview(state)
+        if preview is None:
+            return None
+        eligible = (
+            preview
+            if state.segment_stream is not None
+            else state.gate.eligible_candidate()
+        )
         if eligible is None or state.candidate_id is None:
             return None
         return state.candidate_id, eligible
@@ -367,7 +426,8 @@ class RecognitionService:
         if current is None or current[0] != candidate_id:
             raise CandidateUnavailableError
         result = operation(current[1])
-        state.gate.lock_segment()
+        if state.segment_stream is None:
+            state.gate.lock_segment()
         state.clear_preview()
         return result
 

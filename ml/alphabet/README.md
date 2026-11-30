@@ -2,12 +2,12 @@
 
 Owner: **Osama**.
 
-This package now records the executed AASL31 full-frame image-classification baseline and its evidence. The Colab notebook remains the source of truth for the training run; the code here now contains a source refactor of dataset preparation, training, evaluation, decision-threshold search, and inference. The webcam hand-crop implementation is in `src/webcam_experiment.py` and has not been independently evaluated.
+This package contains the AASL31 full-frame image classifier and its dataset preparation, training, evaluation, threshold search, and inference code. The original Colab notebook records the executed training run. [Training notebook](reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb)
 
 | Area | Current contents |
 |---|---|
 | `configs/` | Recorded baseline recipe and split lineage. |
-| `src/` | Dataset/split handling, training, evaluation, threshold analysis, hand-detection audit, prediction, and webcam experiment. |
+| `src/` | Dataset/split handling, training, evaluation, prediction, shared camera preprocessing, and webcam experiment. |
 | `reports/` | Model card, run summary and aggregate evaluation evidence. |
 | `checkpoints/` | Local checkpoint and class map; ignored by Git and not for ordinary repository commits. |
 | `tests/` | Model acceptance plan and links to the backend adapter checks. |
@@ -20,7 +20,7 @@ Training was run in Colab on a Tesla T4. The lock file is intentionally not pres
 
 ## Data and asset handling
 
-The dataset is not copied into this package. The split manifest contains paths and labels for the public source dataset and is retained only as run-lineage evidence. The checkpoint and hand-landmarker asset under `checkpoints/` are ignored local artifacts under the repository's safety policy. The webcam source code is kept in `src/webcam_experiment.py`. Do not force-add them to ordinary Git. The dataset listing identified its license as CC BY-SA 4.0; retain attribution and comply with that license when sharing derived work.
+The split manifest records paths and labels for the public source dataset. Keep the checkpoint and class map as local files under `checkpoints/`, which Git ignores. The camera runtime uses the shared hand-landmarker task under `ml/common/assets/`. The dataset listing identifies the dataset license as CC BY-SA 4.0.
 
 ## Single-image inference
 
@@ -37,17 +37,16 @@ with Image.open("path/to/sign.jpg") as image:
 print(result["label"], result["arabic"], result["score"])
 ```
 
-The score is an uncalibrated model score. The separate webcam hand-crop experiment is in `src/webcam_experiment.py` and is not imported by this helper.
+The score is an uncalibrated model score.
 
-Optional camera dependencies are listed in `requirements-webcam.in`; install them in a clean environment to avoid conflicting OpenCV wheels. This optional environment has not been clean-install verified.
+Run the local experiment from the repository root with `python -m ml.alphabet.src.webcam_experiment` after installing the optional dependencies in `requirements-webcam.in`.
 
 ## Backend camera integration
 
-The [Signova backend](../../backend/README.md) runs the AASL31 checkpoint on
-camera JPEGs using the local hand detector and the existing evaluation
-transform. The adapter uses an experimental crop and score filter. It requires
-manual confirmation and has no verified webcam accuracy or neutral-sign
-recognition.
+The Signova backend runs the AASL31 checkpoint on camera JPEGs. It shares the
+hand detector, crop geometry, score filter and classifier transform with the
+local webcam experiment. The backend requires manual confirmation. Webcam
+accuracy and neutral-sign recognition remain unverified. [Backend setup](../../backend/README.md)
 
 ## Source refactor commands
 

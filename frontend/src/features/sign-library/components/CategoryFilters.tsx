@@ -1,27 +1,21 @@
 type Props = {
   categories: string[];
-  selected: string;
-  onSelect: (category: string) => void;
+  selected: string | null;
+  onSelect: (category: string | null) => void;
 };
 
-export default function CategoryFilters({
-  categories,
-  selected,
-  onSelect,
-}: Props) {
-  const filters = ["All Words", ...categories];
-
+export default function CategoryFilters({ categories, selected, onSelect }: Props) {
   return (
-    <div className="sign-category-filters" aria-label="Filter by category">
-      {filters.map(category => (
+    <div className="sign-category-filters" role="group" aria-label="Filter by category">
+      {[null, ...categories].map(category => (
         <button
-          key={category}
+          key={category ?? "all-categories"}
           type="button"
           className={`sign-category-chip${selected === category ? " is-active" : ""}`}
           aria-pressed={selected === category}
           onClick={() => onSelect(category)}
         >
-          {category}
+          {category ?? "All categories"}
         </button>
       ))}
     </div>

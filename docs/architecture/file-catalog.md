@@ -1,6 +1,6 @@
 # Complete file catalogue
 
-Owner: Hisham. Application source placeholders remain comment-only with nine file-specific responsibility fields. The later CI task adds explicitly implemented repository tooling and tests, identified below. JSON and editor/Git metadata are explicitly distinguished from code. Original files retain their original bytes. Directory READMEs describe each folder, its inputs/outputs, consumers and prohibited contents.
+Owner: Hisham. The catalogue records the role and source status of repository files. Directory READMEs describe inputs, outputs and consumers.
 
 | File | Owner | Status | Purpose |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [artifacts/alphabet/RELEASE-TEMPLATE.md](../../artifacts/alphabet/RELEASE-TEMPLATE.md) | Osama | documentation | Model-specific complete release checklist and future immutable external reference format without fake artifacts. |
 | [artifacts/words/README.md](../../artifacts/words/README.md) | Bavly; Ali verifies runtime acceptance | documentation | Directory guide for artifacts/words: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [artifacts/words/RELEASE-TEMPLATE.md](../../artifacts/words/RELEASE-TEMPLATE.md) | Bavly | documentation | Model-specific complete release checklist and future immutable external reference format without fake artifacts. |
-| [backend/.env.example](../../backend/.env.example) | Ali | comment-only placeholder | Describe future server-only runtime settings without active assignments or secrets. |
+| [backend/.env.example](../../backend/.env.example) | Ali | configuration example | Document server settings and artifact path overrides for both modes. |
 | [backend/README.md](../../backend/README.md) | Hisham and Ali | documentation | Directory guide for backend: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/README.md](../../backend/app/README.md) | Hisham and Ali | documentation | Directory guide for backend/app: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/api/README.md](../../backend/app/api/README.md) | Ali | documentation | Directory guide for backend/app/api: contents, ownership, inputs, outputs, consumers and exclusions. |
@@ -33,20 +33,20 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [backend/app/api/health.py](../../backend/app/api/health.py) | Ali | comment-only placeholder | Reserve public /api/v1/health/live and /health/ready REST boundaries. |
 | [backend/app/api/sessions.py](../../backend/app/api/sessions.py) | Ali | comment-only placeholder | Reserve REST create/read/capture/confirm/space/end/delete session boundaries. |
 | [backend/app/api/transcript.py](../../backend/app/api/transcript.py) | Ali | comment-only placeholder | Reserve replacement, clear and current-revision TXT export REST boundaries. |
-| [backend/app/config.py](../../backend/app/config.py) | Ali | comment-only placeholder | Reserve typed runtime settings and validated startup policy. |
-| [backend/app/main.py](../../backend/app/main.py) | Ali | comment-only placeholder | Reserve the one FastAPI application composition and lifecycle boundary. |
+| [backend/app/config.py](../../backend/app/config.py) | Ali | implemented | Validate server settings and resolve default model artifact paths. |
+| [backend/app/main.py](../../backend/app/main.py) | Ali | implemented | Compose the FastAPI application and manage independent model startup and shutdown. |
 | [backend/app/models/README.md](../../backend/app/models/README.md) | Hisham with review from Osama and Bavly | documentation | Directory guide for backend/app/models: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [backend/app/models/alphabet.py](../../backend/app/models/alphabet.py) | Hisham | comment-only placeholder | Reserve the dedicated Osama alphabet runtime adapter. |
-| [backend/app/models/base.py](../../backend/app/models/base.py) | Hisham | comment-only placeholder | Reserve common adapter evidence and runtime lifecycle interface. |
+| [backend/app/models/alphabet.py](../../backend/app/models/alphabet.py) | Hisham | implemented | Detect the hand and classify one frame with the AASL31 checkpoint. |
+| [backend/app/models/base.py](../../backend/app/models/base.py) | Hisham | implemented | Define adapter and evidence contracts, asset digest validation and the model registry. |
 | [backend/app/models/fake.py](../../backend/app/models/fake.py) | Hisham | comment-only placeholder | Reserve an explicitly labeled deterministic development adapter for later software integration. |
-| [backend/app/models/word.py](../../backend/app/models/word.py) | Hisham | comment-only placeholder | Reserve the dedicated Bavly temporal word runtime adapter. |
+| [backend/app/models/word.py](../../backend/app/models/word.py) | Hisham | implemented | Load the KArSL checkpoint and classify completed signs from stream-local pose and hand landmarks. |
 | [backend/app/schemas/README.md](../../backend/app/schemas/README.md) | Ali with Adham consumer review | documentation | Directory guide for backend/app/schemas: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/schemas/common.py](../../backend/app/schemas/common.py) | Ali | comment-only placeholder | Reserve canonical Session, Transcript, Item, Candidate and safe Error response shapes. |
 | [backend/app/schemas/events.py](../../backend/app/schemas/events.py) | Ali | comment-only placeholder | Reserve all protocol v1 client messages, server envelopes and event data objects. |
 | [backend/app/schemas/rest.py](../../backend/app/schemas/rest.py) | Ali | comment-only placeholder | Reserve strict REST creation, capture, confirm, space, replacement, clear and end input schemas. |
 | [backend/app/services/README.md](../../backend/app/services/README.md) | Ali for session, command and transcript services. Hisham for recognition and the word gate | documentation | Directory guide for backend/app/services: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/services/commands.py](../../backend/app/services/commands.py) | Ali | comment-only placeholder | Reserve shared revision/state-version and bounded idempotency coordination. |
-| [backend/app/services/recognition.py](../../backend/app/services/recognition.py) | Hisham | comment-only placeholder | Reserve bounded sample admission, model routing and current candidate/segment orchestration. |
+| [backend/app/services/recognition.py](../../backend/app/services/recognition.py) | Hisham | implemented | Admit ordered frames, schedule bounded inference, invalidate capture streams and manage candidates. |
 | [backend/app/services/sessions.py](../../backend/app/services/sessions.py) | Ali | comment-only placeholder | Reserve authoritative temporary RAM session and capability lifecycle. |
 | [backend/app/services/transcript.py](../../backend/app/services/transcript.py) | Ali | comment-only placeholder | Reserve authoritative temporary confirmed transcript validation and atomic snapshots. |
 | [backend/app/services/word_gate.py](../../backend/app/services/word_gate.py) | Hisham | comment-only placeholder | Reserve deterministic word stability, evaluated release and segment-latch state transitions. |
@@ -56,6 +56,7 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [backend/app/utilities/time.py](../../backend/app/utilities/time.py) | Ali | comment-only placeholder | Reserve separate monotonic deadline/stability timing and UTC display timestamps. |
 | [backend/app/ws/README.md](../../backend/app/ws/README.md) | Hisham | documentation | Directory guide for backend/app/ws: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/ws/live.py](../../backend/app/ws/live.py) | Hisham | comment-only placeholder | Reserve the single authenticated /api/v1/ws/sessions/{sid} connection boundary. |
+| [backend/requirements-alphabet.in](../../backend/requirements-alphabet.in) | Ali | dependency file | Pin runtime dependencies shared by alphabet and word inference. |
 | [backend/requirements.in](../../backend/requirements.in) | Ali | comment-only placeholder | Reserve direct dependency intent for the single backend runtime. |
 | [backend/requirements.lock.txt](../../backend/requirements.lock.txt) | Ali | comment-only placeholder | Reserve a tested dependency lock for the single backend runtime. |
 | [backend/tests/README.md](../../backend/tests/README.md) | Hisham | documentation | Directory guide for backend/tests: contents, ownership, inputs, outputs, consumers and exclusions. |
@@ -145,7 +146,7 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [frontend/src/features/recovery/RecoveryView.tsx](../../frontend/src/features/recovery/RecoveryView.tsx) | Adham | comment-only placeholder | Explain reconnection, expiry and recovered local copy without claiming active server state. |
 | [frontend/src/features/recovery/recoveryStore.ts](../../frontend/src/features/recovery/recoveryStore.ts) | Adham | comment-only placeholder | Manage explicitly opted-in bounded tab recovery without restoring removed content. |
 | [frontend/src/features/sign-library/README.md](../../frontend/src/features/sign-library/README.md) | Adham | documentation | Directory guide for frontend/src/features/sign-library: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [frontend/src/features/sign-library/SignLibrary.tsx](../../frontend/src/features/sign-library/SignLibrary.tsx) | Adham | comment-only placeholder | Browse/search the model-compatible supported signs and permitted examples. |
+| [frontend/src/features/sign-library/SignLibrary.tsx](../../frontend/src/features/sign-library/SignLibrary.tsx) | Adham | React feature | Browse and search the AASL31 alphabet samples and 100 KArSL word examples. |
 | [frontend/src/features/transcript/README.md](../../frontend/src/features/transcript/README.md) | Adham | documentation | Directory guide for frontend/src/features/transcript: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [frontend/src/features/transcript/TranscriptEditor.tsx](../../frontend/src/features/transcript/TranscriptEditor.tsx) | Adham | comment-only placeholder | Edit a separate paused transcript draft using the base server revision. |
 | [frontend/src/features/transcript/TranscriptPanel.tsx](../../frontend/src/features/transcript/TranscriptPanel.tsx) | Adham | comment-only placeholder | Render canonical confirmed transcript and available text actions. |
@@ -162,11 +163,13 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [ml/README.md](../../ml/README.md) | Osama and Bavly; Hisham coordinates boundaries | documentation | Directory guide for ml: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/alphabet/README.md](../../ml/alphabet/README.md) | Osama | documentation | Directory guide for ml/alphabet: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/alphabet/configs/README.md](../../ml/alphabet/configs/README.md) | Osama | documentation | Directory guide for ml/alphabet/configs: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [ml/alphabet/reports/MODEL_CARD.md](../../ml/alphabet/reports/MODEL_CARD.md) | Osama | documentation | Unfilled scientific model card with task-specific live capability and evidence requirements. |
+| [ml/alphabet/reports/MODEL_CARD.md](../../ml/alphabet/reports/MODEL_CARD.md) | Osama | documentation | Describe the AASL31 model, evaluation evidence and live integration limits. |
 | [ml/alphabet/reports/README.md](../../ml/alphabet/reports/README.md) | Osama | documentation | Directory guide for ml/alphabet/reports: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb](../../ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb) | Osama | experiment record | Preserve the alphabet training and hand detection experiment. |
 | [ml/alphabet/requirements.in](../../ml/alphabet/requirements.in) | Osama | comment-only placeholder | Reserve direct dependency intent for alphabet model development. |
 | [ml/alphabet/requirements.lock.txt](../../ml/alphabet/requirements.lock.txt) | Osama | comment-only placeholder | Reserve a tested dependency lock for alphabet reproducibility. |
 | [ml/alphabet/src/README.md](../../ml/alphabet/src/README.md) | Osama | documentation | Directory guide for ml/alphabet/src: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [ml/alphabet/src/camera.py](../../ml/alphabet/src/camera.py) | Osama | implemented | Configure the MediaPipe hand detector and calculate the classifier crop. |
 | [ml/alphabet/src/dataset.py](../../ml/alphabet/src/dataset.py) | Osama | comment-only placeholder | Reserve the alphabet model-specific loader for Basil approved immutable releases. |
 | [ml/alphabet/src/decision.py](../../ml/alphabet/src/decision.py) | Osama | comment-only placeholder | Reserve the alphabet classifier rejection/calibration and neutral-capability policy. |
 | [ml/alphabet/src/evaluate.py](../../ml/alphabet/src/evaluate.py) | Osama | comment-only placeholder | Reserve alphabet scientific evaluation, rejection coverage and target-runtime benchmarks. |
@@ -176,25 +179,30 @@ Owner: Hisham. Application source placeholders remain comment-only with nine fil
 | [ml/alphabet/src/train.py](../../ml/alphabet/src/train.py) | Osama | comment-only placeholder | Reserve offline alphabet training and controlled validation checkpoint selection. |
 | [ml/alphabet/tests/README.md](../../ml/alphabet/tests/README.md) | Osama | documentation | Directory guide for ml/alphabet/tests: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/common/README.md](../../ml/common/README.md) | Osama and Bavly jointly; Hisham coordinates | documentation | Directory guide for ml/common: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [ml/common/assets/hand_landmarker.task](../../ml/common/assets/hand_landmarker.task) | Osama and Bavly | detector asset | MediaPipe hand landmark model shared by both adapters. |
 | [ml/common/contracts/README.md](../../ml/common/contracts/README.md) | Osama and Bavly jointly | documentation | Directory guide for ml/common/contracts: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/common/evaluation/README.md](../../ml/common/evaluation/README.md) | Osama and Bavly jointly | documentation | Directory guide for ml/common/evaluation: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/common/preprocessing/README.md](../../ml/common/preprocessing/README.md) | Osama and Bavly jointly | documentation | Directory guide for ml/common/preprocessing: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/words/README.md](../../ml/words/README.md) | Bavly | documentation | Directory guide for ml/words: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [ml/words/assets/pose_landmarker_lite.task](../../ml/words/assets/pose_landmarker_lite.task) | Bavly | detector asset | MediaPipe pose landmark model for the word feature pipeline. |
 | [ml/words/configs/README.md](../../ml/words/configs/README.md) | Bavly | documentation | Directory guide for ml/words/configs: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [ml/words/reports/MODEL_CARD.md](../../ml/words/reports/MODEL_CARD.md) | Bavly | documentation | Unfilled scientific model card with task-specific live capability and evidence requirements. |
+| [ml/words/configs/karsl_vocab_v1.json](../../ml/words/configs/karsl_vocab_v1.json) | Bavly | configuration | Ordered KArSL sign IDs and Version 1 training settings. |
+| [ml/words/reports/MODEL_CARD.md](../../ml/words/reports/MODEL_CARD.md) | Bavly | documentation | Describe the word model, evaluation evidence and live integration limits. |
 | [ml/words/reports/README.md](../../ml/words/reports/README.md) | Bavly | documentation | Directory guide for ml/words/reports: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [ml/words/requirements.in](../../ml/words/requirements.in) | Bavly | comment-only placeholder | Reserve direct dependency intent for word model development. |
-| [ml/words/requirements.lock.txt](../../ml/words/requirements.lock.txt) | Bavly | comment-only placeholder | Reserve a tested dependency lock for word reproducibility. |
+| [ml/words/reports/karsl_vocab_v1.ipynb](../../ml/words/reports/karsl_vocab_v1.ipynb) | Bavly | experiment record | Preserve the Colab training experiment and its reported results. |
+| [ml/words/requirements.in](../../ml/words/requirements.in) | Bavly | dependency file | Declare word model training and inference dependencies. |
 | [ml/words/src/README.md](../../ml/words/src/README.md) | Bavly | documentation | Directory guide for ml/words/src: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [ml/words/src/dataset.py](../../ml/words/src/dataset.py) | Bavly | comment-only placeholder | Reserve the word model-specific loader for Basil approved immutable releases. |
-| [ml/words/src/decision.py](../../ml/words/src/decision.py) | Bavly | comment-only placeholder | Reserve the word classifier rejection/calibration and neutral-capability policy. |
-| [ml/words/src/evaluate.py](../../ml/words/src/evaluate.py) | Bavly | comment-only placeholder | Reserve word scientific evaluation, rejection coverage and target-runtime benchmarks. |
-| [ml/words/src/export.py](../../ml/words/src/export.py) | Bavly | comment-only placeholder | Reserve optional word inference export and complete versioned package assembly. |
-| [ml/words/src/model.py](../../ml/words/src/model.py) | Bavly | comment-only placeholder | Reserve the independent word model architecture definition used by training and inference. |
-| [ml/words/src/predict.py](../../ml/words/src/predict.py) | Bavly | comment-only placeholder | Reserve side-effect-free word inference from a trusted frozen release. |
-| [ml/words/src/preprocessing.py](../../ml/words/src/preprocessing.py) | Bavly | comment-only placeholder | Reserve the exact deterministic word training-evaluation-serving input recipe. |
-| [ml/words/src/train.py](../../ml/words/src/train.py) | Bavly | comment-only placeholder | Reserve offline word training and controlled validation checkpoint selection. |
+| [ml/words/src/dataset.py](../../ml/words/src/dataset.py) | Bavly | implemented | Select clip samples and prepare features for training and evaluation. |
+| [ml/words/src/decision.py](../../ml/words/src/decision.py) | Bavly | implemented | Rank class scores and reject uncertain classifications. |
+| [ml/words/src/evaluate.py](../../ml/words/src/evaluate.py) | Bavly | implemented | Run leave-one-signer-out evaluation and summarize prediction errors. |
+| [ml/words/src/export.py](../../ml/words/src/export.py) | Bavly | implemented | Write a PyTorch checkpoint with model parameters and its class order. |
+| [ml/words/src/model.py](../../ml/words/src/model.py) | Bavly | implemented | Define the temporal classifier and validate checkpoint parameters. |
+| [ml/words/src/predict.py](../../ml/words/src/predict.py) | Bavly | implemented | Score complete landmark sequences with a frozen checkpoint. |
+| [ml/words/src/preprocessing.py](../../ml/words/src/preprocessing.py) | Bavly | implemented | Extract pose and hand landmarks and produce 322 features per time step. |
+| [ml/words/src/segmentation.py](../../ml/words/src/segmentation.py) | Bavly | implemented | Collect one sign and emit its landmark sequence on completion. |
+| [ml/words/src/train.py](../../ml/words/src/train.py) | Bavly | implemented | Train the temporal model offline on the configured vocabulary. |
 | [ml/words/tests/README.md](../../ml/words/tests/README.md) | Bavly | documentation | Directory guide for ml/words/tests: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [ml/words/tests/test_runtime.py](../../ml/words/tests/test_runtime.py) | Bavly | regression tests | Exercise checkpoint compatibility, preprocessing and temporal segmentation. |
 | [scripts/README.md](../../scripts/README.md) | Hisham; relevant module owner reviews future helpers | documentation | Directory guide for scripts: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [scripts/check_repository.py](../../scripts/check_repository.py) | Hisham | implemented CI tooling | Standard-library syntax, strict JSON, inline local link, module-guide and Git ignore validation. |
 | [tests/README.md](../../tests/README.md) | Hisham; producer/consumer owners supply acceptance evidence | documentation | Directory guide for tests: contents, ownership, inputs, outputs, consumers and exclusions. |

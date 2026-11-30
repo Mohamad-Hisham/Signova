@@ -14,11 +14,13 @@ from app.models.alphabet import AlphabetAdapter
 
 
 @pytest.mark.asyncio
-async def test_registration_and_model_cleanup_follow_app_lifespan(monkeypatch):
+async def test_registration_and_model_cleanup_follow_app_lifespan(
+    monkeypatch, tmp_path
+):
     adapter = Mock(spec=AlphabetAdapter, model_version="test-alphabet")
     load = Mock(return_value=adapter)
     monkeypatch.setattr(AlphabetAdapter, "load", load)
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None, word_checkpoint=tmp_path / "absent.pt")
     app = create_app(settings)
     assert app.state.adapter_registry.readiness() == {"alphabet": False, "word": False}
     async with app.router.lifespan_context(app):
@@ -43,7 +45,13 @@ async def test_registration_and_model_cleanup_follow_app_lifespan(monkeypatch):
 @pytest.mark.asyncio
 async def test_missing_artifact_keeps_health_live_and_alphabet_unready(tmp_path):
     missing = tmp_path / "missing.pth"
-    app = create_app(Settings(_env_file=None, alphabet_checkpoint=missing))
+    app = create_app(
+        Settings(
+            _env_file=None,
+            alphabet_checkpoint=missing,
+            word_checkpoint=tmp_path / "absent.pt",
+        )
+    )
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,

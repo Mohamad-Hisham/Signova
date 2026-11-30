@@ -1,18 +1,14 @@
-# Signova word model card template
+# KArSL word classifier Version 1
 
-Owner: Bavly. Status: **unfilled template; no model trained, exported, measured or released by this scaffold.** A future accepted card must refer to an actual immutable artifact and evaluated scope. All model facts below remain TBD.
+The notebook's final export, `karsl_vocab.pt`, classifies 30 isolated KArSL signs. The architecture standardizes 322 features at 32 time steps, then uses a linear projection, residual one-dimensional convolution, two-layer bidirectional LSTM and attention pooling. The class indices follow the configured sign-ID order. [Training recipe](../configs/karsl_vocab_v1.json) · [Vocabulary](../../../data/labels/karsl_100_vocab.json)
 
-| Required section | Evidence to supply |
-|---|---|
-| Identity and intended use | Model ID/version/hash, approved sign variety, exact supported labels/variants, intended users and excluded conditions |
-| Architecture/input/output | Actual representation, shapes/axes/dtype, feature/extractor version, class order, score semantics and runtime/provider |
-| Data and provenance | Dataset/split/label/annotation/recipe versions, rights/use limits, pretrained provenance, independent signer/group support and test exposure |
-| Preprocessing and decision policy | Orientation/handedness, crop/pad/color/scaling, missing context, fitted parameters, calibration/rejection/neutral capability and policy version |
-| Recognition evidence | Per-class support/accuracy/precision/recall/macro metrics, confusion cases, accepted accuracy plus coverage and defined negative false accepts |
-| Live capability | Complete isolated clips versus rolling windows, timestamps/length/masks/gap/reset needs; boundary/neutral evidence; manual versus automatic event results and hold/repeat failures |
-| Performance | Named CPU/GPU/OS/runtime, load/warmup, decode/extract/preprocess/infer/window delay, p50/p95, memory and concurrency |
-| Integration | First inference, golden fixture permissions/tolerances, backend compatibility/reset/parity and safe error/unavailable behavior |
-| Limitations and maintenance | Weak classes/conditions, residual false accepts, controlled collection needs, version/rollback and withdrawal impact |
-| Acceptance record | Actual evidence references, receiver/reviewer/date, Hisham accepted scope and unresolved risks; no fabricated signoff |
+| Evaluation in the original notebook | Clips | Recorded mean accuracy |
+|---|---:|---:|
+| 100-sign leave-one-signer-out | 2,400 | 74.2% |
+| 30-sign leave-one-signer-out | 720 | 95.7% |
 
-A model score is not calibrated accuracy. Unit tests and one successful webcam example do not establish independent recognition performance. Do not store restricted media, participant identities, user transcripts or private prediction tables in this tracked card. Link approved aggregate evidence and controlled references instead.
+The notebook trained three folds with one of the three available signers held out in each fold. It trained the final 30-class export using all three signers. The 30-sign vocabulary was chosen after the 100-sign experiment, so the smaller-vocabulary result is exploratory. [Original experiment and confusion plots](karsl_vocab_v1.ipynb)
+
+The browser integration uses unmirrored color frames reduced to a maximum side of 480 pixels. It collects a segment after three active hand observations and completes it after approximately 333 ms without a detected raised hand. Each observation contains 17 pose landmarks, 21 landmarks per hand and a two-entry presence mask. The classifier uses an uncalibrated softmax threshold of 0.60 for rejection. The application requires manual confirmation.
+
+Browser capture operates up to 10 fps. The offline extractor sampled approximately 15 fps from 30 fps clips. Accuracy, rejection rates and repeat-sign behavior for browser captures remain unmeasured. The recorded accuracy is limited to the original isolated-clip evaluation. The checkout needs the original `karsl_vocab.pt` to verify its trained predictions and checksum.

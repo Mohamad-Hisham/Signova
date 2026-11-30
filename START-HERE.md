@@ -1,6 +1,6 @@
 # Signova: start here
 
-Signova targets Arabic Sign Language letters and isolated words from a webcam. The FastAPI backend runs with the local alphabet checkpoint and exposes REST and live WebSocket routes. Word recognition and the React frontend are pending. [Run and test the backend](backend/README.md)
+Signova targets Arabic Sign Language letters and isolated words from a webcam. The React frontend connects to the FastAPI backend over REST and a live WebSocket. Alphabet recognition runs with the local AASL31 checkpoint. Word recognition requires the exported KArSL checkpoint. [Run and test the backend](backend/README.md)
 
 The existing root README, license, five handbooks, and Excalidraw board are preserved byte for byte. This entry point provides the detailed onboarding that would normally live in the root README. The current workspace is already the repository root; no second nested `signova/` repository is created.
 
@@ -8,7 +8,7 @@ The existing root README, license, five handbooks, and Excalidraw board are pres
 
 Read [the system overview](docs/architecture/system-overview.md), [runtime flows](docs/architecture/runtime-data-flow.md), and [ownership](docs/team/ownership.md). Then read your module README and the relevant contracts under [docs/contracts](docs/contracts/README.md). Coordinate unresolved interface or scope decisions with Hisham and the affected owners.
 
-The React/TypeScript/Vite frontend will communicate by HTTP and WebSocket with one FastAPI backend. The backend selects independent adapters for alphabet and word recognition, with alphabet available from the local checkpoint. Model releases reach the backend team through external artifact storage.
+The backend selects independent adapters for alphabet and word recognition. Model releases reach the backend team through external artifact storage.
 
 The live path is browser camera → bounded unmirrored JPEG samples → authenticated WebSocket → validation and server preprocessing → selected adapter → candidate preview → explicit confirmation → authoritative RAM transcript → browser snapshot. Automatic word completion requires evaluated release evidence and joint acceptance. Pause discards pending evidence; it never classifies a final buffered clip.
 
@@ -36,9 +36,9 @@ Active sessions and confirmed transcripts exist temporarily in backend RAM. The 
 | Location | Contents |
 |---|---|
 | `docs/` | Architecture, exact REST/WebSocket contracts, model/data/vocabulary boundaries, decisions, team handoffs and runbooks |
-| `frontend/` | Comment-only React/TypeScript/camera/network placeholders; minimal package metadata and empty valid TypeScript config |
-| `backend/` | FastAPI routes, session services, live transport, alphabet adapter, and tests |
-| `ml/` | Independent alphabet/word training, evaluation, prediction and export placeholders; narrowly scoped shared documentation |
+| `frontend/` | React translator, camera capture, model catalogue and transcript workspace |
+| `backend/` | FastAPI routes, session services, live transport, alphabet and word adapters, and tests |
+| `ml/` | Independent alphabet and word model pipelines, training evidence and shared detector assets |
 | `data/` | Offline engineering metadata and script placeholders; ignored local payload areas |
 | `artifacts/` | Model-release requirements, cards and external release references; no weights or fake releases |
 | `tests/` | Implemented CI-tooling tests plus future shared contract/integration acceptance descriptions |

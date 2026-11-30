@@ -1,77 +1,84 @@
-import { useEffect, useState } from "react";
-import { Droplets, Hand, ImageOff } from "lucide-react";
-import type { SignWord } from "../types/signLibrary.types";
+import { useRef, useState } from "react";
+import { CirclePlay, ImageOff } from "lucide-react";
+import { signLibraryMediaUrl } from "../../../api/client";
+import type { SignEntry } from "../../../api/contracts";
 
 type Props = {
-  word: SignWord;
+  entry: SignEntry;
   size?: "card" | "detail";
 };
 
-export default function SignMediaViewer({ word, size = "card" }: Props) {
+export default function SignMediaViewer({ entry, size = "card" }: Props) {
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const [allowExternal, setAllowExternal] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
   const className = `sign-media sign-media-${size}`;
-  const alt = `${word.arabicWord}${word.englishWord ? ` (${word.englishWord})` : ""} sign media`;
-  const [mediaFailed, setMediaFailed] = useState(false);
+  const alt = `Sign for ${entry.arabic}${entry.english ? ` (${entry.english})` : ""}`;
+  const media = entry.media;
 
-  useEffect(() => {
-    setMediaFailed(false);
-  }, [word.imageUrl]);
-
-  if (word.imageUrl && !mediaFailed && word.mediaType === "image") {
-    return (
-      <div className={className}>
-        <img
-          src={word.imageUrl}
-          alt={alt}
-          loading="lazy"
-          onError={() => setMediaFailed(true)}
-        />
-        {!word.isApproved && (
-          <span className="sign-media-label">Illustrative Preview</span>
-        )}
-      </div>
-    );
-  }
-
-  if (word.imageUrl && !mediaFailed && word.mediaType === "video") {
+  if (size === "detail" && media?.type === "video" && media.url !== failedUrl) {
+    if (media.external && !allowExternal) {
+      return (
+        <div className={`${className} sign-media-missing`}>
+          <button
+            className="sign-media-play"
+            type="button"
+            onClick={() => setAllowExternal(true)}
+          >
+            <CirclePlay size={21} aria-hidden="true" /> Play sample video
+          </button>
+          <span>Hosted by the sample provider</span>
+        </div>
+      );
+    }
     return (
       <div className={className}>
         <video
-          src={word.imageUrl}
+          ref={player}
+          src={signLibraryMediaUrl(media.url)}
+          poster={media.posterUrl}
           controls
           playsInline
+          autoPlay={media.external}
+          preload="metadata"
           aria-label={alt}
-          onError={() => setMediaFailed(true)}
+          onLoadedMetadata={() => {
+            if (media.external) player.current?.focus();
+          }}
+          onError={() => setFailedUrl(media.url)}
         />
-        {!word.isApproved && (
-          <span className="sign-media-label">Illustrative Preview</span>
-        )}
       </div>
     );
   }
 
-  if (word.mediaType === "illustration" && !mediaFailed) {
+  const imageUrl = media?.type === "image" ? media.url : media?.posterUrl;
+  if (imageUrl && imageUrl !== failedUrl && (size === "card" || media?.type === "image")) {
     return (
-      <div
-        className={`${className} sign-media-illustration`}
-        role="img"
-        aria-label={`${alt}. Illustrative visual only; no approved sign demonstration is available.`}
-      >
-        <div className="sign-art-orbit sign-art-orbit-one" />
-        <div className="sign-art-orbit sign-art-orbit-two" />
-        <Droplets className="sign-art-drop" size={size === "detail" ? 62 : 46} />
-        <Hand className="sign-art-hand" size={size === "detail" ? 105 : 76} strokeWidth={1.3} />
-        <span className="sign-media-label">Illustrative Preview</span>
-        <span className="sign-media-caption">
-          Not an approved sign demonstration
-        </span>
+      <div className={className}>
+        <img
+          src={signLibraryMediaUrl(imageUrl)}
+          alt={size === "detail" ? alt : ""}
+          loading={size === "card" ? "lazy" : "eager"}
+          onError={() => setFailedUrl(imageUrl)}
+        />
+        {media?.type === "video" && <span className="sign-media-label">Video</span>}
+      </div>
+    );
+  }
+
+  if (size === "card" && media?.type === "video") {
+    return (
+      <div className={`${className} sign-media-missing`}>
+        <CirclePlay size={29} aria-hidden="true" />
+        <span>Video</span>
       </div>
     );
   }
 
   return (
-    <div className={`${className} sign-media-missing`} role="img" aria-label={`No sign media available for ${word.arabicWord}`}>
-      <ImageOff size={size === "detail" ? 40 : 30} aria-hidden="true" />
-      <span>No sign media available</span>
+    <div className={`${className} sign-media-missing`}>
+      <ImageOff size={size === "detail" ? 36 : 24} aria-hidden="true" />
+      <span>{media?.type === "video" ? "Video unavailable" : "No sign media available"}</span>
     </div>
   );
 }

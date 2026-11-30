@@ -1,10 +1,12 @@
 import {
   ModelCatalogueSchema,
   SessionSchema,
+  SignLibrarySchema,
   VocabularySchema,
   type Mode,
   type ModelCatalogue,
   type Session,
+  type SignLibraryCatalogue,
   type Vocabulary,
 } from "./contracts";
 
@@ -39,11 +41,12 @@ async function request(
   const timer = window.setTimeout(() => abort.abort(), 10_000);
 
   try {
+    const { signal, ...options } = init;
     const response = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers,
       cache: "no-store",
-      signal: abort.signal,
+      ...options,
+      headers,
+      signal: signal ? AbortSignal.any([signal, abort.signal]) : abort.signal,
     });
 
     if (!response.ok && response.status !== 204) {
@@ -129,6 +132,13 @@ export const api = {
 
   getVocabulary(mode: Mode): Promise<Vocabulary> {
     return json(`/vocabulary?mode=${encodeURIComponent(mode)}`, VocabularySchema);
+  },
+
+  getSignLibrary(signal?: AbortSignal): Promise<SignLibraryCatalogue> {
+    return json("/sign-library", SignLibrarySchema, undefined, {
+      signal,
+      cache: "default",
+    });
   },
 
   createSession(mode: Mode): Promise<{ session: Session; token: string }> {
@@ -237,6 +247,13 @@ export const api = {
     return response.blob();
   },
 };
+
+export function signLibraryMediaUrl(url: string): string {
+  const prefix = "/api/v1/sign-library/media/";
+  return url.startsWith(prefix)
+    ? `${API_BASE}/sign-library/media/${url.slice(prefix.length)}`
+    : url;
+}
 
 export function downloadText(text: string): void {
   if (!text) return;

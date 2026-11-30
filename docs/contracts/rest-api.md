@@ -6,7 +6,7 @@ All paths below include **`/api/v1`**. JSON is UTF-8. Public modes: `word` and `
 
 ## Access and response conventions
 
-Health, models, vocabulary and session creation are public. Every existing-session read, mutation, export, end and delete requires `Authorization: Bearer <session_token>`. The capability grants access to one temporary session; it is not a login or user account. Creation returns it once; server stores only its SHA-256 hash and compares safely. It never appears in URLs, logs, examples containing real secrets, or public environment variables. No public session listing exists.
+Health, models, recognition vocabulary, Sign Library and session creation are public. Every existing-session read, mutation, export, end and delete requires `Authorization: Bearer <session_token>`. The capability grants access to one temporary session; it is not a login or user account. Creation returns it once; server stores only its SHA-256 hash and compares safely. It never appears in URLs, logs, examples containing real secrets, or public environment variables. No public session listing exists.
 
 JSON bodies use `Content-Type: application/json`. Every JSON mutation of an existing session requires `Idempotency-Key` with a UUID. DELETE has no body or revision requirement and is already idempotent. POST creation is not automatically retried. Session and export responses use `Cache-Control: no-store`. CORS allows exact origins, `Authorization`, `Content-Type`, `Idempotency-Key`, and exposes `X-Transcript-Revision` for export. CORS does not authenticate requests or replace WebSocket Origin checks.
 
@@ -34,10 +34,12 @@ Word runs join nonempty item texts with a normal space. A phrase label remains o
 | GET `/api/v1/health/ready` | No body; public | 200 or 503 with the **same** shape `{ready:boolean,modes:{alphabet:boolean,word:boolean},required_modes:(word\|alphabet)[]}` | 503 readiness is intentionally not an ordinary error envelope; no paths/traces |
 | GET `/api/v1/models` | No body; public | 200 `{models:ModelEntry[]}` including unavailable modes with `ready:false` | No fake-dev model in a release catalogue; unexpected failures use safe errors |
 | GET `/api/v1/vocabulary?mode=word` | Required `mode=word\|alphabet`; no body; public | 200 `{mode,model_version,labels:[{label_id:string,text:string,kind:word\|letter}]}`; complete public supported list, unique IDs and stable sorted order | 422 missing/invalid mode; 503 `MODEL_UNAVAILABLE` without approved mapping; exclude internal neutral/unknown classes |
+| GET `/api/v1/sign-library` | No body or token | 200 `{version,entries}` with alphabet and KArSL dataset examples, bilingual search labels, media and source credits | Available independently of recognition-model readiness |
+| GET or HEAD `/api/v1/sign-library/media/alphabet/{id}.webp` | No body or token | 200 `image/webp` and an ETag for a catalogue photo. HEAD returns headers only. | 304 when the ETag matches, 404 for an unknown photo |
 
 Every `ModelEntry` requires `mode`, `model_version`, `ready:boolean`, `confirmation_policy:manual|automatic_with_manual_fallback`, `input:InputLimits|null`, `transcript_limits:{max_items:positive int,max_characters:positive int}`. `InputLimits` requires `format:"jpeg"`, `max_width`, `max_height`, `max_jpeg_bytes`, `max_message_bytes`, `max_fps` (positive bounded integers), `required_sample_fps:positive number|null`, `window_samples:positive int`, `mirrored:false`. Transport starting values are 640, 480, 163840, 262144 and 10 respectively. Required rate/window come from each validated manifest, never from the illustrative 20-frame example. For a non-temporal model use `window_samples:1` and `required_sample_fps:null`. For an unavailable artifact without a validated manifest use `input:null`. Incompatible runtime input settings fail readiness rather than being fabricated.
 
-The v1 vocabulary objects contain Arabic `text` only. Approved English data and its frontend distribution mechanism are still a recorded decision; adding `text_en` or another endpoint silently would change this contract.
+Recognition vocabulary objects expose Arabic `text` only. Sign Library entries include `id`, `kind`, `arabic`, `english`, `category`, `aliases`, `media`, and `source`. Photo URLs are relative to the backend origin. Word video URLs point to the external sample host. The library's inventory describes educational examples. Live support is reported by `/models` and `/vocabulary`.
 
 ## Session and transcript endpoints
 

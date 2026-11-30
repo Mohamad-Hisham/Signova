@@ -1,18 +1,20 @@
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 from PIL import Image, ImageDraw
 
-from app.models.alphabet import AlphabetAdapter, largest_hand_box
+from app.config import (
+    LOCAL_ALPHABET_CHECKPOINT,
+    LOCAL_ALPHABET_CHECKPOINT_SHA256,
+    LOCAL_ALPHABET_HAND_MODEL,
+    LOCAL_ALPHABET_HAND_MODEL_SHA256,
+)
+from app.models.alphabet import AlphabetAdapter
 from app.models.base import Prediction
-
-CHECKPOINTS = Path(__file__).resolve().parents[3] / "ml" / "alphabet" / "checkpoints"
-CHECKPOINT_SHA256 = "5bc685f101ac1824130cec43af76ccc62f848572b94924cec617b101d31e5e5f"
-DETECTOR_SHA256 = "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+from ml.alphabet.src.camera import largest_hand_box
 
 
 def encode(image, format="JPEG"):
@@ -181,8 +183,8 @@ def test_predictor_rejects_malformed_model_output(logits):
 
 @pytest.fixture(scope="module")
 def local_assets():
-    checkpoint = CHECKPOINTS / "aasl31_best.pth"
-    hand_model = CHECKPOINTS / "hand_landmarker.task"
+    checkpoint = LOCAL_ALPHABET_CHECKPOINT
+    hand_model = LOCAL_ALPHABET_HAND_MODEL
     if not checkpoint.is_file() or not hand_model.is_file():
         pytest.skip("local alphabet assets are unavailable")
     pytest.importorskip("torch")
@@ -194,8 +196,8 @@ def local_assets():
 def test_real_model_assets_load_and_reject_blank_frame(local_assets):
     adapter = AlphabetAdapter.load(
         *local_assets,
-        checkpoint_sha256=CHECKPOINT_SHA256,
-        hand_model_sha256=DETECTOR_SHA256,
+        checkpoint_sha256=LOCAL_ALPHABET_CHECKPOINT_SHA256,
+        hand_model_sha256=LOCAL_ALPHABET_HAND_MODEL_SHA256,
     )
     try:
         assert adapter.model_version.startswith("aasl31-camera-v1-")
@@ -213,6 +215,7 @@ def test_real_model_assets_load_and_reject_blank_frame(local_assets):
 
 def test_adapter_score_matches_checkpoint_on_the_same_crop(local_assets):
     import torch
+
     from ml.alphabet.src.predict import ARABIC_LABELS, AlphabetPredictor
 
     checkpoint, _ = local_assets

@@ -3,7 +3,7 @@
 ## Provenance
 
 - Experiment ID: `aasl31_full_frame_baseline_v1`
-- Training reference: `Untitled13.ipynb` (SHA-256: `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`)
+- Training reference SHA-256 `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`. [Training notebook](evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb)
 - Dataset: `muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset`, retrieved with KaggleHub; 7,856 RGB images, 31 classes; Kaggle listing identifies CC BY-SA 4.0.
 - Split: grouped by filename numeric suffix, `random_state=42`; 5,456 train / 1,173 validation / 1,227 test; no numeric-group overlap. Numeric group is not verified to mean signer identity.
 - Model artifact: `checkpoints/aasl31_best.pth` (SHA-256: `5bc685f101ac1824130cec43af76ccc62f848572b94924cec617b101d31e5e5f`)

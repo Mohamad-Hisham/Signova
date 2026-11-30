@@ -9,16 +9,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.schemas.common import ModelMode
 
-LOCAL_ALPHABET_ASSETS = (
-    Path(__file__).resolve().parents[2] / "ml" / "alphabet" / "checkpoints"
-)
+ML_ROOT = Path(__file__).resolve().parents[2] / "ml"
+LOCAL_ALPHABET_ASSETS = ML_ROOT / "alphabet" / "checkpoints"
 LOCAL_ALPHABET_CHECKPOINT = LOCAL_ALPHABET_ASSETS / "aasl31_best.pth"
-LOCAL_ALPHABET_HAND_MODEL = LOCAL_ALPHABET_ASSETS / "hand_landmarker.task"
+LOCAL_HAND_MODEL = ML_ROOT / "common" / "assets" / "hand_landmarker.task"
+LOCAL_ALPHABET_HAND_MODEL = LOCAL_HAND_MODEL
 LOCAL_ALPHABET_CHECKPOINT_SHA256 = (
     "5bc685f101ac1824130cec43af76ccc62f848572b94924cec617b101d31e5e5f"
 )
-LOCAL_ALPHABET_HAND_MODEL_SHA256 = (
+LOCAL_HAND_MODEL_SHA256 = (
     "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+)
+LOCAL_ALPHABET_HAND_MODEL_SHA256 = LOCAL_HAND_MODEL_SHA256
+LOCAL_WORD_CHECKPOINT = ML_ROOT / "words" / "checkpoints" / "karsl_vocab.pt"
+LOCAL_WORD_POSE_MODEL = ML_ROOT / "words" / "assets" / "pose_landmarker_lite.task"
+LOCAL_WORD_POSE_MODEL_SHA256 = (
+    "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
 )
 
 
@@ -37,6 +43,18 @@ class Settings(BaseSettings):
         default=None, pattern=r"^[a-fA-F0-9]{64}$"
     )
     alphabet_hand_model_sha256: str | None = Field(
+        default=None, pattern=r"^[a-fA-F0-9]{64}$"
+    )
+    word_checkpoint: Path = LOCAL_WORD_CHECKPOINT
+    word_pose_model: Path = LOCAL_WORD_POSE_MODEL
+    word_hand_model: Path = LOCAL_HAND_MODEL
+    word_checkpoint_sha256: str | None = Field(
+        default=None, pattern=r"^[a-fA-F0-9]{64}$"
+    )
+    word_pose_model_sha256: str | None = Field(
+        default=None, pattern=r"^[a-fA-F0-9]{64}$"
+    )
+    word_hand_model_sha256: str | None = Field(
         default=None, pattern=r"^[a-fA-F0-9]{64}$"
     )
 

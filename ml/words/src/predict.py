@@ -1,30 +1,69 @@
 """Side-effect-free inference wrapper for a frozen Version 1 checkpoint."""
 
+import math
+
 import numpy as np
 import torch
 
-from .decision import decide
+from .decision import MIN_CONFIDENCE, decide
 from .model import load_model
-from .preprocessing import prepare_features
+from .preprocessing import N_JOINTS, PAD, REST_Y, prepare_features
 
 
 class WordPredictor:
-    def __init__(self, checkpoint_path, device="cpu", minimum_confidence=0.60):
+    def __init__(self, checkpoint_path, device="cpu", minimum_confidence=MIN_CONFIDENCE):
         self.model, self.checkpoint = load_model(checkpoint_path, device)
         self.device = device
         self.classes = list(self.checkpoint["classes"])
+        sign_ids = self.checkpoint.get("sign_ids")
+        if sign_ids is not None and (
+            not isinstance(sign_ids, (list, tuple))
+            or len(sign_ids) != len(self.classes)
+            or any(type(sign_id) is not int or sign_id < 1 for sign_id in sign_ids)
+            or len(set(sign_ids)) != len(sign_ids)
+        ):
+            raise ValueError("Word checkpoint sign IDs must match the ordered classes")
+        self.sign_ids = list(sign_ids) if sign_ids is not None else None
+        rest_y = self.checkpoint.get("rest_y", REST_Y)
+        pad = self.checkpoint.get("pad", PAD)
+        if type(rest_y) not in (int, float) or not math.isfinite(rest_y):
+            raise ValueError("Word checkpoint rest height must be finite")
+        if type(pad) is not int or not 0 <= pad <= 32:
+            raise ValueError("Word checkpoint padding must be between 0 and 32 frames")
+        if not 0 <= minimum_confidence <= 1:
+            raise ValueError("Word confidence threshold must be between zero and one")
+        self.rest_y = float(rest_y)
+        self.pad = pad
         self.minimum_confidence = minimum_confidence
 
-    def predict(self, joints, presence):
-        features = prepare_features(
-            np.asarray(joints, dtype=np.float32),
-            np.asarray(presence, dtype=bool),
-        )
+    def probabilities(self, joints, presence):
+        """Return one float32 class probability per checkpoint output index."""
+        joints = np.asarray(joints, dtype=np.float32)
+        presence = np.asarray(presence, dtype=bool)
+        if (
+            joints.ndim != 3
+            or joints.shape[1:] != (N_JOINTS, 2)
+            or len(joints) == 0
+            or presence.shape != (len(joints), 2)
+            or not np.isfinite(joints).all()
+        ):
+            raise ValueError("Invalid Version 1 joints or hand presence sequence")
+        features = prepare_features(joints, presence)
         batch = torch.from_numpy(features)[None].to(self.device)
-        with torch.no_grad():
-            probabilities = torch.softmax(self.model(batch), dim=1)[0].cpu().numpy()
+        with torch.inference_mode():
+            return torch.softmax(self.model(batch), dim=1)[0].cpu().numpy()
+
+    def warmup(self):
+        probabilities = self.probabilities(
+            np.zeros((1, N_JOINTS, 2), dtype=np.float32),
+            np.zeros((1, 2), dtype=bool),
+        )
+        if not np.isfinite(probabilities).all():
+            raise ValueError("Word checkpoint produced non-finite warmup scores")
+
+    def predict(self, joints, presence):
         label, top3, score = decide(
-            probabilities,
+            self.probabilities(joints, presence),
             self.classes,
             self.minimum_confidence,
         )

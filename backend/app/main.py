@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.catalog import router as catalogue_router
 from app.api.health import router as health_router
@@ -16,17 +17,24 @@ from app.api.http import (
     validation_error_handler,
 )
 from app.api.sessions import router as sessions_router
+from app.api.sign_library import MEDIA_DIR, SIGN_LIBRARY_MEDIA_PREFIX
+from app.api.sign_library import router as sign_library_router
 from app.api.transcript import router as transcript_router
 from app.config import (
     LOCAL_ALPHABET_CHECKPOINT,
     LOCAL_ALPHABET_CHECKPOINT_SHA256,
     LOCAL_ALPHABET_HAND_MODEL,
     LOCAL_ALPHABET_HAND_MODEL_SHA256,
+    LOCAL_HAND_MODEL,
+    LOCAL_HAND_MODEL_SHA256,
+    LOCAL_WORD_POSE_MODEL,
+    LOCAL_WORD_POSE_MODEL_SHA256,
     Settings,
     get_settings,
 )
 from app.models.alphabet import AlphabetAdapter
 from app.models.base import AdapterRegistry
+from app.models.word import WordAdapter
 from app.services.rate_limits import CreationRateLimiter
 from app.services.recognition import RecognitionService
 from app.services.sessions import SessionRecord, SessionStore, TerminalReason
@@ -42,13 +50,13 @@ async def _load_alphabet(settings: Settings) -> AlphabetAdapter | None:
     checkpoint_digest = settings.alphabet_checkpoint_sha256
     if (
         checkpoint_digest is None
-        and settings.alphabet_checkpoint == LOCAL_ALPHABET_CHECKPOINT
+        and settings.alphabet_checkpoint.absolute() == LOCAL_ALPHABET_CHECKPOINT
     ):
         checkpoint_digest = LOCAL_ALPHABET_CHECKPOINT_SHA256
     hand_digest = settings.alphabet_hand_model_sha256
     if (
         hand_digest is None
-        and settings.alphabet_hand_model == LOCAL_ALPHABET_HAND_MODEL
+        and settings.alphabet_hand_model.absolute() == LOCAL_ALPHABET_HAND_MODEL
     ):
         hand_digest = LOCAL_ALPHABET_HAND_MODEL_SHA256
 
@@ -65,6 +73,37 @@ async def _load_alphabet(settings: Settings) -> AlphabetAdapter | None:
             "Alphabet model unavailable during startup (%s)", type(exc).__name__
         )
         return None
+
+
+async def _load_word(settings: Settings) -> WordAdapter | None:
+    pose_digest = settings.word_pose_model_sha256
+    if (
+        pose_digest is None
+        and settings.word_pose_model.absolute() == LOCAL_WORD_POSE_MODEL
+    ):
+        pose_digest = LOCAL_WORD_POSE_MODEL_SHA256
+    hand_digest = settings.word_hand_model_sha256
+    if hand_digest is None and settings.word_hand_model.absolute() == LOCAL_HAND_MODEL:
+        hand_digest = LOCAL_HAND_MODEL_SHA256
+
+    try:
+        return await asyncio.to_thread(
+            WordAdapter.load,
+            settings.word_checkpoint,
+            settings.word_pose_model,
+            settings.word_hand_model,
+            checkpoint_sha256=settings.word_checkpoint_sha256,
+            pose_model_sha256=pose_digest,
+            hand_model_sha256=hand_digest,
+        )
+    except FileNotFoundError:
+        logger.warning(
+            "Word model unavailable during startup. Check SIGNOVA_WORD_CHECKPOINT, "
+            "SIGNOVA_WORD_POSE_MODEL and SIGNOVA_WORD_HAND_MODEL."
+        )
+    except Exception as exc:  # noqa: BLE001 - native runtime failures leave the mode unready
+        logger.warning("Word model unavailable during startup (%s)", type(exc).__name__)
+    return None
 
 
 def create_app(
@@ -110,19 +149,27 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        alphabet = await _load_alphabet(settings) if load_models else None
-        if alphabet is not None:
-            registry.register("alphabet", alphabet)
-        cleanup = asyncio.create_task(sweep())
+        alphabet = word = cleanup = None
         try:
+            if load_models:
+                alphabet = await _load_alphabet(settings)
+                if alphabet is not None:
+                    registry.register("alphabet", alphabet)
+                word = await _load_word(settings)
+                if word is not None:
+                    registry.register("word", word)
+            cleanup = asyncio.create_task(sweep())
             yield
         finally:
-            cleanup.cancel()
-            with suppress(asyncio.CancelledError):
-                await cleanup
+            if cleanup is not None:
+                cleanup.cancel()
+                with suppress(asyncio.CancelledError):
+                    await cleanup
             live.close_all()
             store.shutdown()
             await recognition.shutdown()
+            if word is not None:
+                registry.unregister("word")
             if alphabet is not None:
                 registry.unregister("alphabet")
                 await asyncio.to_thread(alphabet.close)
@@ -147,6 +194,12 @@ def create_app(
     )
     app.include_router(health_router)
     app.include_router(catalogue_router)
+    app.include_router(sign_library_router)
+    app.mount(
+        SIGN_LIBRARY_MEDIA_PREFIX,
+        StaticFiles(directory=MEDIA_DIR),
+        name="sign-library-media",
+    )
     app.include_router(sessions_router)
     app.include_router(transcript_router)
     app.include_router(live_router)

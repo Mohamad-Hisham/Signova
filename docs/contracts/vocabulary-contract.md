@@ -20,6 +20,6 @@ Review supported sign variety, vocabulary, multiword meanings, orthographic alia
 
 Use NFC UTF-8 and logical Unicode order. Preserve meaningful letters, hamza, diacritics and punctuation; aliases do not merge semantics. Arabic display uses RTL and English display LTR while stored values remain in logical order. A multiword sign label is one transcript item. Edited/new manual text loses model provenance and is not a training label.
 
-Sign Library/Help use the same model-compatible supported catalogue. A word label is not a validated gesture tutorial; media needs separate rights, attribution and model-owner semantic review. No mockup gesture, sample word or confidence percentage proves recognition capability.
+Sign Library uses the educational dataset catalogue and source credits from `GET /api/v1/sign-library`. Its examples include the full KArSL-100 subset. The recognition vocabulary endpoints publish the classes supported by the active models. Media attribution and approval apply independently of model support. [Catalogue contract](rest-api.md#public-catalogues)
 
 Acceptance: unique IDs, exact ordered class-map correspondence, supported/public-only subset, model/mapping version alignment, no unsupported substitutions, mixed-direction rendering, approved English mapping coverage and honest missing/manual/alphabet behavior. English delivery remains pending until the shared contract is approved.

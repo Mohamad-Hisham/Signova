@@ -6,7 +6,9 @@ from .dataset import ClipDataset
 from .train import predict, train_fold
 
 
-def run_leave_one_signer_out(clips, signs, signers, sign_ids, epochs=40, device=None):
+def run_leave_one_signer_out(
+    clips, signs, signers, sign_ids, epochs=40, device=None, *, hidden=96, dropout=0.4
+):
     sign_to_index = {sign: index for index, sign in enumerate(sign_ids)}
     keep = np.array([index for index, sign in enumerate(signs) if sign in sign_to_index])
     labels = np.array([sign_to_index[signs[index]] for index in keep])
@@ -23,6 +25,8 @@ def run_leave_one_signer_out(clips, signs, signers, sign_ids, epochs=40, device=
             len(sign_ids),
             epochs=epochs,
             device=device,
+            hidden=hidden,
+            dropout=dropout,
         )
         test_dataset = ClipDataset(
             clips,

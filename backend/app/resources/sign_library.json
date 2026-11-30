@@ -1,0 +1,3032 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "Alef",
+      "kind": "letter",
+      "arabic": "ا",
+      "english": "Alef",
+      "category": "Alphabet",
+      "aliases": [
+        "ألف",
+        "أ",
+        "إ",
+        "ا"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Alef.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Alef/Alef_14.jpg"
+      }
+    },
+    {
+      "id": "Beh",
+      "kind": "letter",
+      "arabic": "ب",
+      "english": "Beh",
+      "category": "Alphabet",
+      "aliases": [
+        "باء",
+        "Baa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Beh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Beh/Beh_114.jpg"
+      }
+    },
+    {
+      "id": "Teh",
+      "kind": "letter",
+      "arabic": "ت",
+      "english": "Teh",
+      "category": "Alphabet",
+      "aliases": [
+        "تاء",
+        "Taa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Teh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Teh/Teh_133.jpg"
+      }
+    },
+    {
+      "id": "Theh",
+      "kind": "letter",
+      "arabic": "ث",
+      "english": "Theh",
+      "category": "Alphabet",
+      "aliases": [
+        "ثاء",
+        "Thaa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Theh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Theh/Theh_41.jpg"
+      }
+    },
+    {
+      "id": "Jeem",
+      "kind": "letter",
+      "arabic": "ج",
+      "english": "Jeem",
+      "category": "Alphabet",
+      "aliases": [
+        "جيم"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Jeem.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Jeem/Jeem_14.jpg"
+      }
+    },
+    {
+      "id": "Hah",
+      "kind": "letter",
+      "arabic": "ح",
+      "english": "Hah",
+      "category": "Alphabet",
+      "aliases": [
+        "حاء",
+        "Haa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Hah.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Hah/Hah_52.jpg"
+      }
+    },
+    {
+      "id": "Khah",
+      "kind": "letter",
+      "arabic": "خ",
+      "english": "Khah",
+      "category": "Alphabet",
+      "aliases": [
+        "خاء",
+        "Khaa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Khah.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Khah/Khah_162.jpg"
+      }
+    },
+    {
+      "id": "Dal",
+      "kind": "letter",
+      "arabic": "د",
+      "english": "Dal",
+      "category": "Alphabet",
+      "aliases": [
+        "دال"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Dal.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Dal/Dal_16.jpeg"
+      }
+    },
+    {
+      "id": "Thal",
+      "kind": "letter",
+      "arabic": "ذ",
+      "english": "Thal",
+      "category": "Alphabet",
+      "aliases": [
+        "ذال",
+        "Dhal"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Thal.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Thal/thal_62.jpg"
+      }
+    },
+    {
+      "id": "Reh",
+      "kind": "letter",
+      "arabic": "ر",
+      "english": "Reh",
+      "category": "Alphabet",
+      "aliases": [
+        "راء",
+        "Raa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Reh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Reh/Reh_71.jpeg"
+      }
+    },
+    {
+      "id": "Zain",
+      "kind": "letter",
+      "arabic": "ز",
+      "english": "Zain",
+      "category": "Alphabet",
+      "aliases": [
+        "زاي",
+        "Zay"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Zain.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Zain/Zain_58.jpg"
+      }
+    },
+    {
+      "id": "Seen",
+      "kind": "letter",
+      "arabic": "س",
+      "english": "Seen",
+      "category": "Alphabet",
+      "aliases": [
+        "سين"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Seen.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Seen/Seen_67.jpg"
+      }
+    },
+    {
+      "id": "Sheen",
+      "kind": "letter",
+      "arabic": "ش",
+      "english": "Sheen",
+      "category": "Alphabet",
+      "aliases": [
+        "شين"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Sheen.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Sheen/Sheen_56.jpg"
+      }
+    },
+    {
+      "id": "Sad",
+      "kind": "letter",
+      "arabic": "ص",
+      "english": "Sad",
+      "category": "Alphabet",
+      "aliases": [
+        "صاد"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Sad.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Sad/Sad_233.jpg"
+      }
+    },
+    {
+      "id": "Dad",
+      "kind": "letter",
+      "arabic": "ض",
+      "english": "Dad",
+      "category": "Alphabet",
+      "aliases": [
+        "ضاد"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Dad.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Dad/Dad_115.jpg"
+      }
+    },
+    {
+      "id": "Tah",
+      "kind": "letter",
+      "arabic": "ط",
+      "english": "Tah",
+      "category": "Alphabet",
+      "aliases": [
+        "طاء"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Tah.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Tah/Tah_117.jpg"
+      }
+    },
+    {
+      "id": "Zah",
+      "kind": "letter",
+      "arabic": "ظ",
+      "english": "Zah",
+      "category": "Alphabet",
+      "aliases": [
+        "ظاء"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Zah.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Zah/Zah_95.jpg"
+      }
+    },
+    {
+      "id": "Ain",
+      "kind": "letter",
+      "arabic": "ع",
+      "english": "Ain",
+      "category": "Alphabet",
+      "aliases": [
+        "عين"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Ain.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Ain/Ain_175.jpeg"
+      }
+    },
+    {
+      "id": "Ghain",
+      "kind": "letter",
+      "arabic": "غ",
+      "english": "Ghain",
+      "category": "Alphabet",
+      "aliases": [
+        "غين"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Ghain.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Ghain/Ghain_37.jpeg"
+      }
+    },
+    {
+      "id": "Feh",
+      "kind": "letter",
+      "arabic": "ف",
+      "english": "Feh",
+      "category": "Alphabet",
+      "aliases": [
+        "فاء",
+        "Faa"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Feh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Feh/Feh_150.jpg"
+      }
+    },
+    {
+      "id": "Qaf",
+      "kind": "letter",
+      "arabic": "ق",
+      "english": "Qaf",
+      "category": "Alphabet",
+      "aliases": [
+        "قاف"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Qaf.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Qaf/Qaf_142.jpg"
+      }
+    },
+    {
+      "id": "Kaf",
+      "kind": "letter",
+      "arabic": "ك",
+      "english": "Kaf",
+      "category": "Alphabet",
+      "aliases": [
+        "كاف"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Kaf.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Kaf/Kaf_236.jpg"
+      }
+    },
+    {
+      "id": "Lam",
+      "kind": "letter",
+      "arabic": "ل",
+      "english": "Lam",
+      "category": "Alphabet",
+      "aliases": [
+        "لام"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Lam.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Lam/Lam_163.jpg"
+      }
+    },
+    {
+      "id": "Meem",
+      "kind": "letter",
+      "arabic": "م",
+      "english": "Meem",
+      "category": "Alphabet",
+      "aliases": [
+        "ميم"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Meem.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Meem/Meem_183.jpg"
+      }
+    },
+    {
+      "id": "Noon",
+      "kind": "letter",
+      "arabic": "ن",
+      "english": "Noon",
+      "category": "Alphabet",
+      "aliases": [
+        "نون",
+        "Nun"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Noon.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Noon/Noon_99.jpeg"
+      }
+    },
+    {
+      "id": "Heh",
+      "kind": "letter",
+      "arabic": "ه",
+      "english": "Heh",
+      "category": "Alphabet",
+      "aliases": [
+        "هاء",
+        "Ha"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Heh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Heh/Heh_194.jpg"
+      }
+    },
+    {
+      "id": "Waw",
+      "kind": "letter",
+      "arabic": "و",
+      "english": "Waw",
+      "category": "Alphabet",
+      "aliases": [
+        "واو"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Waw.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Waw/Waw_24.jpg"
+      }
+    },
+    {
+      "id": "Yeh",
+      "kind": "letter",
+      "arabic": "ي",
+      "english": "Yeh",
+      "category": "Alphabet",
+      "aliases": [
+        "ياء",
+        "Yaa",
+        "Ya"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Yeh.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Yeh/Yeh_80.jpg"
+      }
+    },
+    {
+      "id": "Teh_Marbuta",
+      "kind": "letter",
+      "arabic": "ة",
+      "english": "Teh Marbuta",
+      "category": "Alphabet",
+      "aliases": [
+        "تاء مربوطة",
+        "Taa Marbuta"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Teh_Marbuta.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Teh_Marbuta/Teh_Marbuta_203.jpg"
+      }
+    },
+    {
+      "id": "Al",
+      "kind": "letter",
+      "arabic": "ال",
+      "english": "Al",
+      "category": "Alphabet",
+      "aliases": [
+        "أل التعريف"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Al.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Al/Al_48.jpg"
+      }
+    },
+    {
+      "id": "Laa",
+      "kind": "letter",
+      "arabic": "لا",
+      "english": "Laa",
+      "category": "Alphabet",
+      "aliases": [
+        "لام ألف"
+      ],
+      "media": {
+        "type": "image",
+        "url": "/api/v1/sign-library/media/alphabet/Laa.webp"
+      },
+      "source": {
+        "name": "RGB Arabic Alphabets Sign Language Dataset",
+        "url": "https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset",
+        "credit": "Muhammad Al-Barham et al. · Hand crop, resized and converted to WebP",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "sample": "Original photo: Laa/Laa_183.jpg"
+      }
+    },
+    {
+      "id": "karsl-71",
+      "kind": "word",
+      "arabic": "هيكل عظمي",
+      "english": "skeleton",
+      "category": "Anatomy",
+      "aliases": [
+        "71",
+        "0071"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0071.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0071",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0071.mp4"
+      }
+    },
+    {
+      "id": "karsl-72",
+      "kind": "word",
+      "arabic": "جمجمة",
+      "english": "skull",
+      "category": "Anatomy",
+      "aliases": [
+        "72",
+        "0072"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0072.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0072",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0072.mp4"
+      }
+    },
+    {
+      "id": "karsl-73",
+      "kind": "word",
+      "arabic": "عمود فقري",
+      "english": "backbone",
+      "category": "Anatomy",
+      "aliases": [
+        "73",
+        "0073"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0073.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0073",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0073.mp4"
+      }
+    },
+    {
+      "id": "karsl-74",
+      "kind": "word",
+      "arabic": "قفص صدري",
+      "english": "rib cage",
+      "category": "Anatomy",
+      "aliases": [
+        "74",
+        "0074",
+        "Chest"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0074.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0074",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0074.mp4"
+      }
+    },
+    {
+      "id": "karsl-75",
+      "kind": "word",
+      "arabic": "جهاز تنفسي",
+      "english": "respiratory system",
+      "category": "Anatomy",
+      "aliases": [
+        "75",
+        "0075",
+        "Respiratory device"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0075.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0075",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0075.mp4"
+      }
+    },
+    {
+      "id": "karsl-76",
+      "kind": "word",
+      "arabic": "قصبة هوائية",
+      "english": "trachea",
+      "category": "Anatomy",
+      "aliases": [
+        "76",
+        "0076"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0076.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0076",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0076.mp4"
+      }
+    },
+    {
+      "id": "karsl-77",
+      "kind": "word",
+      "arabic": "رئتان",
+      "english": "lungs",
+      "category": "Anatomy",
+      "aliases": [
+        "77",
+        "0077"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0077.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0077",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0077.mp4"
+      }
+    },
+    {
+      "id": "karsl-78",
+      "kind": "word",
+      "arabic": "شهيق - زفير",
+      "english": "inhalation and exhalation",
+      "category": "Anatomy",
+      "aliases": [
+        "78",
+        "0078",
+        "Ins and Outs"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0078.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0078",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0078.mp4"
+      }
+    },
+    {
+      "id": "karsl-79",
+      "kind": "word",
+      "arabic": "جهاز هضمي",
+      "english": "digestive system",
+      "category": "Anatomy",
+      "aliases": [
+        "79",
+        "0079"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0079.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0079",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0079.mp4"
+      }
+    },
+    {
+      "id": "karsl-80",
+      "kind": "word",
+      "arabic": "وجه",
+      "english": "face",
+      "category": "Anatomy",
+      "aliases": [
+        "80",
+        "0080"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0080.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0080",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0080.mp4"
+      }
+    },
+    {
+      "id": "karsl-81",
+      "kind": "word",
+      "arabic": "بلعوم",
+      "english": "pharynx",
+      "category": "Anatomy",
+      "aliases": [
+        "81",
+        "0081"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0081.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0081",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0081.mp4"
+      }
+    },
+    {
+      "id": "karsl-82",
+      "kind": "word",
+      "arabic": "كبد",
+      "english": "liver",
+      "category": "Anatomy",
+      "aliases": [
+        "82",
+        "0082"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0082.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0082",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0082.mp4"
+      }
+    },
+    {
+      "id": "karsl-83",
+      "kind": "word",
+      "arabic": "البنكرياس",
+      "english": "pancreas",
+      "category": "Anatomy",
+      "aliases": [
+        "83",
+        "0083"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0083.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0083",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0083.mp4"
+      }
+    },
+    {
+      "id": "karsl-84",
+      "kind": "word",
+      "arabic": "الأمعاء الدقيقة",
+      "english": "small intestine",
+      "category": "Anatomy",
+      "aliases": [
+        "84",
+        "0084"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0084.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0084",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0084.mp4"
+      }
+    },
+    {
+      "id": "karsl-85",
+      "kind": "word",
+      "arabic": "الأمعاء الغليظة",
+      "english": "large intestine",
+      "category": "Anatomy",
+      "aliases": [
+        "85",
+        "0085"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0085.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0085",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0085.mp4"
+      }
+    },
+    {
+      "id": "karsl-86",
+      "kind": "word",
+      "arabic": "الزائدة الدودية",
+      "english": "appendix",
+      "category": "Anatomy",
+      "aliases": [
+        "86",
+        "0086"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0086.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0086",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0086.mp4"
+      }
+    },
+    {
+      "id": "karsl-87",
+      "kind": "word",
+      "arabic": "جهاز عصبي",
+      "english": "nervous system",
+      "category": "Anatomy",
+      "aliases": [
+        "87",
+        "0087"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0087.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0087",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0087.mp4"
+      }
+    },
+    {
+      "id": "karsl-88",
+      "kind": "word",
+      "arabic": "قلب",
+      "english": "heart",
+      "category": "Anatomy",
+      "aliases": [
+        "88",
+        "0088"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0088.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0088",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0088.mp4"
+      }
+    },
+    {
+      "id": "karsl-89",
+      "kind": "word",
+      "arabic": "حواس خمس",
+      "english": "five senses",
+      "category": "Anatomy",
+      "aliases": [
+        "89",
+        "0089"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0089.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0089",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0089.mp4"
+      }
+    },
+    {
+      "id": "karsl-90",
+      "kind": "word",
+      "arabic": "عضلة",
+      "english": "muscle",
+      "category": "Anatomy",
+      "aliases": [
+        "90",
+        "0090"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0090.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0090",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0090.mp4"
+      }
+    },
+    {
+      "id": "karsl-91",
+      "kind": "word",
+      "arabic": "أنسجة",
+      "english": "tissue",
+      "category": "Anatomy",
+      "aliases": [
+        "91",
+        "0091"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0091.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0091",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0091.mp4"
+      }
+    },
+    {
+      "id": "karsl-92",
+      "kind": "word",
+      "arabic": "مستشفى",
+      "english": "hospital",
+      "category": "Medical care",
+      "aliases": [
+        "92",
+        "0092"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0092.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0092",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0092.mp4"
+      }
+    },
+    {
+      "id": "karsl-93",
+      "kind": "word",
+      "arabic": "إسعافات أولية",
+      "english": "first aid",
+      "category": "Medical care",
+      "aliases": [
+        "93",
+        "0093"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0093.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0093",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0093.mp4"
+      }
+    },
+    {
+      "id": "karsl-94",
+      "kind": "word",
+      "arabic": "جرح نازف",
+      "english": "bleeding wound",
+      "category": "Medical care",
+      "aliases": [
+        "94",
+        "0094",
+        "wound"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0094.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0094",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0094.mp4"
+      }
+    },
+    {
+      "id": "karsl-95",
+      "kind": "word",
+      "arabic": "حروق",
+      "english": "burns",
+      "category": "Medical care",
+      "aliases": [
+        "95",
+        "0095",
+        "burning"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0095.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0095",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0095.mp4"
+      }
+    },
+    {
+      "id": "karsl-96",
+      "kind": "word",
+      "arabic": "مخدر/ بنج",
+      "english": "anesthetic",
+      "category": "Medical care",
+      "aliases": [
+        "96",
+        "0096",
+        "anesthetist"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0096.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0096",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0096.mp4"
+      }
+    },
+    {
+      "id": "karsl-97",
+      "kind": "word",
+      "arabic": "عملية جراحية",
+      "english": "surgery",
+      "category": "Medical care",
+      "aliases": [
+        "97",
+        "0097"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0097.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0097",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0097.mp4"
+      }
+    },
+    {
+      "id": "karsl-98",
+      "kind": "word",
+      "arabic": "شاش / ضمادة",
+      "english": "gauze",
+      "category": "Medical care",
+      "aliases": [
+        "98",
+        "0098"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0098.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0098",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0098.mp4"
+      }
+    },
+    {
+      "id": "karsl-99",
+      "kind": "word",
+      "arabic": "شريط لاصق / بلاستر",
+      "english": "adhesive tape",
+      "category": "Medical care",
+      "aliases": [
+        "99",
+        "0099"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0099.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0099",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0099.mp4"
+      }
+    },
+    {
+      "id": "karsl-100",
+      "kind": "word",
+      "arabic": "صيدلية",
+      "english": "pharmacy",
+      "category": "Medical care",
+      "aliases": [
+        "100",
+        "0100"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0100.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0100",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0100.mp4"
+      }
+    },
+    {
+      "id": "karsl-101",
+      "kind": "word",
+      "arabic": "تحليل دم",
+      "english": "blood test",
+      "category": "Medical care",
+      "aliases": [
+        "101",
+        "0101",
+        "blood analysis"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0101.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0101",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0101.mp4"
+      }
+    },
+    {
+      "id": "karsl-102",
+      "kind": "word",
+      "arabic": "فحص سريري",
+      "english": "physical examination",
+      "category": "Medical care",
+      "aliases": [
+        "102",
+        "0102"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0102.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0102",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0102.mp4"
+      }
+    },
+    {
+      "id": "karsl-103",
+      "kind": "word",
+      "arabic": "فحص النظر",
+      "english": "eye exam",
+      "category": "Medical care",
+      "aliases": [
+        "103",
+        "0103",
+        "sight examination"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0103.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0103",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0103.mp4"
+      }
+    },
+    {
+      "id": "karsl-104",
+      "kind": "word",
+      "arabic": "ميزان حرارة",
+      "english": "thermometer",
+      "category": "Medical care",
+      "aliases": [
+        "104",
+        "0104"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0104.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0104",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0104.mp4"
+      }
+    },
+    {
+      "id": "karsl-105",
+      "kind": "word",
+      "arabic": "سماعة أذن",
+      "english": "stethoscope",
+      "category": "Medical care",
+      "aliases": [
+        "105",
+        "0105"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0105.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0105",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0105.mp4"
+      }
+    },
+    {
+      "id": "karsl-106",
+      "kind": "word",
+      "arabic": "جهاز قياس الضغط",
+      "english": "blood pressure monitor",
+      "category": "Medical care",
+      "aliases": [
+        "106",
+        "0106",
+        "sphygmometroscope"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0106.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0106",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0106.mp4"
+      }
+    },
+    {
+      "id": "karsl-107",
+      "kind": "word",
+      "arabic": "نبض القلب",
+      "english": "pulse",
+      "category": "Medical care",
+      "aliases": [
+        "107",
+        "0107"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0107.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0107",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0107.mp4"
+      }
+    },
+    {
+      "id": "karsl-108",
+      "kind": "word",
+      "arabic": "تحليل طبي",
+      "english": "medical test",
+      "category": "Medical care",
+      "aliases": [
+        "108",
+        "0108",
+        "analysis"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0108.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0108",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0108.mp4"
+      }
+    },
+    {
+      "id": "karsl-109",
+      "kind": "word",
+      "arabic": "معمل التحاليل / مختبر",
+      "english": "medical laboratory",
+      "category": "Medical care",
+      "aliases": [
+        "109",
+        "0109",
+        "analysis laboratory"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0109.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0109",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0109.mp4"
+      }
+    },
+    {
+      "id": "karsl-110",
+      "kind": "word",
+      "arabic": "صورة أشعة",
+      "english": "X-ray",
+      "category": "Medical care",
+      "aliases": [
+        "110",
+        "0110",
+        "ray photo",
+        "صورة اشعة"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0110.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0110",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0110.mp4"
+      }
+    },
+    {
+      "id": "karsl-111",
+      "kind": "word",
+      "arabic": "التهاب",
+      "english": "inflammation",
+      "category": "Health",
+      "aliases": [
+        "111",
+        "0111"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0111.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0111",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0111.mp4"
+      }
+    },
+    {
+      "id": "karsl-112",
+      "kind": "word",
+      "arabic": "تورم",
+      "english": "swelling",
+      "category": "Health",
+      "aliases": [
+        "112",
+        "0112"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0112.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0112",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0112.mp4"
+      }
+    },
+    {
+      "id": "karsl-113",
+      "kind": "word",
+      "arabic": "زكام",
+      "english": "cold",
+      "category": "Health",
+      "aliases": [
+        "113",
+        "0113"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0113.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0113",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0113.mp4"
+      }
+    },
+    {
+      "id": "karsl-114",
+      "kind": "word",
+      "arabic": "عدوى",
+      "english": "infection",
+      "category": "Health",
+      "aliases": [
+        "114",
+        "0114"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0114.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0114",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0114.mp4"
+      }
+    },
+    {
+      "id": "karsl-115",
+      "kind": "word",
+      "arabic": "صداع",
+      "english": "headache",
+      "category": "Health",
+      "aliases": [
+        "115",
+        "0115"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0115.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0115",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0115.mp4"
+      }
+    },
+    {
+      "id": "karsl-116",
+      "kind": "word",
+      "arabic": "ألم",
+      "english": "pain",
+      "category": "Health",
+      "aliases": [
+        "116",
+        "0116"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0116.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0116",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0116.mp4"
+      }
+    },
+    {
+      "id": "karsl-117",
+      "kind": "word",
+      "arabic": "حمى",
+      "english": "fever",
+      "category": "Health",
+      "aliases": [
+        "117",
+        "0117"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0117.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0117",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0117.mp4"
+      }
+    },
+    {
+      "id": "karsl-118",
+      "kind": "word",
+      "arabic": "إسهال",
+      "english": "diarrhea",
+      "category": "Health",
+      "aliases": [
+        "118",
+        "0118"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0118.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0118",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0118.mp4"
+      }
+    },
+    {
+      "id": "karsl-119",
+      "kind": "word",
+      "arabic": "إمساك",
+      "english": "constipation",
+      "category": "Health",
+      "aliases": [
+        "119",
+        "0119"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0119.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0119",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0119.mp4"
+      }
+    },
+    {
+      "id": "karsl-120",
+      "kind": "word",
+      "arabic": "مغص",
+      "english": "colic",
+      "category": "Health",
+      "aliases": [
+        "120",
+        "0120"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0120.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0120",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0120.mp4"
+      }
+    },
+    {
+      "id": "karsl-121",
+      "kind": "word",
+      "arabic": "مرض السكر / سكري",
+      "english": "diabetes",
+      "category": "Health",
+      "aliases": [
+        "121",
+        "0121"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0121.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0121",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0121.mp4"
+      }
+    },
+    {
+      "id": "karsl-122",
+      "kind": "word",
+      "arabic": "أزمة قلبية",
+      "english": "heart attack",
+      "category": "Health",
+      "aliases": [
+        "122",
+        "0122"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0122.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0122",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0122.mp4"
+      }
+    },
+    {
+      "id": "karsl-123",
+      "kind": "word",
+      "arabic": "سرطان",
+      "english": "cancer",
+      "category": "Health",
+      "aliases": [
+        "123",
+        "0123"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0123.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0123",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0123.mp4"
+      }
+    },
+    {
+      "id": "karsl-124",
+      "kind": "word",
+      "arabic": "الإيدز",
+      "english": "AIDS",
+      "category": "Health",
+      "aliases": [
+        "124",
+        "0124",
+        "مرض فقدان المناعة / الإيدز"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0124.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0124",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0124.mp4"
+      }
+    },
+    {
+      "id": "karsl-125",
+      "kind": "word",
+      "arabic": "تساقط الشعر",
+      "english": "loss of hair",
+      "category": "Health",
+      "aliases": [
+        "125",
+        "0125"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0125.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0125",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0125.mp4"
+      }
+    },
+    {
+      "id": "karsl-126",
+      "kind": "word",
+      "arabic": "سكتة قلبية",
+      "english": "cardiac arrest",
+      "category": "Health",
+      "aliases": [
+        "126",
+        "0126",
+        "Heart failure"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0126.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0126",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0126.mp4"
+      }
+    },
+    {
+      "id": "karsl-127",
+      "kind": "word",
+      "arabic": "شلل نصفي",
+      "english": "hemiplegia",
+      "category": "Health",
+      "aliases": [
+        "127",
+        "0127"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0127.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0127",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0127.mp4"
+      }
+    },
+    {
+      "id": "karsl-128",
+      "kind": "word",
+      "arabic": "شلل دماغي",
+      "english": "cerebral palsy",
+      "category": "Health",
+      "aliases": [
+        "128",
+        "0128",
+        "Cerebral paralysis"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0128.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0128",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0128.mp4"
+      }
+    },
+    {
+      "id": "karsl-129",
+      "kind": "word",
+      "arabic": "ضغط الدم",
+      "english": "blood pressure",
+      "category": "Health",
+      "aliases": [
+        "129",
+        "0129"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0129.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0129",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0129.mp4"
+      }
+    },
+    {
+      "id": "karsl-130",
+      "kind": "word",
+      "arabic": "حساسية",
+      "english": "allergy",
+      "category": "Health",
+      "aliases": [
+        "130",
+        "0130"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0130.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0130",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0130.mp4"
+      }
+    },
+    {
+      "id": "karsl-131",
+      "kind": "word",
+      "arabic": "حكة / هرش",
+      "english": "itch",
+      "category": "Health",
+      "aliases": [
+        "131",
+        "0131"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0131.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0131",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0131.mp4"
+      }
+    },
+    {
+      "id": "karsl-132",
+      "kind": "word",
+      "arabic": "دواء",
+      "english": "medicine",
+      "category": "Medical care",
+      "aliases": [
+        "132",
+        "0132"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0132.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0132",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0132.mp4"
+      }
+    },
+    {
+      "id": "karsl-133",
+      "kind": "word",
+      "arabic": "دورة شهرية",
+      "english": "menstrual cycle",
+      "category": "Medical care",
+      "aliases": [
+        "133",
+        "0133",
+        "monthly circulation"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0133.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0133",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0133.mp4"
+      }
+    },
+    {
+      "id": "karsl-134",
+      "kind": "word",
+      "arabic": "مريض / مرض",
+      "english": "sick",
+      "category": "Medical care",
+      "aliases": [
+        "134",
+        "0134"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0134.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0134",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0134.mp4"
+      }
+    },
+    {
+      "id": "karsl-135",
+      "kind": "word",
+      "arabic": "كبسولة",
+      "english": "capsule",
+      "category": "Medical care",
+      "aliases": [
+        "135",
+        "0135"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0135.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0135",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0135.mp4"
+      }
+    },
+    {
+      "id": "karsl-136",
+      "kind": "word",
+      "arabic": "دواء شراب",
+      "english": "liquid medicine",
+      "category": "Medical care",
+      "aliases": [
+        "136",
+        "0136"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0136.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0136",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0136.mp4"
+      }
+    },
+    {
+      "id": "karsl-137",
+      "kind": "word",
+      "arabic": "مرهم",
+      "english": "ointment",
+      "category": "Medical care",
+      "aliases": [
+        "137",
+        "0137"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0137.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0137",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0137.mp4"
+      }
+    },
+    {
+      "id": "karsl-138",
+      "kind": "word",
+      "arabic": "قطارة",
+      "english": "dropper",
+      "category": "Medical care",
+      "aliases": [
+        "138",
+        "0138"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0138.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0138",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0138.mp4"
+      }
+    },
+    {
+      "id": "karsl-139",
+      "kind": "word",
+      "arabic": "أخذ إبرة",
+      "english": "get an injection",
+      "category": "Medical care",
+      "aliases": [
+        "139",
+        "0139",
+        "acupuncture"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0139.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0139",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0139.mp4"
+      }
+    },
+    {
+      "id": "karsl-140",
+      "kind": "word",
+      "arabic": "تلقيح",
+      "english": "vaccination",
+      "category": "Medical care",
+      "aliases": [
+        "140",
+        "0140",
+        "pollination"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0140.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0140",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0140.mp4"
+      }
+    },
+    {
+      "id": "karsl-141",
+      "kind": "word",
+      "arabic": "تطعيم",
+      "english": "inoculation",
+      "category": "Medical care",
+      "aliases": [
+        "141",
+        "0141"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0141.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0141",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0141.mp4"
+      }
+    },
+    {
+      "id": "karsl-142",
+      "kind": "word",
+      "arabic": "أشعة ليزر",
+      "english": "laser beam",
+      "category": "Medical care",
+      "aliases": [
+        "142",
+        "0142",
+        "laser ray"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0142.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0142",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0142.mp4"
+      }
+    },
+    {
+      "id": "karsl-143",
+      "kind": "word",
+      "arabic": "مخدرات",
+      "english": "drugs",
+      "category": "Medical care",
+      "aliases": [
+        "143",
+        "0143",
+        "drug's"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0143.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0143",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0143.mp4"
+      }
+    },
+    {
+      "id": "karsl-144",
+      "kind": "word",
+      "arabic": "إدمان",
+      "english": "addiction",
+      "category": "Health",
+      "aliases": [
+        "144",
+        "0144"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0144.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0144",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0144.mp4"
+      }
+    },
+    {
+      "id": "karsl-145",
+      "kind": "word",
+      "arabic": "توحد / أوتيزم",
+      "english": "autism",
+      "category": "Disability",
+      "aliases": [
+        "145",
+        "0145"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0145.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0145",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0145.mp4"
+      }
+    },
+    {
+      "id": "karsl-146",
+      "kind": "word",
+      "arabic": "متلازمة داون",
+      "english": "Down syndrome",
+      "category": "Disability",
+      "aliases": [
+        "146",
+        "0146"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0146.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0146",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0146.mp4"
+      }
+    },
+    {
+      "id": "karsl-147",
+      "kind": "word",
+      "arabic": "بكتيريا",
+      "english": "bacteria",
+      "category": "Health",
+      "aliases": [
+        "147",
+        "0147",
+        "bacterium",
+        "بكتريا"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0147.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0147",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0147.mp4"
+      }
+    },
+    {
+      "id": "karsl-148",
+      "kind": "word",
+      "arabic": "جرثومة",
+      "english": "microbe",
+      "category": "Health",
+      "aliases": [
+        "148",
+        "0148"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0148.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0148",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0148.mp4"
+      }
+    },
+    {
+      "id": "karsl-149",
+      "kind": "word",
+      "arabic": "فيروس",
+      "english": "virus",
+      "category": "Health",
+      "aliases": [
+        "149",
+        "0149"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0149.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0149",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0149.mp4"
+      }
+    },
+    {
+      "id": "karsl-150",
+      "kind": "word",
+      "arabic": "انتشار",
+      "english": "spread",
+      "category": "Health",
+      "aliases": [
+        "150",
+        "0150",
+        "إنتشار"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0150.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0150",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0150.mp4"
+      }
+    },
+    {
+      "id": "karsl-151",
+      "kind": "word",
+      "arabic": "إعاقة",
+      "english": "disability",
+      "category": "Disability",
+      "aliases": [
+        "151",
+        "0151"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0151.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0151",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0151.mp4"
+      }
+    },
+    {
+      "id": "karsl-152",
+      "kind": "word",
+      "arabic": "إعاقة ذهنية",
+      "english": "intellectual disability",
+      "category": "Disability",
+      "aliases": [
+        "152",
+        "0152"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0152.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0152",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0152.mp4"
+      }
+    },
+    {
+      "id": "karsl-153",
+      "kind": "word",
+      "arabic": "إعاقة جسدية",
+      "english": "physical disability",
+      "category": "Disability",
+      "aliases": [
+        "153",
+        "0153",
+        "اعاقة جسدية"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0153.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0153",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0153.mp4"
+      }
+    },
+    {
+      "id": "karsl-154",
+      "kind": "word",
+      "arabic": "إعاقة بصرية",
+      "english": "visual impairment",
+      "category": "Disability",
+      "aliases": [
+        "154",
+        "0154",
+        "اعاقة بصرية"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0154.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0154",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0154.mp4"
+      }
+    },
+    {
+      "id": "karsl-155",
+      "kind": "word",
+      "arabic": "إعاقة سمعية",
+      "english": "hearing impairment",
+      "category": "Disability",
+      "aliases": [
+        "155",
+        "0155"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0155.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0155",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0155.mp4"
+      }
+    },
+    {
+      "id": "karsl-156",
+      "kind": "word",
+      "arabic": "وباء",
+      "english": "epidemic",
+      "category": "Health",
+      "aliases": [
+        "156",
+        "0156"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0156.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0156",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0156.mp4"
+      }
+    },
+    {
+      "id": "karsl-157",
+      "kind": "word",
+      "arabic": "مناعة",
+      "english": "immunity",
+      "category": "Health",
+      "aliases": [
+        "157",
+        "0157"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0157.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0157",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0157.mp4"
+      }
+    },
+    {
+      "id": "karsl-158",
+      "kind": "word",
+      "arabic": "عصب",
+      "english": "nerve",
+      "category": "Anatomy",
+      "aliases": [
+        "158",
+        "0158"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0158.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0158",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0158.mp4"
+      }
+    },
+    {
+      "id": "karsl-159",
+      "kind": "word",
+      "arabic": "معافى",
+      "english": "healthy",
+      "category": "Health",
+      "aliases": [
+        "159",
+        "0159"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0159.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0159",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0159.mp4"
+      }
+    },
+    {
+      "id": "karsl-160",
+      "kind": "word",
+      "arabic": "يأكل",
+      "english": "eat",
+      "category": "Daily actions",
+      "aliases": [
+        "160",
+        "0160"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0160.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0160",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0160.mp4"
+      }
+    },
+    {
+      "id": "karsl-161",
+      "kind": "word",
+      "arabic": "يشرب",
+      "english": "drink",
+      "category": "Daily actions",
+      "aliases": [
+        "161",
+        "0161"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0161.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0161",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0161.mp4"
+      }
+    },
+    {
+      "id": "karsl-162",
+      "kind": "word",
+      "arabic": "ينام",
+      "english": "sleep",
+      "category": "Daily actions",
+      "aliases": [
+        "162",
+        "0162"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0162.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0162",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0162.mp4"
+      }
+    },
+    {
+      "id": "karsl-163",
+      "kind": "word",
+      "arabic": "يستيقظ",
+      "english": "wake up",
+      "category": "Daily actions",
+      "aliases": [
+        "163",
+        "0163"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0163.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0163",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0163.mp4"
+      }
+    },
+    {
+      "id": "karsl-164",
+      "kind": "word",
+      "arabic": "يسمع",
+      "english": "hear",
+      "category": "Daily actions",
+      "aliases": [
+        "164",
+        "0164"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0164.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0164",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0164.mp4"
+      }
+    },
+    {
+      "id": "karsl-165",
+      "kind": "word",
+      "arabic": "يسكت",
+      "english": "be quiet",
+      "category": "Daily actions",
+      "aliases": [
+        "165",
+        "0165",
+        "silence"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0165.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0165",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0165.mp4"
+      }
+    },
+    {
+      "id": "karsl-166",
+      "kind": "word",
+      "arabic": "يشم",
+      "english": "smell",
+      "category": "Daily actions",
+      "aliases": [
+        "166",
+        "0166",
+        "inhale"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0166.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0166",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0166.mp4"
+      }
+    },
+    {
+      "id": "karsl-167",
+      "kind": "word",
+      "arabic": "يصعد",
+      "english": "rise",
+      "category": "Daily actions",
+      "aliases": [
+        "167",
+        "0167"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0167.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0167",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0167.mp4"
+      }
+    },
+    {
+      "id": "karsl-168",
+      "kind": "word",
+      "arabic": "ينزل",
+      "english": "descend",
+      "category": "Daily actions",
+      "aliases": [
+        "168",
+        "0168"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0168.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0168",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0168.mp4"
+      }
+    },
+    {
+      "id": "karsl-169",
+      "kind": "word",
+      "arabic": "يفتح",
+      "english": "open",
+      "category": "Daily actions",
+      "aliases": [
+        "169",
+        "0169"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0169.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0169",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0169.mp4"
+      }
+    },
+    {
+      "id": "karsl-170",
+      "kind": "word",
+      "arabic": "يقفل ( يغلق )",
+      "english": "close",
+      "category": "Daily actions",
+      "aliases": [
+        "170",
+        "0170"
+      ],
+      "media": {
+        "type": "video",
+        "external": true,
+        "url": "https://130-110-124-121.sslip.io/clips/0170.mp4"
+      },
+      "source": {
+        "name": "KArSL-100 dataset",
+        "url": "https://hamzah-luqman.github.io/KArSL/",
+        "credit": "Sidig, Luqman, Mahmoud, and Mohandes · Video hosted by Digital Fingers",
+        "sample": "Sign ID 0170",
+        "sampleUrl": "https://github.com/Digital-Fingers-Team/sli-ai/blob/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c/public/clips/0170.mp4"
+      }
+    }
+  ]
+}
