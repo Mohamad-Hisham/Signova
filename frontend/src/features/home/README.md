@@ -16,4 +16,6 @@ Homepage, mode/readiness/privacy entry.
 | Entry | Purpose |
 |---|---|
 | [HomePage.tsx](HomePage.tsx) | Present Homepage mode selection, readiness and temporary-data/recovery choices. |
+| [HomeDemo.tsx](HomeDemo.tsx) | Animate the recorded KArSL hospital sign from the Sign Library through a sample word preview and transcript. |
+| [HomeDemo.css](HomeDemo.css) | Style the recording and transcript animation across desktop and mobile. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |

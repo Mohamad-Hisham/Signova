@@ -3,12 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 
-const alphabetPhoto = new URL(
-  "../../backend/app/resources/sign_library_media/alphabet/Alef.webp",
-  import.meta.url,
-);
-
-export const alphabetFrame = `data:image/webp;base64,${readFileSync(alphabetPhoto).toString("base64")}`;
+export function alphabetFrame(label: string): string {
+  const photo = new URL(
+    `../../backend/app/resources/sign_library_media/alphabet/${label}.webp`,
+    import.meta.url,
+  );
+  return `data:image/webp;base64,${readFileSync(photo).toString("base64")}`;
+}
 
 export function wordFrames(path: string): string[] {
   const localPython = fileURLToPath(new URL("../../.venv/bin/python", import.meta.url));

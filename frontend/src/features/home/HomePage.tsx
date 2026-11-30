@@ -2,16 +2,15 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
-  Check,
   ChevronRight,
   Languages,
   ShieldCheck,
-  Sparkles,
   Type,
   Video,
 } from "lucide-react";
 import { api } from "../../api/client";
 import type { Mode, ModelCatalogue } from "../../api/contracts";
+import HomeDemo from "./HomeDemo";
 import "./HomePage.css";
 import SiteNavbar from "../shared/SiteNavbar";
 
@@ -114,87 +113,7 @@ export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
               </div>
             </motion.div>
 
-            <motion.div
-              className="hero-demo"
-              initial={{ opacity: 0, x: 38, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Animated preview of the Signova workspace"
-            >
-              <div className="demo-window">
-                <div className="demo-topbar">
-                  <div className="demo-brand">
-                    <span className="demo-brand-mark" />
-                    Signova
-                  </div>
-                  <div className="demo-status">
-                    <span />
-                    Product preview
-                  </div>
-                </div>
-                <div className="demo-body">
-                  <div className="demo-camera">
-                    <div className="camera-grid" />
-                    <motion.div
-                      className="camera-hand"
-                      animate={{ y: [0, -7, 0], rotate: [-3, 2, -3] }}
-                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      <span className="hand-palm" />
-                      <span className="hand-finger finger-one" />
-                      <span className="hand-finger finger-two" />
-                      <span className="hand-finger finger-three" />
-                      <span className="hand-finger finger-four" />
-                    </motion.div>
-                    <div className="camera-corner corner-top-left" />
-                    <div className="camera-corner corner-top-right" />
-                    <div className="camera-corner corner-bottom-left" />
-                    <div className="camera-corner corner-bottom-right" />
-                    <div className="demo-live-label">ILLUSTRATIVE UI · NOT LIVE RECOGNITION</div>
-                  </div>
-
-                  <div className="demo-result">
-                    <span className="result-label">Example candidate</span>
-                    <motion.div
-                      className="result-word"
-                      animate={{ opacity: [0.55, 1, 1, 0.55], y: [3, 0, 0, 3] }}
-                      transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-                      lang="ar"
-                      dir="rtl"
-                    >
-                      ماء
-                    </motion.div>
-                    <div className="confidence-row">
-                      <span>Stable preview</span>
-                      <span className="confidence-pips" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    </div>
-                    <button className="demo-confirm" type="button" tabIndex={-1}>
-                      <Check size={15} aria-hidden="true" />
-                      Confirm word
-                    </button>
-                  </div>
-                </div>
-                <div className="demo-transcript">
-                  <div>
-                    <span className="transcript-title">Sample transcript</span>
-                    <span className="transcript-count">Illustration only</span>
-                  </div>
-                  <motion.p
-                    lang="ar"
-                    dir="rtl"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1.1, duration: 0.45 }}
-                  >
-                    ماء
-                  </motion.p>
-                </div>
-              </div>
-            </motion.div>
+            <HomeDemo />
           </div>
         </section>
 

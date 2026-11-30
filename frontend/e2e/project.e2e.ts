@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type WebSocket } from "@playwright/test";
 import {
   alphabetFrame,
   installTestCamera,
@@ -59,7 +59,21 @@ async function startCapture(page: Page, version: string) {
   const live = await socket;
   expect(live.url()).toContain(session.session_id);
   await expect(page.getByRole("button", { name: "Pause recognition" })).toBeVisible();
-  return session;
+  return { session, live };
+}
+
+async function waitForProcessedFrames(live: WebSocket, count: number) {
+  let processed = 0;
+  await live.waitForEvent("framereceived", {
+    predicate: ({ payload }) => {
+      if (typeof payload !== "string") return false;
+      const event = JSON.parse(payload);
+      if (event.type !== "frame.ack" || event.data.outcome !== "processed") return false;
+      processed += 1;
+      return processed === count;
+    },
+    timeout: 10_000,
+  });
 }
 
 async function confirm(page: Page, buttonName: string, label: string, text: string) {
@@ -76,7 +90,12 @@ async function confirm(page: Page, buttonName: string, label: string, text: stri
   return session;
 }
 
-test("Sign Library serves 131 real entries and loads media from their sources", async ({ page }) => {
+test("Sign Library serves its catalogue and enlarges autoplaying word cards", async ({ page }) => {
+  const externalMedia = process.env.SIGNOVA_E2E_EXTERNAL_MEDIA === "1";
+  if (!externalMedia) {
+    // Exercise video failure without making ordinary local runs depend on an external origin.
+    await page.route(/^https:\/\/.+\.mp4(?:\?.*)?$/, route => route.abort());
+  }
   const catalogued = waitForApi(page, "GET", /^\/api\/v1\/sign-library$/);
   await page.goto("/sign-library");
   const response = await catalogued;
@@ -101,21 +120,56 @@ test("Sign Library serves 131 real entries and loads media from their sources", 
   await expect(alef).toBeFocused();
 
   await page.getByRole("button", { name: "Words", exact: true }).click();
-  await page.getByRole("searchbox").fill("مستشفى");
-  await page.getByRole("button", { name: /view details for مستشفى, hospital/i }).click();
-  await expect(dialog.getByRole("link", { name: "Open source video" })).toHaveAttribute("href", /.+/);
-  await expect(dialog.locator("video")).toHaveCount(0);
-  if (process.env.SIGNOVA_E2E_EXTERNAL_MEDIA !== "1") {
-    // Exercise the fallback without making ordinary local runs depend on an external origin.
-    await page.route(/^https:\/\/.+\.mp4(?:\?.*)?$/, route => route.abort());
+  await page.getByRole("searchbox").fill("");
+  const wordCards = page.getByRole("button", { name: /enlarge video for/i });
+  await expect(wordCards).toHaveCount(100);
+  await expect(wordCards.first()).toHaveAccessibleName(/, open$/i);
+  await expect(wordCards.nth(29)).toHaveAccessibleName(/, hear$/i);
+  await expect(wordCards.nth(30)).toHaveAccessibleName(/, skeleton$/i);
+  await expect(wordCards.last().locator("video")).not.toHaveAttribute("src", /.+/);
+  if (externalMedia) {
+    await wordCards.first().scrollIntoViewIfNeeded();
+    await expect.poll(() => wordCards.first().locator("video").evaluate(
+      (player: HTMLVideoElement) => player.currentTime,
+    )).toBeGreaterThan(0);
+    await expect.poll(() => wordCards.nth(1).locator("video").evaluate(
+      (player: HTMLVideoElement) => player.currentTime,
+    )).toBeGreaterThan(0);
   }
-  await dialog.getByRole("button", { name: "Play sample video" }).click();
-  if (process.env.SIGNOVA_E2E_EXTERNAL_MEDIA === "1") {
-    const video = dialog.locator("video");
-    await expect.poll(() => video.evaluate((player: HTMLVideoElement) => player.videoWidth)).toBeGreaterThan(0);
-    await expect.poll(() => video.evaluate((player: HTMLVideoElement) => player.currentTime)).toBeGreaterThan(0);
+
+  await page.getByRole("searchbox").fill("مستشفى");
+  const hospital = page.getByRole("button", { name: /enlarge video for مستشفى, hospital/i });
+  await hospital.scrollIntoViewIfNeeded();
+  const preview = hospital.locator("video");
+  if (externalMedia) {
+    await expect.poll(() => preview.evaluate((player: HTMLVideoElement) => player.currentTime)).toBeGreaterThan(0);
+    await expect(preview).toHaveJSProperty("muted", true);
+    await expect(preview).toHaveJSProperty("loop", true);
+  } else {
+    await expect(hospital.getByText("Video unavailable")).toBeVisible();
+  }
+  const player = externalMedia ? await preview.elementHandle() : null;
+  const previewWidth = externalMedia ? (await preview.boundingBox())!.width : 0;
+
+  await hospital.click({ position: { x: 30, y: 30 } });
+  await expect(dialog.getByRole("link", { name: "Open source video" })).toHaveAttribute("href", /.+/);
+  if (player) {
+    const enlarged = dialog.locator("video");
+    expect(await enlarged.evaluate((element, original) => element === original, player)).toBe(true);
+    await expect.poll(async () => (await enlarged.boundingBox())?.width ?? 0).toBeGreaterThan(previewWidth);
+    await expect(enlarged).toHaveJSProperty("paused", false);
   } else {
     await expect(dialog.getByText("Video unavailable")).toBeVisible();
+  }
+  await dialog.getByRole("button", { name: "Close sign details" }).click();
+  await expect(hospital).toBeFocused();
+  if (player) {
+    expect(await preview.evaluate((element, original) => element === original, player)).toBe(true);
+    await expect(preview).toHaveJSProperty("paused", false);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(preview).toHaveJSProperty("paused", true);
+    await hospital.scrollIntoViewIfNeeded();
+    await expect(preview).toHaveJSProperty("paused", false);
   }
 });
 
@@ -129,12 +183,72 @@ test("Sign Library retries after a catalogue connection error", async ({ page })
   await expect(page.getByText("131 signs", { exact: true })).toBeVisible();
 });
 
-test("real alphabet model supports confirmation and transcript controls in the browser", async ({ page }) => {
+test("homepage uses a supported sign and Ask Signova answers with sources", async ({ page }) => {
+  const vocabulary = await page.request.get("/api/v1/vocabulary?mode=word");
+  expect(vocabulary.ok()).toBeTruthy();
+  expect((await vocabulary.json()).labels).toContainEqual({
+    label_id: "karsl-92", kind: "word", text: "مستشفى",
+  });
+  await page.goto("/");
+  const demo = page.locator(".home-demo-panel");
+  await expect(demo.getByText("مستشفى", { exact: true }).first()).toBeVisible();
+  if (process.env.SIGNOVA_E2E_EXTERNAL_MEDIA === "1") {
+    await expect.poll(() => demo.locator("video").evaluate((player: HTMLVideoElement) =>
+      player.currentTime,
+    )).toBeGreaterThan(0);
+  }
+
+  const launcher = page.getByRole("button", { name: "Ask Signova" });
+  await launcher.click();
+  const chat = page.getByRole("dialog", { name: "Ask Signova" });
+  const question = chat.getByRole("textbox", { name: "Your question" });
+  await expect(question).toBeFocused();
+  const asked = waitForApi(page, "POST", /\/chatbot\/ask$/);
+  await chat.getByRole("button", { name: "How many words can I sign?" }).click();
+  expect((await asked).ok()).toBeTruthy();
+  const log = chat.getByRole("log");
+  await expect(log).toContainText("30 isolated signs");
+  await expect(log.getByRole("link", { name: "Word Translator" })).toHaveAttribute("href", "/translator/words");
+
+  await question.fill("What about that?");
+  const followUp = waitForApi(page, "POST", /\/chatbot\/ask$/);
+  await question.press("Enter");
+  const followUpResponse = await followUp;
+  expect(followUpResponse.request().postDataJSON().history).toEqual(["How many words can I sign?"]);
+  await expect(log.getByRole("link", { name: "Word Translator" })).toHaveCount(2);
+
+  await question.fill("كيف أنزل النص؟");
+  await question.press("Enter");
+  await expect(log).toContainText("تنزيل ملف TXT");
+  await page.keyboard.press("Escape");
+  await expect(chat).toBeHidden();
+  await expect(launcher).toBeFocused();
+});
+
+test("real alphabet model confirms consecutive letters and supports transcript controls", async ({ page }) => {
   await installTestCamera(page);
   const version = await openTranslator(page, "alphabet");
-  await showCameraFrames(page, [alphabetFrame]);
-  const session = await startCapture(page, version);
+  await showCameraFrames(page, [alphabetFrame("Alef")]);
+  const { session, live } = await startCapture(page, version);
   await confirm(page, "Confirm letter", "Alef", "ا");
+
+  // Holding the confirmed letter must not produce a second confirmable preview.
+  await waitForProcessedFrames(live, 6);
+  await expect(page.getByRole("button", { name: "Confirm letter" })).toBeDisabled();
+
+  const beh = alphabetFrame("Beh");
+  await showCameraFrames(page, [beh]);
+  const second = await confirm(page, "Confirm letter", "Beh", "اب");
+  expect(second.stream_id).toBe(session.stream_id);
+  expect(second.status).toBe("capturing");
+
+  await showCameraFrames(page, [null]);
+  await waitForProcessedFrames(live, 6);
+  await showCameraFrames(page, [beh]);
+  const repeated = await confirm(page, "Confirm letter", "Beh", "ابب");
+  expect(repeated.stream_id).toBe(session.stream_id);
+  expect(await page.evaluate(() => window.signovaTestCamera.liveTracks.map(track => track.readyState)))
+    .toEqual(["live"]);
 
   const paused = waitForApi(page, "POST", /\/capture$/);
   await page.getByRole("button", { name: "Pause recognition" }).click();
@@ -185,14 +299,23 @@ test("real alphabet model supports confirmation and transcript controls in the b
   await expect(page.getByText("Session deleted.", { exact: true })).toBeVisible();
 });
 
-test("real word model recognizes a hospital gesture and switches active streams", async ({ page }) => {
+test("real word model confirms consecutive gestures and switches active streams", async ({ page }) => {
   test.skip(!wordClip, "Set SIGNOVA_E2E_WORD_CLIP to the approved hospital fixture");
   const clip = wordFrames(wordClip!);
   await installTestCamera(page);
   const version = await openTranslator(page, "word");
-  const started = await startCapture(page, version);
-  await showCameraFrames(page, [...clip, ...Array<null>(6).fill(null)], true);
+  const { session: started, live } = await startCapture(page, version);
+  const gesture = [...clip, ...Array<null>(6).fill(null)];
+  await waitForProcessedFrames(live, 4);
+  await showCameraFrames(page, gesture, true);
   await confirm(page, "Confirm word", "karsl-92", "مستشفى");
+  await waitForProcessedFrames(live, 6);
+  await showCameraFrames(page, gesture, true);
+  const second = await confirm(page, "Confirm word", "karsl-92", "مستشفى مستشفى");
+  expect(second.stream_id).toBe(started.stream_id);
+  expect(second.status).toBe("capturing");
+  expect(await page.evaluate(() => window.signovaTestCamera.liveTracks.map(track => track.readyState)))
+    .toEqual(["live"]);
 
   const switched = waitForApi(page, "POST", /\/mode$/);
   await page.getByRole("button", { name: "Switch to alphabet mode" }).click();
@@ -202,11 +325,11 @@ test("real word model recognizes a hospital gesture and switches active streams"
   expect(session.session_id).toBe(started.session_id);
   expect(session.mode).toBe("alphabet");
   expect(session.stream_id).not.toBe(started.stream_id);
-  expect(session.transcript.text).toBe("مستشفى");
+  expect(session.transcript.text).toBe("مستشفى مستشفى");
   await expect(page.getByRole("heading", { name: "Arabic Alphabet Translator" })).toBeVisible();
-  await expect(page.locator(".transcript-text")).toHaveText("مستشفى");
-  await showCameraFrames(page, [alphabetFrame]);
-  await confirm(page, "Confirm letter", "Alef", "مستشفى ا");
+  await expect(page.locator(".transcript-text")).toHaveText("مستشفى مستشفى");
+  await showCameraFrames(page, [alphabetFrame("Alef")]);
+  await confirm(page, "Confirm letter", "Alef", "مستشفى مستشفى ا");
 
   const deleted = waitForApi(page, "DELETE", /\/sessions\/[^/]+$/);
   await page.getByRole("button", { name: "Delete session" }).click();

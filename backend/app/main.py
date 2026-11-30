@@ -42,6 +42,7 @@ from app.utilities.errors import ApiError
 from app.utilities.time import Clock
 from app.ws.live import WebSocketHub
 from app.ws.live import router as live_router
+from Chatbot.api import create_router as create_chatbot_router
 
 logger = logging.getLogger(__name__)
 
@@ -170,6 +171,7 @@ def create_app(
             await recognition.shutdown()
             if word is not None:
                 registry.unregister("word")
+                await asyncio.to_thread(word.close)
             if alphabet is not None:
                 registry.unregister("alphabet")
                 await asyncio.to_thread(alphabet.close)
@@ -195,6 +197,14 @@ def create_app(
     app.include_router(health_router)
     app.include_router(catalogue_router)
     app.include_router(sign_library_router)
+    app.include_router(
+        create_chatbot_router(
+            clock,
+            settings.chat_model,
+            settings.chat_base_url,
+            settings.chat_api_key,
+        )
+    )
     app.mount(
         SIGN_LIBRARY_MEDIA_PREFIX,
         StaticFiles(directory=MEDIA_DIR),

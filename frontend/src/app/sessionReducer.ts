@@ -46,7 +46,7 @@ export type SessionAction =
   | { type: "SELECT_MODE"; mode: Mode }
   | { type: "SNAPSHOT"; session: Session }
   | { type: "CANDIDATE"; candidate: Candidate | null; deadline?: number }
-  | { type: "CANDIDATE_EXPIRED"; candidateId: string }
+  | { type: "CANDIDATE_CLEARED"; candidateId: string }
   | { type: "PENDING"; value: string | null }
   | { type: "EDITOR_OPEN"; text: string }
   | { type: "EDITOR_DRAFT"; text: string }
@@ -147,7 +147,7 @@ export function sessionReducer(
           : null,
       };
     }
-    case "CANDIDATE_EXPIRED":
+    case "CANDIDATE_CLEARED":
       return state.candidate?.candidate_id === action.candidateId
         ? { ...state, candidate: null, candidateDeadline: null }
         : state;

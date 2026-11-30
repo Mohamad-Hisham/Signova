@@ -1,4 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { mountChatbot } from "../../../Chatbot/web/widget";
+import { API_BASE } from "../api/endpoints";
 import HomePage from "../features/home/HomePage";
 
 const AlphabetTranslatorPage = lazy(
@@ -11,7 +13,7 @@ const SignLibraryPage = lazy(
   () => import("../features/sign-library/SignLibrary"),
 );
 
-export default function App() {
+function SignovaRoutes() {
   const [path, setPath] = useState(window.location.pathname);
 
   const navigate = useCallback((nextPath: string) => {
@@ -59,5 +61,20 @@ export default function App() {
       }
       onOpenLibrary={() => navigate("/sign-library")}
     />
+  );
+}
+
+export default function App() {
+  const chatHost = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chatHost.current) return mountChatbot(chatHost.current, `${API_BASE}/chatbot/ask`);
+  }, []);
+
+  return (
+    <>
+      <SignovaRoutes />
+      <div ref={chatHost} />
+    </>
   );
 }

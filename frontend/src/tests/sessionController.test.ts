@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
-import type { InputLimits, LiveEvent, Mode, Session } from "../api/contracts";
+import type { Candidate, InputLimits, LiveEvent, Mode, Session } from "../api/contracts";
 import { connectLive } from "../api/liveSocket";
 import { useSessionController } from "../app/sessionController";
 
@@ -21,6 +21,7 @@ vi.mock("../api/client", async importOriginal => {
       createSession: vi.fn(),
       capture: vi.fn(),
       switchMode: vi.fn(),
+      confirm: vi.fn(),
     },
   };
 });
@@ -170,5 +171,44 @@ describe("translator session controller", () => {
 
     expect(result.current.state.session?.transcript.text).toBe("ب ");
     expect(mocks.cameraStop).not.toHaveBeenCalled();
+  });
+
+  it("keeps the next preview when the previous confirmation response arrives late", async () => {
+    const { result } = renderHook(() => useSessionController("alphabet"));
+    await waitFor(() => expect(result.current.model?.ready).toBe(true));
+    await act(() => result.current.startRecognition());
+
+    const first: Candidate = {
+      candidate_id: "first",
+      stream_id: capturing.stream_id!,
+      mode: "alphabet",
+      label_id: "Alef",
+      text: "ا",
+      score: 0.99,
+      stable: true,
+      eligible: true,
+      expires_in_ms: 2000,
+      model_version: capturing.model_version!,
+    };
+    const next = { ...first, candidate_id: "next", label_id: "Beh", text: "ب" };
+    const publish = (candidate: Candidate | null, event_seq: number) => receive({
+      ...readyEvent,
+      type: "candidate.updated",
+      event_seq,
+      data: { candidate },
+    });
+    act(() => publish(first, 2));
+    vi.mocked(api.confirm).mockImplementation(async () => {
+      publish(null, 3);
+      publish(next, 4);
+      return { ...capturing, transcript: { ...capturing.transcript, revision: 2, text: "با" } };
+    });
+
+    await act(() => result.current.confirmCandidate());
+
+    expect(result.current.state.session?.transcript.text).toBe("با");
+    expect(result.current.candidate).toEqual(next);
+    expect(mocks.cameraStop).not.toHaveBeenCalled();
+    expect(mocks.sampleStart).toHaveBeenCalledTimes(1);
   });
 });

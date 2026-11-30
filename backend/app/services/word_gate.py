@@ -26,6 +26,7 @@ class WordGate:
         minimum_observations: int = 3,
         candidate_freshness_seconds: float = 2.0,
         manual_mode: bool = True,
+        continuous_alphabet: bool = False,
     ):
         self.clock = clock
         self.entry_score = entry_score
@@ -35,6 +36,7 @@ class WordGate:
         self.minimum_observations = minimum_observations
         self.candidate_freshness_seconds = candidate_freshness_seconds
         self.manual_mode = manual_mode
+        self.continuous_alphabet = continuous_alphabet
         self.reset()
 
     def reset(self, *, manual: bool | None = None) -> None:
@@ -44,9 +46,10 @@ class WordGate:
             WordGateState.IDLE if self.manual_mode else WordGateState.WAIT_RELEASE
         )
         self.active_label: str | None = None
+        self.confirmed_letter: str | None = None
         self.observation_count = 0
         self.tracking_start = 0.0
-        self.neutral_start: float | None = None
+        self.release_start: float | None = None
         self.candidate: Prediction | None = None
         self.candidate_deadline = 0.0
 
@@ -54,32 +57,51 @@ class WordGate:
         self.active_label = None
         self.observation_count = 0
         self.tracking_start = 0.0
-        self.neutral_start = None
+        self.release_start = None
         self.candidate = None
         self.candidate_deadline = 0.0
-        if self.state not in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE):
+        if not self.locked:
             self.state = WordGateState.IDLE
+
+    @property
+    def locked(self) -> bool:
+        return self.state in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE)
+
+    def blocks_label(self, label_id: str | None) -> bool:
+        return self.locked or (
+            self.confirmed_letter is not None and self.confirmed_letter == label_id
+        )
 
     def update(self, prediction: Prediction | None) -> Prediction | None:
         now = self.clock.now_monotonic()
         if self.candidate is not None and now >= self.candidate_deadline:
             self.break_continuity()
 
-        if prediction is not None and prediction.neutral:
-            if self.state in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE):
-                if self.neutral_start is None:
-                    self.neutral_start = now
-                if now - self.neutral_start + 1e-9 >= self.neutral_dwell_seconds:
-                    self.break_continuity()
+        if prediction is not None and (
+            prediction.neutral
+            or (
+                self.continuous_alphabet
+                and not prediction.usable
+                and prediction.reason == "no_hand"
+            )
+        ):
+            release_start = self.release_start
+            self.break_continuity()
+            if self.locked or self.confirmed_letter is not None:
+                self.release_start = now if release_start is None else release_start
+                if now - self.release_start + 1e-9 >= self.neutral_dwell_seconds:
+                    self.release_start = None
+                    self.confirmed_letter = None
                     self.state = WordGateState.IDLE
-            else:
-                self.break_continuity()
             return None
 
-        self.neutral_start = None
-        if self.state in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE):
-            return None
-        if prediction is None or not prediction.usable or prediction.label_id is None:
+        self.release_start = None
+        if (
+            prediction is None
+            or not prediction.usable
+            or prediction.label_id is None
+            or self.blocks_label(prediction.label_id)
+        ):
             self.break_continuity()
             return None
 
@@ -115,8 +137,11 @@ class WordGate:
         return self.candidate
 
     def lock_segment(self) -> None:
+        if self.continuous_alphabet:
+            self.confirmed_letter = self.active_label
         self.break_continuity()
-        self.state = WordGateState.LOCKED
+        if not self.continuous_alphabet:
+            self.state = WordGateState.LOCKED
 
     def confirm_once(self) -> Prediction | None:
         candidate = self.eligible_candidate()

@@ -508,7 +508,7 @@ export function useSessionController(initialMode: Mode) {
     }
     if (stateRef.current.candidateDeadline !== null &&
       performance.now() >= stateRef.current.candidateDeadline) {
-      dispatch({ type: "CANDIDATE", candidate: null });
+      dispatch({ type: "CANDIDATE_CLEARED", candidateId: candidate.candidate_id });
       setNotice("warning", "That preview expired. Wait for a fresh sign.");
       return;
     }
@@ -523,14 +523,14 @@ export function useSessionController(initialMode: Mode) {
         candidate.stream_id,
       );
       applySnapshot(updated);
-      dispatch({ type: "CANDIDATE", candidate: null });
+      dispatch({ type: "CANDIDATE_CLEARED", candidateId: candidate.candidate_id });
       setNotice("success", current.mode === "alphabet"
-        ? "Letter confirmed. Pause recognition and start the camera again to sign another letter."
-        : "Word confirmed.");
+        ? "Letter confirmed. Sign the next letter."
+        : "Word confirmed. Sign the next word.");
     } catch (error) {
       setNotice("error", messageForError(error));
       if (error instanceof ApiError && error.code === "CANDIDATE_UNAVAILABLE") {
-        dispatch({ type: "CANDIDATE", candidate: null });
+        dispatch({ type: "CANDIDATE_CLEARED", candidateId: candidate.candidate_id });
       }
     } finally {
       finishCommand();
@@ -833,7 +833,7 @@ export function useSessionController(initialMode: Mode) {
   }, []);
 
   const expireCandidate = useCallback((candidateId: string) => {
-    dispatch({ type: "CANDIDATE_EXPIRED", candidateId });
+    dispatch({ type: "CANDIDATE_CLEARED", candidateId });
   }, []);
 
   const model = state.models[mode] ?? null;

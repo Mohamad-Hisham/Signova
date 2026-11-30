@@ -61,11 +61,11 @@ async def process(service, stream, seq, capture_ms, payload=b"sample", max_fps=1
 async def test_preview_stability_confirmation_and_release():
     time = TestTime()
     adapter = StubAdapter()
-    service = RecognitionService(time.clock, {"alphabet": adapter})
+    service = RecognitionService(time.clock, {"word": adapter})
     stream_id = None
     for seq in range(1, 5):
         if seq == 1:
-            stream = service.start_stream("alphabet")
+            stream = service.start_stream("word")
             stream_id = stream.stream_id
         await process(service, stream, seq, seq * 110)
         candidate = service.candidate_view(stream_id)
@@ -120,6 +120,54 @@ async def test_preview_stability_confirmation_and_release():
     time.advance(0.11)
     await process(service, stream, 11, 1210)
     assert service.candidate_view(stream_id)["candidate_id"] != candidate_id
+
+
+@pytest.mark.asyncio
+async def test_alphabet_continues_after_confirm_and_rearms_repeats_on_release():
+    time = TestTime()
+    adapter = StubAdapter()
+    service = RecognitionService(time.clock, {"alphabet": adapter})
+    stream = service.start_stream("alphabet")
+    alef = adapter.prediction
+    baa = Prediction("baa", "ب", 0.97, False, True, model_version=adapter.model_version)
+    no_hand = Prediction(
+        None, None, 0.0, False, False, "no_hand", adapter.model_version
+    )
+    uncertain = Prediction(
+        None, None, 0.64, False, False, "uncertain", adapter.model_version
+    )
+    seq = 0
+
+    async def observe(prediction, frames=4):
+        nonlocal seq
+        adapter.prediction = prediction
+        for _ in range(frames):
+            seq += 1
+            await process(service, stream, seq, seq * 110)
+            time.advance(0.11)
+        return service.candidate_view(stream.stream_id)
+
+    first = await observe(alef)
+    assert first["eligible"]
+    service.consume_candidate(stream.stream_id, first["candidate_id"])
+    assert await observe(alef) is None
+
+    brief_change = await observe(baa, frames=1)
+    assert brief_change is not None
+    assert brief_change["label_id"] == "baa" and not brief_change["eligible"]
+    assert await observe(alef) is None
+    second = await observe(baa)
+    assert second["eligible"] and second["candidate_id"] != first["candidate_id"]
+    service.consume_candidate(stream.stream_id, second["candidate_id"])
+
+    await observe(no_hand, frames=2)
+    await observe(uncertain)
+    await observe(no_hand, frames=2)
+    assert await observe(baa) is None
+    await observe(no_hand)
+    repeated = await observe(baa)
+    assert repeated["eligible"] and repeated["candidate_id"] != second["candidate_id"]
+    assert service.consume_candidate(stream.stream_id, repeated["candidate_id"]) == baa
 
 
 @pytest.mark.asyncio

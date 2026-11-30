@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import library from "../../../backend/app/resources/sign_library.json";
+import recipe from "../../../ml/words/configs/karsl_vocab_v1.json";
 import { SignLibrarySchema } from "../api/contracts";
 import {
   filterSigns,
   getSignCategories,
+  sortWordsByAccuracy,
 } from "../features/sign-library/data/signLibraryData";
 
 const signEntries = SignLibrarySchema.parse(library).entries;
@@ -26,6 +28,16 @@ describe("Sign Library catalogue and search", () => {
     expect(filterSigns(words, "  HOSPITAL ", null).map(entry => entry.id)).toContain("karsl-92");
     expect(filterSigns(letters, "ألف", null).map(entry => entry.id)).toContain("Alef");
     expect(filterSigns(letters, "Baa", null).map(entry => entry.id)).toEqual(["Beh"]);
+  });
+
+  it("puts the evaluated vocabulary first in accuracy order and keeps the other words", () => {
+    const sorted = sortWordsByAccuracy(words);
+    const evaluatedIds = recipe.sign_ids.map(id => `karsl-${id}`);
+    const firstThirty = sorted.slice(0, 30).map(entry => entry.id);
+    expect([...firstThirty].sort()).toEqual([...evaluatedIds].sort());
+    expect([firstThirty[0], firstThirty[15], firstThirty[23], firstThirty[29]])
+      .toEqual(["karsl-169", "karsl-170", "karsl-95", "karsl-164"]);
+    expect(sorted.slice(30)).toEqual(words.filter(entry => !evaluatedIds.includes(entry.id)));
   });
 
   it("keeps filters within the selected category or kind", () => {
