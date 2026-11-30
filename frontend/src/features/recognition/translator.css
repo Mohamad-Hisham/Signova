@@ -777,6 +777,17 @@
   white-space: pre-wrap;
 }
 
+.transcript-english {
+  margin: 5px 0 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: right;
+}
+
 .transcript-items {
   display: flex;
   flex-wrap: wrap;
@@ -794,6 +805,28 @@
   color: var(--ink-700);
   font-family: var(--font-arabic);
   font-size: 13px;
+}
+
+.transcript-item-bilingual {
+  display: inline-grid;
+  gap: 2px;
+  min-width: 58px;
+  text-align: center;
+  direction: rtl;
+}
+
+.transcript-item-bilingual bdi {
+  direction: rtl;
+  line-height: 1.35;
+}
+
+.transcript-item-bilingual small {
+  direction: ltr;
+  color: var(--ink-500);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .transcript-empty {

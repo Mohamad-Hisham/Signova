@@ -17,6 +17,29 @@ from app.services.transcript import (
     replace_transcript,
     validate_transcript,
 )
+from app.services.label_translation import english_for_label
+
+
+def test_confirmed_items_keep_english_label_translation():
+    record = transcript("word")
+    item = append_model_item(
+        record,
+        text="مستشفى",
+        english=english_for_label("karsl-92"),
+        kind="word",
+        label_id="karsl-92",
+        score=0.97,
+        model_version="test-v1",
+    )
+
+    assert item["english"] == "hospital"
+    assert public_transcript_items(record.items)[0]["english"] == "hospital"
+
+
+def test_english_label_translation_supports_alphabet_and_words():
+    assert english_for_label("Alef") == "Alef"
+    assert english_for_label("karsl-169") == "open"
+    assert english_for_label("unknown") is None
 
 
 def transcript(mode="alphabet"):
@@ -29,6 +52,7 @@ def add_model_item(record, text, kind):
     return append_model_item(
         record,
         text=text,
+        english="Test word" if kind == "word" else "Test letter",
         kind=kind,
         label_id="TEST",
         score=0.97,

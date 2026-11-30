@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { Mode, Session } from "../../../api/contracts";
+import { api } from "../../../api/client";
 import type { Notice } from "../../../app/sessionReducer";
 
 type Props = {
@@ -68,6 +69,7 @@ export default function TranscriptPanel({
   onDelete,
 }: Props) {
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const [englishByLabel, setEnglishByLabel] = useState<Record<string, string>>({});
   const cancelRef = useRef<HTMLButtonElement>(null);
   const priorFocus = useRef<HTMLElement | null>(null);
   const text = hidden ? "" : session?.transcript.text ?? "";
@@ -77,6 +79,31 @@ export default function TranscriptPanel({
   const hasOtherMode = items.some(item => item.kind === (isAlphabet ? "word" : "letter"));
   const count = hasOtherMode ? items.length : isAlphabet ? characterCount(text) : wordCount(text);
   const draftLength = Array.from(draft).length;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void api.getSignLibrary(controller.signal).then(
+      catalogue => {
+        if (controller.signal.aborted) return;
+        setEnglishByLabel(Object.fromEntries(
+          catalogue.entries.map(entry => [entry.id, entry.english]),
+        ));
+      },
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, []);
+
+  const resolvedItems = items.map(item => ({
+    ...item,
+    english: item.english ?? (
+      item.label_id ? englishByLabel[item.label_id] : undefined
+    ),
+  }));
+  const englishText = resolvedItems
+    .filter(item => item.english)
+    .map(item => item.english)
+    .join(" ");
 
   useEffect(() => {
     if (dialog || editing) {
@@ -124,10 +151,19 @@ export default function TranscriptPanel({
         ) : text ? (
           <>
             <p className="transcript-text" lang="ar" dir="rtl">{text}</p>
+            {englishText && (
+              <p className="transcript-english" lang="en">
+                {englishText}
+              </p>
+            )}
             <div className="transcript-items" aria-label="Confirmed transcript items">
-              {items.map(item => (
-                <span className="transcript-item" key={item.item_id} lang="ar" dir="rtl">
-                  <bdi>{item.text}</bdi>
+              {resolvedItems.map(item => (
+                <span
+                  className={item.english ? "transcript-item transcript-item-bilingual" : "transcript-item"}
+                  key={item.item_id}
+                >
+                  <bdi lang="ar" dir="rtl">{item.text}</bdi>
+                  {item.english && <small lang="en">{item.english}</small>}
                 </span>
               ))}
             </div>

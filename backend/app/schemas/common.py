@@ -89,6 +89,7 @@ class Item(BaseModel):
         BeforeValidator(normalize_text),
         StringConstraints(min_length=1, max_length=2000),
     ]
+    english: PublicText | None = None
     kind: ItemKind
     source: ItemSource
     label_id: str | None
@@ -120,6 +121,7 @@ class Candidate(BaseModel):
         BeforeValidator(normalize_text),
         StringConstraints(min_length=1, max_length=2000),
     ]
+    english: PublicText | None = None
     score: Score
     stable: bool
     eligible: bool

@@ -9,6 +9,7 @@ const NonEmpty = z.string().min(1);
 export const ItemSchema = z.object({
   item_id: NonEmpty,
   text: z.string(),
+  english: z.string().nullable().optional(),
   kind: z.enum(["word", "letter", "space", "manual"]),
   source: z.enum(["model", "user"]),
   label_id: z.string().nullable(),
@@ -46,6 +47,7 @@ export const CandidateSchema = z.object({
   mode: ModeSchema,
   label_id: NonEmpty,
   text: NonEmpty,
+  english: z.string().nullable().optional(),
   score: z.number().finite().min(0).max(1),
   stable: z.boolean(),
   eligible: z.boolean(),
