@@ -27,9 +27,16 @@ def main() -> int:
     if args.word_clip is not None and not args.word_clip.is_file():
         parser.error("--word-clip must point to a readable local clip.")
 
+    virtual_environment_python = ROOT / ".venv" / "bin" / "python"
+    python_executable = (
+        str(virtual_environment_python)
+        if virtual_environment_python.is_file()
+        else sys.executable
+    )
+
     environment = os.environ.copy()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
-    environment["SIGNOVA_E2E_PYTHON"] = sys.executable
+    environment["SIGNOVA_E2E_PYTHON"] = python_executable
     environment["PATH"] = os.pathsep.join(
         (str(Path(node).parent), environment.get("PATH", os.defpath))
     )
@@ -38,7 +45,7 @@ def main() -> int:
     if args.external_media:
         environment["SIGNOVA_E2E_EXTERNAL_MEDIA"] = "1"
 
-    python = [sys.executable, "-B"]
+    python = [python_executable, "-B"]
     pytest_paths = ["backend/tests", "ml/words/tests", "tests/integration"]
     chatbot_tests = ROOT / "Chatbot" / "tests"
     if chatbot_tests.is_dir():

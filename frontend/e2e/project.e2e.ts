@@ -191,12 +191,8 @@ test("homepage uses a supported sign and Ask Signova answers with sources", asyn
   });
   await page.goto("/");
   const demo = page.locator(".home-demo-panel");
-  await expect(demo.getByText("مستشفى", { exact: true }).first()).toBeVisible();
-  if (process.env.SIGNOVA_E2E_EXTERNAL_MEDIA === "1") {
-    await expect.poll(() => demo.locator("video").evaluate((player: HTMLVideoElement) =>
-      player.currentTime,
-    )).toBeGreaterThan(0);
-  }
+  await expect(demo.locator(".home-demo-word strong")).toHaveText(/يفتح|يقفل|مستشفى/);
+  await expect(demo.locator(".ai-person")).toBeVisible();
 
   const launcher = page.getByRole("button", { name: "Ask Signova" });
   await launcher.click();
@@ -231,6 +227,8 @@ test("real alphabet model confirms consecutive letters and supports transcript c
   await showCameraFrames(page, [alphabetFrame("Alef")]);
   const { session, live } = await startCapture(page, version);
   await confirm(page, "Confirm letter", "Alef", "ا");
+  await expect(page.locator(".transcript-english")).toHaveText("Alef");
+  await expect(page.locator(".transcript-item-bilingual").last()).toContainText("Alef");
 
   // Holding the confirmed letter must not produce a second confirmable preview.
   await waitForProcessedFrames(live, 6);
@@ -246,6 +244,7 @@ test("real alphabet model confirms consecutive letters and supports transcript c
   await waitForProcessedFrames(live, 6);
   await showCameraFrames(page, [beh]);
   const repeated = await confirm(page, "Confirm letter", "Beh", "ابب");
+  await expect(page.locator(".transcript-english")).toHaveText("Alef Beh Beh");
   expect(repeated.stream_id).toBe(session.stream_id);
   expect(await page.evaluate(() => window.signovaTestCamera.liveTracks.map(track => track.readyState)))
     .toEqual(["live"]);
@@ -309,6 +308,8 @@ test("real word model confirms consecutive gestures and switches active streams"
   await waitForProcessedFrames(live, 4);
   await showCameraFrames(page, gesture, true);
   await confirm(page, "Confirm word", "karsl-92", "مستشفى");
+  await expect(page.locator(".transcript-english")).toHaveText("hospital");
+  await expect(page.locator(".transcript-item-bilingual").last()).toContainText("hospital");
   await waitForProcessedFrames(live, 6);
   await showCameraFrames(page, gesture, true);
   const second = await confirm(page, "Confirm word", "karsl-92", "مستشفى مستشفى");

@@ -17,6 +17,5 @@ Common adapter boundary for alphabet and word recognition.
 |---|---|
 | [alphabet.py](alphabet.py) | Load the AASL31 checkpoint and evaluate cropped hand images. |
 | [base.py](base.py) | Define adapter interfaces, validate predictions and track available modes. |
-| [fake.py](fake.py) | Reserve an explicitly labeled deterministic development adapter for later software integration. |
 | [word.py](word.py) | Load the KArSL checkpoint and classify completed signs using per-stream pose and hand detection. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |

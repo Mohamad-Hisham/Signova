@@ -55,9 +55,8 @@ Playwright browser tests need browser binaries installed with
 
 ## Integration boundaries
 
-- REST, WebSocket, snapshot ordering, and frame limits follow
-  [REST API v1](../docs/contracts/rest-api.md) and
-  [WebSocket protocol v1](../docs/contracts/websocket-protocol.md).
+- REST, WebSocket, snapshot ordering, and frame limits are validated by the
+  runtime schemas in [src/api/contracts.ts](src/api/contracts.ts).
 - The browser validates catalogues, session snapshots, candidates, and live
   events at runtime.
 - The session capability is held in memory and never placed in a URL or log.
