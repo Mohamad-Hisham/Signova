@@ -16,7 +16,4 @@ Shared hand landmark asset and model interface documentation.
 | Entry | Purpose |
 |---|---|
 | [assets/hand_landmarker.task](assets/hand_landmarker.task) | MediaPipe Hand Landmarker from the original word bundle, also used by alphabet recognition. |
-| [contracts/](contracts/README.md) | Shared evidence/manifest meaning documentation. |
-| [evaluation/](evaluation/README.md) | Reserved common metric/report convention documentation. |
-| [preprocessing/](preprocessing/README.md) | Reserved common deterministic-operation documentation. |
 | `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |

@@ -20,7 +20,7 @@ The recognizer supports isolated Arabic letters and an approved isolated-word vo
 
 ```mermaid
 flowchart LR
-  contracts["docs/contracts: shared boundaries"] -.-> frontend["frontend: one React application"]
+  contracts["Runtime schemas and module interfaces"] -.-> frontend["frontend: one React application"]
   contracts -.-> backend["backend: one FastAPI application"]
   frontend -->|"REST actions and live WebSocket"| backend
   backend -->|"Dedicated alphabet adapter"| alphabet["ml/alphabet: Osama inference package"]

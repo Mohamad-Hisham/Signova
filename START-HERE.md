@@ -4,11 +4,11 @@ Signova targets Arabic Sign Language letters and isolated words from a webcam. T
 
 Start FastAPI on port 8000 and Vite on port 5173 to try both translators, the Sign Library, and Ask Signova. The local frontend forwards API and WebSocket requests to FastAPI. [Run the frontend](frontend/README.md) · [Chatbot setup](Chatbot/README.md)
 
-The existing root README, license, five handbooks, and Excalidraw board are preserved byte for byte. This entry point provides the detailed onboarding that would normally live in the root README. The current workspace is already the repository root; no second nested `signova/` repository is created.
+The existing root README, license, and Excalidraw board are preserved byte for byte. This entry point provides detailed onboarding. The current workspace is already the repository root; no second nested `signova/` repository is created.
 
 ## Start with the contracts
 
-Read [the system overview](docs/architecture/system-overview.md), [runtime flows](docs/architecture/runtime-data-flow.md), and [ownership](docs/team/ownership.md). Then read your module README and the relevant contracts under [docs/contracts](docs/contracts/README.md). Coordinate unresolved interface or scope decisions with Hisham and the affected owners.
+Read [the system overview](docs/architecture/system-overview.md), [runtime flows](docs/architecture/runtime-data-flow.md), and [ownership](docs/team/ownership.md). Then read your module README and the API/model schemas in their owning modules. Coordinate unresolved interface or scope decisions with Hisham and the affected owners.
 
 The backend selects independent adapters for alphabet and word recognition. Model releases reach the backend team through external artifact storage.
 
@@ -22,7 +22,7 @@ The live path is browser camera → bounded unmirrored JPEG samples → authenti
 | Basil | Rights, intake, cleaning, labels, groups/splits, dataset releases and lineage | `data/`, `docs/datasets/` |
 | Osama | Alphabet model, its preprocessing, evaluation and release | `ml/alphabet/`, `artifacts/alphabet/` |
 | Bavly | Word model, temporal requirements, boundary evidence and release | `ml/words/`, `artifacts/words/` |
-| Ali | Backend with Hisham, including REST and WebSocket contracts, sessions and transcript behavior. | `backend/`, `docs/contracts/` |
+| Ali | Backend with Hisham, including REST and WebSocket behavior, sessions and transcripts. | `backend/` |
 | Adham | Frontend, camera lifecycle, preview, transcript editor, copy/download and recovery UX | `frontend/` |
 
 The package directory is `ml/words/`, but the public API mode is exactly `word`. Both models retain separate label maps, shapes, preprocessing and scientific acceptance.

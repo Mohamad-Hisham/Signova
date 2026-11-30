@@ -1,6 +1,6 @@
 # Signova backend
 
-Signova runs one FastAPI app in one Uvicorn worker. The app keeps active sessions and transcripts in memory. It exposes REST for session and transcript actions and an authenticated WebSocket for live recognition. [REST API](../docs/contracts/rest-api.md) · [WebSocket protocol](../docs/contracts/websocket-protocol.md)
+Signova runs one FastAPI app in one Uvicorn worker. The app keeps active sessions and transcripts in memory. It exposes REST for session and transcript actions and an authenticated WebSocket for live recognition. The REST routes and schemas are implemented under [app/api](app/api/README.md) and [app/schemas](app/schemas/README.md); the live WebSocket handler is [app/ws/live.py](app/ws/live.py).
 
 ## Start the server
 
@@ -30,7 +30,7 @@ Open Swagger UI for REST. For existing-session routes, use **Authorize** and pas
 
 `POST /api/v1/chatbot/ask` retrieves Signova help in Arabic or English. The default answers use local help content. [Chatbot setup](../Chatbot/README.md)
 
-The public `GET /api/v1/sign-library` endpoint serves the versioned catalogue, including all 31 AASL photos and 100 KArSL video references. The frontend fetches it using its configured API base URL. The backend serves packaged WebP photos and the browser loads externally hosted word videos as their cards enter the viewport. [Catalogue](app/resources/sign_library.json) · [REST contract](../docs/contracts/rest-api.md#public-catalogues)
+The public `GET /api/v1/sign-library` endpoint serves the versioned catalogue, including all 31 AASL photos and 100 KArSL video references. The frontend fetches it using its configured API base URL. The backend serves packaged WebP photos and the browser loads externally hosted word videos as their cards enter the viewport. [Catalogue](app/resources/sign_library.json)
 
 Liveness confirms the server is running. The model catalogue and readiness endpoint report each mode after its warmup. Creating a session or switching to an unavailable mode returns `503 MODEL_UNAVAILABLE`. `SIGNOVA_REQUIRED_MODES` defaults to `["alphabet"]`. Set it to `["alphabet","word"]` when deployment readiness must require both modes. [Liveness](http://127.0.0.1:8000/api/v1/health/live) · [Readiness](http://127.0.0.1:8000/api/v1/health/ready) · [Model catalogue](http://127.0.0.1:8000/api/v1/models)
 

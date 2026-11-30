@@ -1,6 +1,6 @@
 # Complete repository tree
 
-Owner: Hisham. Current project tree including implemented repository CI, the application scaffold, and preserved original references. Git metadata and workspace tool mounts are excluded. The original README, license, five handbooks and Excalidraw remain unchanged; the CI task updates related guides. The current workspace is the repository root.
+Owner: Hisham. Current project tree including implemented repository CI and the application scaffold. Git metadata and workspace tool mounts are excluded. The original README, license and Excalidraw remain unchanged. The current workspace is the repository root.
 
 ```text
 Signova/
@@ -30,7 +30,6 @@ Signova/
 │   │   │   ├── README.md
 │   │   │   ├── alphabet.py
 │   │   │   ├── base.py
-│   │   │   ├── fake.py
 │   │   │   └── word.py
 │   │   ├── schemas/
 │   │   │   ├── README.md
@@ -70,18 +69,7 @@ Signova/
 ├── data/
 │   ├── configs/
 │   │   └── README.md
-│   ├── features/
-│   │   ├── .gitkeep
-│   │   └── README.md
-│   ├── interim/
-│   │   ├── .gitkeep
-│   │   └── README.md
 │   ├── labels/
-│   │   └── README.md
-│   ├── manifests/
-│   │   └── README.md
-│   ├── processed/
-│   │   ├── .gitkeep
 │   │   └── README.md
 │   ├── raw/
 │   │   ├── .gitkeep
@@ -94,12 +82,9 @@ Signova/
 │   │   ├── build_manifests.py
 │   │   ├── clean.py
 │   │   ├── inventory.py
-│   │   ├── package_release.py
 │   │   ├── split.py
 │   │   └── validate_release.py
 │   ├── source_register/
-│   │   └── README.md
-│   ├── tests/
 │   │   └── README.md
 │   ├── README.md
 │   ├── requirements.in
@@ -112,20 +97,10 @@ Signova/
 │   │   ├── repository-tree.md
 │   │   ├── runtime-data-flow.md
 │   │   └── system-overview.md
-│   ├── contracts/
-│   │   ├── README.md
-│   │   ├── frontend-backend-contract.md
-│   │   ├── model-interface.md
-│   │   ├── rest-api.md
-│   │   ├── starting-limits.md
-│   │   ├── vocabulary-contract.md
-│   │   └── websocket-protocol.md
 │   ├── datasets/
 │   │   ├── README.md
 │   │   ├── data-governance.md
 │   │   └── source-register.md
-│   ├── guides/
-│   │   └── Signova-Backend-Guide.pdf
 │   ├── runbooks/
 │   │   ├── README.md
 │   │   ├── continuous-integration.md
@@ -230,8 +205,6 @@ Signova/
 │   │   │   ├── preprocessing.py
 │   │   │   ├── train.py
 │   │   │   └── webcam_experiment.py
-│   │   ├── tests/
-│   │   │   └── README.md
 │   │   ├── README.md
 │   │   ├── requirements-webcam.in
 │   │   ├── requirements.in
@@ -239,12 +212,6 @@ Signova/
 │   ├── common/
 │   │   ├── assets/
 │   │   │   └── hand_landmarker.task
-│   │   ├── contracts/
-│   │   │   └── README.md
-│   │   ├── evaluation/
-│   │   │   └── README.md
-│   │   ├── preprocessing/
-│   │   │   └── README.md
 │   │   └── README.md
 │   ├── words/
 │   │   ├── assets/
@@ -280,8 +247,6 @@ Signova/
 │   ├── ci/
 │   │   ├── README.md
 │   │   └── test_repository_checks.py
-│   ├── contracts/
-│   │   └── README.md
 │   ├── fixtures/
 │   │   └── README.md
 │   ├── integration/
@@ -293,10 +258,5 @@ Signova/
 ├── LICENSE
 ├── README.md
 ├── START-HERE.md
-├── Signova - Adham Frontend Engineering Handbook.docx
-├── Signova - Ali Backend Engineering Handbook.docx
-├── Signova - Basil Data Engineering Handbook.docx
-├── Signova - Osama Alphabet Model Engineering Handbook.docx
-├── Signova - Pavly Word Model Engineering Handbook.docx
 └── Signova.excalidraw
 ```

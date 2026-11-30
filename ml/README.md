@@ -22,4 +22,4 @@ Alphabet and word model source, training evidence and shared detector assets.
 
 ## Independent scientific packages
 
-The backend loads each classifier through its own predictor and preprocessing code. Both pipelines use the same MediaPipe hand detector asset with task-specific settings. Run commands from the repository root and place trusted trained checkpoints in the documented local directories. [Model interface](../docs/contracts/model-interface.md)
+The backend loads each classifier through its own predictor and preprocessing code. Both pipelines use the same MediaPipe hand detector asset with task-specific settings. Run commands from the repository root and place trusted trained checkpoints in the documented local directories. The adapter boundary is defined in [backend/app/models/base.py](../backend/app/models/base.py).
