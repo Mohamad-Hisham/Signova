@@ -9,10 +9,7 @@ import {
   type SignLibraryCatalogue,
   type Vocabulary,
 } from "./contracts";
-
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1"
-).replace(/\/$/, "");
+import { API_BASE } from "./endpoints";
 
 export class ApiError extends Error {
   constructor(
@@ -126,12 +123,12 @@ async function mutate(
 }
 
 export const api = {
-  getModels(): Promise<ModelCatalogue> {
-    return json("/models", ModelCatalogueSchema);
+  getModels(signal?: AbortSignal): Promise<ModelCatalogue> {
+    return json("/models", ModelCatalogueSchema, undefined, { signal });
   },
 
-  getVocabulary(mode: Mode): Promise<Vocabulary> {
-    return json(`/vocabulary?mode=${encodeURIComponent(mode)}`, VocabularySchema);
+  getVocabulary(mode: Mode, signal?: AbortSignal): Promise<Vocabulary> {
+    return json(`/vocabulary?mode=${encodeURIComponent(mode)}`, VocabularySchema, undefined, { signal });
   },
 
   getSignLibrary(signal?: AbortSignal): Promise<SignLibraryCatalogue> {
@@ -188,6 +185,14 @@ export const api = {
       expected_revision: session.transcript.revision,
       expected_state_version: session.state_version,
       action,
+    });
+  },
+
+  switchMode(session: Session, token: string, mode: Mode) {
+    return mutate(`/sessions/${session.session_id}/mode`, token, {
+      mode,
+      expected_revision: session.transcript.revision,
+      expected_state_version: session.state_version,
     });
   },
 
@@ -257,9 +262,12 @@ export function signLibraryMediaUrl(url: string): string {
 
 export function downloadText(text: string): void {
   if (!text) return;
-  const blob = new Blob(["\uFEFF", text], {
+  downloadBlob(new Blob(["\uFEFF", text], {
     type: "text/plain;charset=utf-8",
-  });
+  }));
+}
+
+export function downloadBlob(blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

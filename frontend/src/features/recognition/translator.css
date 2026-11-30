@@ -81,6 +81,10 @@
   gap: 14px;
 }
 
+.translator-switch-mode {
+  margin-top: 12px;
+}
+
 .translator-icon-button {
   width: 38px;
   height: 38px;
@@ -1053,8 +1057,7 @@
   font-size: 12px;
 }
 
-.translator-help p,
-.help-scope span {
+.translator-help p {
   display: block;
   margin: 4px 0 0;
   color: var(--ink-500);
@@ -1067,9 +1070,23 @@
   padding-inline-start: 15px;
 }
 
-.help-scope strong {
+.help-scope summary {
   color: var(--ink-700);
+  cursor: pointer;
   font-size: 10px;
+  font-weight: 700;
+}
+
+.supported-signs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--ink-900);
+  font-family: var(--font-arabic);
+  font-size: 13px;
 }
 
 .translator-footer {

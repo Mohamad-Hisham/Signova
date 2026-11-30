@@ -22,7 +22,7 @@ Startup validates and warms each model independently. Both adapters use the shar
 | Alphabet | `ml/alphabet/checkpoints/aasl31_best.pth` | `SIGNOVA_ALPHABET_CHECKPOINT` |
 | Word | `ml/words/checkpoints/karsl_vocab.pt` | `SIGNOVA_WORD_CHECKPOINT` |
 
-The original word notebook records the `karsl_vocab.pt` export. The supplied bundle contains the detector assets and the classifier architecture. A trusted export with the ordered KArSL sign IDs is needed to enable word recognition. [Word model handoff](../ml/words/README.md)
+The current word checkpoint recognizes 30 KArSL signs. Each checkout needs the trusted `karsl_vocab.pt` export with the ordered sign IDs. [Word model handoff](../ml/words/README.md)
 
 The default alphabet checkpoint and bundled detectors have known SHA-256 digests. Set the corresponding `*_SHA256` variable for a supplied artifact when its trusted digest is available. The server reads environment variables or a repo-root `.env`. [Example settings](.env.example)
 
@@ -45,4 +45,4 @@ Opening a second terminal to run backend tests avoids interrupting any server se
 python -m pytest backend
 ```
 
-The suite includes unit and ASGI tests, a loopback Uvicorn HTTP and WebSocket integration test, and a native alphabet latency check. Tests exercise the word checkpoint format with temporary weights. Live word accuracy requires the trained export and signer evaluation. [Backend test guide](tests/README.md)
+The suite includes unit and ASGI tests, a loopback Uvicorn HTTP and WebSocket integration test, and a native alphabet latency check. Backend tests exercise the word checkpoint format with temporary weights. The browser integration test exercises the trained model with a KArSL sample clip when configured. [Backend test guide](tests/README.md) · [Browser integration tests](../frontend/e2e/README.md)

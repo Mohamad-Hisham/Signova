@@ -31,10 +31,13 @@ export class FrameSampler {
     limits: InputLimits,
   ): void {
     this.stop();
+    // Leave room for timer and network jitter beneath the server's rolling limit.
+    const sampleFps = limits.required_sample_fps ?? limits.max_fps * 0.95;
+    if (sampleFps > limits.max_fps) throw new Error("INVALID_REQUIRED_SAMPLE_RATE");
     this.active = true;
     this.frameSeq = 0;
     const generation = this.generation;
-    void this.sampleLoop(video, socket, streamId, limits, generation);
+    void this.sampleLoop(video, socket, streamId, limits, sampleFps, generation);
   }
 
   acknowledge(streamId: string, frameSeq: number): void {
@@ -66,12 +69,9 @@ export class FrameSampler {
     socket: LiveSocket,
     streamId: string,
     limits: InputLimits,
+    sampleFps: number,
     generation: number,
   ): Promise<void> {
-    const sampleFps = limits.required_sample_fps ?? limits.max_fps;
-    if (sampleFps > limits.max_fps) {
-      throw new Error("INVALID_REQUIRED_SAMPLE_RATE");
-    }
     const intervalMs = 1000 / sampleFps;
     while (this.isCurrent(generation)) {
       const startedAt = performance.now();

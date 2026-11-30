@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   ArrowLeft,
   CircleHelp,
   RefreshCw,
@@ -15,8 +16,10 @@ type Props = {
   backendStatus: "checking" | "online" | "offline";
   connection: ConnectionStatus;
   cameraStatus: CameraStatus;
+  switchModeDisabled: boolean;
   onHome: () => void;
   onRefresh: () => void;
+  onSwitchMode: () => void;
 };
 
 function StatusPill({ className, children }: { className: string; children: ReactNode }) {
@@ -29,8 +32,10 @@ export default function TranslatorHeader({
   backendStatus,
   connection,
   cameraStatus,
+  switchModeDisabled,
   onHome,
   onRefresh,
+  onSwitchMode,
 }: Props) {
   const isAlphabet = mode === "alphabet";
   const modelText = model?.ready
@@ -91,6 +96,15 @@ export default function TranslatorHeader({
               ? "Recognize supported Arabic letters, confirm each preview, and build your text."
               : "Preview supported Arabic words and confirm recognized signs into a transcript."}
           </p>
+          <button
+            className="button button-outline translator-switch-mode"
+            type="button"
+            disabled={switchModeDisabled}
+            onClick={onSwitchMode}
+          >
+            <ArrowLeftRight size={16} aria-hidden="true" />
+            Switch to {isAlphabet ? "word" : "alphabet"} mode
+          </button>
         </div>
         <div className="translator-statuses" aria-label="Translator status">
           <StatusPill

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { ApiError, api, downloadText } from "../api/client";
+import { ApiError, api, downloadBlob, downloadText } from "../api/client";
 import {
   mergeSnapshot,
   type Candidate,
+  type InputLimits,
   type LiveEvent,
   type Mode,
   type Session,
@@ -29,7 +30,7 @@ function messageForError(error: unknown): string {
         return "The capture state changed. Review it before trying again.";
       case "CANDIDATE_UNAVAILABLE":
       case "STALE_STREAM":
-        return "That preview is no longer ready to confirm. Wait for a fresh letter.";
+        return "That preview is no longer ready to confirm. Wait for a fresh sign.";
       case "SPACE_NOT_ALLOWED":
         return "A space cannot be added at the beginning or after another space.";
       case "TRANSCRIPT_LIMIT":
@@ -43,7 +44,7 @@ function messageForError(error: unknown): string {
     return error.message;
   }
   if (error instanceof Error && error.name === "AbortError") {
-    return "The request timed out. Its outcome is being checked; do not repeat it yet.";
+    return "The request timed out. Check the connection and session status before retrying.";
   }
   return "Could not communicate with Signova. Check the backend connection and try again.";
 }
@@ -52,12 +53,16 @@ function safeNotice(tone: Notice["tone"], text: string): Notice {
   return { tone, text };
 }
 
-export function useSessionController(mode: Mode) {
+// The editor saves a single correction item through PATCH /transcript.
+const MAX_CORRECTION_CHARACTERS = 2000;
+
+export function useSessionController(initialMode: Mode) {
   const [state, dispatch] = useReducer(
     sessionReducer,
-    mode,
+    initialMode,
     initialTranslatorState,
   );
+  const mode = state.mode;
   const camera = useCamera();
   const samplerRef = useRef<FrameSampler | null>(null);
   const socketRef = useRef<LiveSocket | null>(null);
@@ -69,6 +74,10 @@ export function useSessionController(mode: Mode) {
   const busyRef = useRef(false);
   const retryTimer = useRef<number | null>(null);
   const retryAttempt = useRef(0);
+  const reconnectDeadline = useRef<number | null>(null);
+  const pauseRequested = useRef(false);
+  const pauseCaptureRef = useRef<() => Promise<void>>(async () => undefined);
+  const draftRevision = useRef<number | null>(null);
   const scheduleReconnectRef = useRef<() => void>(() => undefined);
   const loseSocketRef = useRef<(reason: string) => void>(() => undefined);
   const lastTrafficAt = useRef(performance.now());
@@ -81,13 +90,23 @@ export function useSessionController(mode: Mode) {
     dispatch({ type: "NOTICE", notice: safeNotice(tone, text) });
   }, []);
 
-  const applySnapshot = useCallback((incoming: Session) => {
-    const accepted = mergeSnapshot(sessionRef.current, incoming);
-    if (sessionRef.current && accepted.session_id !== sessionRef.current.session_id) {
-      return;
+  const finishCommand = useCallback(() => {
+    busyRef.current = false;
+    dispatch({ type: "PENDING", value: null });
+    if (pauseRequested.current) {
+      pauseRequested.current = false;
+      void pauseCaptureRef.current();
     }
+  }, []);
+
+  const applySnapshot = useCallback((incoming: Session) => {
+    if (sessionRef.current && incoming.session_id !== sessionRef.current.session_id) {
+      return sessionRef.current;
+    }
+    const accepted = mergeSnapshot(sessionRef.current, incoming);
     sessionRef.current = accepted;
     dispatch({ type: "SNAPSHOT", session: accepted });
+    return accepted;
   }, []);
 
   const stopLocalCapture = useCallback(() => {
@@ -107,10 +126,12 @@ export function useSessionController(mode: Mode) {
           return;
         case "session.state":
         case "transcript.updated":
-        case "session.ended":
-          applySnapshot(event.data.session);
+        case "session.ended": {
+          const previous = sessionRef.current;
+          const next = applySnapshot(event.data.session);
           if (
-            event.data.session.status !== "capturing"
+            next.status !== "capturing" &&
+            (previous?.status === "capturing" || event.type === "session.ended")
           ) {
             stopLocalCapture();
           }
@@ -121,6 +142,7 @@ export function useSessionController(mode: Mode) {
             });
           }
           return;
+        }
         case "candidate.updated":
           dispatch({
             type: "CANDIDATE",
@@ -135,7 +157,11 @@ export function useSessionController(mode: Mode) {
             event.data.stream_id,
             event.data.frame_seq,
           );
-          if (event.data.outcome === "discarded" && event.data.reason) {
+          if (
+            event.data.stream_id === sessionRef.current?.stream_id &&
+            event.data.outcome === "discarded" &&
+            event.data.reason
+          ) {
             dispatch({
               type: "NOTICE",
               notice: safeNotice(
@@ -156,7 +182,7 @@ export function useSessionController(mode: Mode) {
             type: "NOTICE",
             notice: safeNotice("warning", event.data.message),
           });
-          if (event.data.code === "insufficient_rate") stopLocalCapture();
+          if (event.data.code === "insufficient_rate") void pauseCaptureRef.current();
           return;
         case "error":
           dispatch({
@@ -202,30 +228,63 @@ export function useSessionController(mode: Mode) {
     ) {
       return;
     }
+    if (
+      reconnectDeadline.current === null ||
+      performance.now() >= reconnectDeadline.current
+    ) {
+      tokenRef.current = null;
+      dispatch({ type: "TERMINAL", value: "expired" });
+      setNotice("warning", "The server session is no longer reachable. You can still copy or download the visible transcript.");
+      return;
+    }
     dispatch({ type: "CONNECTION", status: "reconnecting" });
     const attempt = retryAttempt.current++;
-    const delay = Math.min(15_000, 1000 * 2 ** attempt) * (0.8 + Math.random() * 0.4);
+    const delay = Math.min(
+      reconnectDeadline.current - performance.now(),
+      Math.min(15_000, 1000 * 2 ** attempt) * (0.8 + Math.random() * 0.4),
+    );
+    const generation = controllerGeneration.current;
     retryTimer.current = window.setTimeout(async () => {
       retryTimer.current = null;
       const current = sessionRef.current;
       const token = tokenRef.current;
       if (!current || !token) return;
       try {
-        applySnapshot(await api.readSession(current.session_id, token));
+        const latest = await api.readSession(current.session_id, token);
+        if (generation !== controllerGeneration.current || tokenRef.current !== token) return;
+        applySnapshot(latest);
+        if (latest.status === "ended") {
+          dispatch({ type: "CONNECTION", status: "offline" });
+          return;
+        }
         const nextSocket = connectLive(
           current.session_id,
           token,
           handleEvent,
-          reason => loseSocketRef.current(reason),
+          reason => {
+            if (generation === controllerGeneration.current) loseSocketRef.current(reason);
+          },
         );
         socketRef.current?.close(1000, "Replacing failed connection");
         socketRef.current = nextSocket;
         await nextSocket.ready;
+        if (generation !== controllerGeneration.current || tokenRef.current !== token) return;
         socketReadyRef.current = true;
         retryAttempt.current = 0;
+        reconnectDeadline.current = null;
         dispatch({ type: "CONNECTION", status: "connected" });
         setNotice("info", "Reconnected paused. Start the camera again to resume.");
-      } catch {
+      } catch (error) {
+        if (generation !== controllerGeneration.current || tokenRef.current !== token) return;
+        if (error instanceof ApiError && (error.status === 404 || error.status === 410)) {
+          const deleted = error.code === "SESSION_DELETED";
+          tokenRef.current = null;
+          dispatch({ type: "TERMINAL", value: deleted ? "deleted" : "expired" });
+          setNotice("warning", deleted
+            ? "The server session was deleted."
+            : "The server session is no longer available. You can still copy or download the visible transcript.");
+          return;
+        }
         dispatch({ type: "CONNECTION", status: "reconnecting" });
         scheduleReconnectRef.current();
       }
@@ -246,6 +305,8 @@ export function useSessionController(mode: Mode) {
         dispatch({ type: "CONNECTION", status: "offline" });
         return;
       }
+      reconnectDeadline.current ??=
+        performance.now() + current.reconnect_grace_seconds * 1000;
       dispatch({ type: "CONNECTION", status: "reconnecting" });
       setNotice("warning", `Connection lost (${reason}). Camera stopped; reconnecting paused.`);
       scheduleReconnectRef.current();
@@ -266,17 +327,14 @@ export function useSessionController(mode: Mode) {
       });
       socketRef.current = socket;
       await socket.ready;
-      socketReadyRef.current = true;
       if (generation !== controllerGeneration.current) {
         socket.close(1000, "Session controller was replaced");
         throw new Error("STALE_CONTROLLER");
       }
+      socketReadyRef.current = true;
     },
     [handleEvent],
   );
-
-  const openSocketRef = useRef(openSocket);
-  openSocketRef.current = openSocket;
 
   const startCamera = useCallback(async () => {
     const stream = await camera.start();
@@ -287,14 +345,15 @@ export function useSessionController(mode: Mode) {
   }, [camera, setNotice]);
 
   const pauseCapture = useCallback(async () => {
+    stopLocalCapture();
+    dispatch({ type: "CANDIDATE", candidate: null });
+    if (busyRef.current) {
+      pauseRequested.current = true;
+      return;
+    }
     const current = sessionRef.current;
     const token = tokenRef.current;
-    samplerRef.current?.stop();
-    camera.stop();
-    dispatch({ type: "CAMERA", status: "off" });
-    dispatch({ type: "CANDIDATE", candidate: null });
     if (!current || !token || current.status !== "capturing") return;
-    if (busyRef.current) return;
     busyRef.current = true;
     dispatch({ type: "PENDING", value: "Pausing capture" });
     try {
@@ -302,19 +361,31 @@ export function useSessionController(mode: Mode) {
       setNotice("success", "Recognition paused. Your confirmed text is unchanged.");
     } catch (error) {
       try {
-        applySnapshot(await api.readSession(current.session_id, token));
+        const latest = applySnapshot(await api.readSession(current.session_id, token));
+        if (latest.status === "capturing") loseSocketRef.current("PAUSE_NOT_CONFIRMED");
       } catch {
-        setNotice("error", `${messageForError(error)} Server capture state is uncertain.`);
+        loseSocketRef.current("PAUSE_NOT_CONFIRMED");
       }
       if (error instanceof ApiError) setNotice("error", messageForError(error));
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, camera.stop, setNotice]);
+  }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
+  pauseCaptureRef.current = pauseCapture;
+
+  const startSampling = useCallback((session: Session, limits: InputLimits) => {
+    if (pauseRequested.current) return;
+    const video = camera.videoRef.current;
+    const socket = socketRef.current;
+    const sampler = samplerRef.current;
+    if (!session.stream_id || !video?.srcObject || !socket || !sampler) {
+      throw new Error("CAPTURE_STREAM_MISSING");
+    }
+    sampler.start(video, socket, session.stream_id, limits);
+  }, [camera.videoRef]);
 
   const startRecognition = useCallback(async () => {
-    if (busyRef.current) return;
+    if (busyRef.current || reconnectDeadline.current !== null || stateRef.current.terminal || stateRef.current.editing) return;
     if (camera.status !== "ready" || !camera.stream) {
       setNotice("warning", "Start the camera and wait for its preview before recognition.");
       return;
@@ -329,12 +400,14 @@ export function useSessionController(mode: Mode) {
       return;
     }
     busyRef.current = true;
+    const generation = controllerGeneration.current;
     dispatch({ type: "PENDING", value: "Connecting recognition" });
     try {
       let session = sessionRef.current;
       let token = tokenRef.current;
       if (!session || !token) {
         const created = await api.createSession(mode);
+        if (generation !== controllerGeneration.current) return;
         session = created.session;
         token = created.token;
         sessionRef.current = session;
@@ -356,33 +429,67 @@ export function useSessionController(mode: Mode) {
         setNotice("info", "Recognition is already active.");
         return;
       }
-      const started = await api.capture(session, token, "start");
-      applySnapshot(started);
-      if (!started.stream_id || !camera.videoRef.current) {
-        throw new Error("CAPTURE_STREAM_MISSING");
-      }
-      if (!samplerRef.current) {
-        samplerRef.current = new FrameSampler(reason => {
-          loseSocketRef.current(reason);
-        });
-      }
+      if (pauseRequested.current) return;
+      const started = applySnapshot(await api.capture(session, token, "start"));
+      if (generation !== controllerGeneration.current) return;
       dispatch({ type: "CONNECTION", status: "connected" });
-      const liveSocket = socketRef.current;
-      if (!liveSocket) throw new Error("SOCKET_NOT_OPEN");
-      samplerRef.current.start(
-        camera.videoRef.current,
-        liveSocket,
-        started.stream_id,
-        model.input,
-      );
+      startSampling(started, model.input);
       setNotice("success", "Recognition is active. Confirm a stable preview to add it.");
     } catch (error) {
+      if (generation !== controllerGeneration.current) return;
+      if (sessionRef.current?.status === "capturing") pauseRequested.current = true;
       setNotice("error", messageForError(error));
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      if (generation === controllerGeneration.current) finishCommand();
     }
-  }, [applySnapshot, camera, mode, openSocket, setNotice]);
+  }, [applySnapshot, camera, finishCommand, mode, openSocket, setNotice, startSampling]);
+
+  const switchMode = useCallback(async (targetMode: Mode) => {
+    const currentState = stateRef.current;
+    if (busyRef.current || reconnectDeadline.current !== null || currentState.editing || currentState.terminal || targetMode === currentState.mode) return;
+    const model = stateRef.current.models[targetMode];
+    const limits = model?.input;
+    if (currentState.backendStatus !== "online" || !model?.ready || !limits) {
+      setNotice("warning", "The selected recognition mode is currently unavailable.");
+      return;
+    }
+    const current = sessionRef.current;
+    const token = tokenRef.current;
+    if (!current) {
+      dispatch({ type: "SELECT_MODE", mode: targetMode });
+      return;
+    }
+    if (!token || current.status === "ended" || current.status === "disconnected") return;
+
+    const updateCapture = (snapshot: Session) => {
+      const updated = applySnapshot(snapshot);
+      if (updated.mode === targetMode && updated.stream_id !== current.stream_id && updated.status === "capturing") {
+        startSampling(updated, limits);
+      }
+      return updated;
+    };
+
+    busyRef.current = true;
+    dispatch({ type: "PENDING", value: "Switching recognition mode" });
+    try {
+      updateCapture(await api.switchMode(current, token, targetMode));
+      setNotice("success", targetMode === "alphabet" ? "Alphabet mode is active." : "Word mode is active.");
+    } catch (error) {
+      if (!(error instanceof ApiError && error.code === "MODEL_UNAVAILABLE")) {
+        try {
+          if (updateCapture(await api.readSession(current.session_id, token)).mode === targetMode) {
+            setNotice("success", targetMode === "alphabet" ? "Alphabet mode is active." : "Word mode is active.");
+            return;
+          }
+        } catch {
+          loseSocketRef.current("MODE_CHANGE_UNCONFIRMED");
+        }
+      }
+      setNotice("error", messageForError(error));
+    } finally {
+      finishCommand();
+    }
+  }, [applySnapshot, finishCommand, setNotice, startSampling]);
 
   const confirmCandidate = useCallback(async () => {
     if (busyRef.current) return;
@@ -402,11 +509,12 @@ export function useSessionController(mode: Mode) {
     if (stateRef.current.candidateDeadline !== null &&
       performance.now() >= stateRef.current.candidateDeadline) {
       dispatch({ type: "CANDIDATE", candidate: null });
-      setNotice("warning", "That preview expired. Wait for a fresh letter.");
+      setNotice("warning", "That preview expired. Wait for a fresh sign.");
       return;
     }
     busyRef.current = true;
-    dispatch({ type: "PENDING", value: "Confirming letter" });
+    const signType = current.mode === "alphabet" ? "Letter" : "Word";
+    dispatch({ type: "PENDING", value: `Confirming ${signType.toLowerCase()}` });
     try {
       const updated = await api.confirm(
         current,
@@ -416,17 +524,18 @@ export function useSessionController(mode: Mode) {
       );
       applySnapshot(updated);
       dispatch({ type: "CANDIDATE", candidate: null });
-      setNotice("success", "Letter confirmed.");
+      setNotice("success", current.mode === "alphabet"
+        ? "Letter confirmed. Pause recognition and start the camera again to sign another letter."
+        : "Word confirmed.");
     } catch (error) {
       setNotice("error", messageForError(error));
       if (error instanceof ApiError && error.code === "CANDIDATE_UNAVAILABLE") {
         dispatch({ type: "CANDIDATE", candidate: null });
       }
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, setNotice]);
+  }, [applySnapshot, finishCommand, setNotice]);
 
   const addSpace = useCallback(async () => {
     const current = sessionRef.current;
@@ -443,18 +552,18 @@ export function useSessionController(mode: Mode) {
     } catch (error) {
       setNotice("error", messageForError(error));
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, setNotice]);
+  }, [applySnapshot, finishCommand, setNotice]);
 
   const openEditor = useCallback(async () => {
     if (busyRef.current) return;
     const current = sessionRef.current;
-    if (!current || current.status === "ended") return;
+    if (!current || stateRef.current.terminal || current.status === "ended") return;
     if (current.status === "capturing") await pauseCapture();
     const latest = sessionRef.current;
-    if (!latest || latest.status === "capturing") return;
+    if (!latest || stateRef.current.terminal || latest.status !== "paused") return;
+    draftRevision.current = latest.transcript.revision;
     dispatch({ type: "EDITOR_OPEN", text: latest.transcript.text });
   }, [pauseCapture]);
 
@@ -463,6 +572,7 @@ export function useSessionController(mode: Mode) {
   }, []);
 
   const closeEditor = useCallback(() => {
+    draftRevision.current = null;
     dispatch({ type: "EDITOR_CLOSE" });
   }, []);
 
@@ -470,9 +580,15 @@ export function useSessionController(mode: Mode) {
     const current = sessionRef.current;
     const token = tokenRef.current;
     const draft = stateRef.current.draft;
-    if (!current || !token || busyRef.current) return;
-    const maxCharacters =
-      stateRef.current.models[mode]?.transcript_limits.max_characters ?? 2000;
+    if (!current || !token || busyRef.current || current.status !== "paused") return;
+    if (current.transcript.revision !== draftRevision.current) {
+      setNotice("error", "The transcript changed while you were editing. Reopen the editor to use the latest text.");
+      return;
+    }
+    const maxCharacters = Math.min(
+      MAX_CORRECTION_CHARACTERS,
+      stateRef.current.models[current.mode]?.transcript_limits.max_characters ?? MAX_CORRECTION_CHARACTERS,
+    );
     if ([...draft].length > maxCharacters) {
       setNotice(
         "error",
@@ -484,24 +600,21 @@ export function useSessionController(mode: Mode) {
     dispatch({ type: "PENDING", value: "Saving correction" });
     try {
       applySnapshot(await api.replaceTranscript(current, token, draft));
-      dispatch({ type: "EDITOR_CLOSE" });
+      closeEditor();
       setNotice("success", "Transcript correction saved.");
     } catch (error) {
       setNotice("error", messageForError(error));
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, setNotice]);
+  }, [applySnapshot, closeEditor, finishCommand, setNotice]);
 
   const clearTranscript = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
     if (!current || !token || busyRef.current) return;
     busyRef.current = true;
-    samplerRef.current?.stop();
-    camera.stop();
-    dispatch({ type: "CAMERA", status: "off" });
+    stopLocalCapture();
     dispatch({ type: "HIDE_TRANSCRIPT" });
     dispatch({ type: "PENDING", value: "Clearing transcript" });
     try {
@@ -527,10 +640,9 @@ export function useSessionController(mode: Mode) {
         );
       }
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, camera.stop, setNotice]);
+  }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
 
   const endSession = useCallback(async () => {
     const current = sessionRef.current;
@@ -551,10 +663,9 @@ export function useSessionController(mode: Mode) {
       setNotice("error", `Camera is off. ${messageForError(error)}`);
       return false;
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [applySnapshot, setNotice, stopLocalCapture]);
+  }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
 
   const deleteSession = useCallback(async () => {
     const current = sessionRef.current;
@@ -579,10 +690,9 @@ export function useSessionController(mode: Mode) {
         `Text is removed from this page; server deletion is unconfirmed. ${messageForError(error)}`,
       );
     } finally {
-      busyRef.current = false;
-      dispatch({ type: "PENDING", value: null });
+      finishCommand();
     }
-  }, [setNotice, stopLocalCapture]);
+  }, [finishCommand, setNotice, stopLocalCapture]);
 
   const copyTranscript = useCallback(async () => {
     const text = stateRef.current.hiddenTranscript
@@ -600,17 +710,48 @@ export function useSessionController(mode: Mode) {
     }
   }, [setNotice]);
 
-  const cameraDownload = useCallback(() => {
-    const text = stateRef.current.hiddenTranscript
-      ? ""
-      : sessionRef.current?.transcript.text ?? "";
-    if (!text) {
+  const downloadTranscript = useCallback(async () => {
+    if (busyRef.current) return;
+    const current = sessionRef.current;
+    if (stateRef.current.hiddenTranscript || !current?.transcript.text) {
       setNotice("info", "There is no confirmed transcript to download.");
       return;
     }
-    downloadText(text);
-    setNotice("success", "Transcript download requested.");
-  }, [setNotice]);
+    const token = tokenRef.current;
+    if (!token) {
+      downloadText(current.transcript.text);
+      setNotice("success", "Visible transcript download requested.");
+      return;
+    }
+    busyRef.current = true;
+    dispatch({ type: "PENDING", value: "Downloading transcript" });
+    try {
+      const blob = await api.exportTranscript(current, token);
+      if (stateRef.current.hiddenTranscript || sessionRef.current?.session_id !== current.session_id) return;
+      if (blob) {
+        downloadBlob(blob);
+        setNotice("success", "Transcript download requested.");
+      } else {
+        setNotice("info", "There is no confirmed transcript to download.");
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "SESSION_DELETED") {
+        tokenRef.current = null;
+        dispatch({ type: "TERMINAL", value: "deleted" });
+      } else if (
+        !stateRef.current.hiddenTranscript &&
+        sessionRef.current?.transcript === current.transcript &&
+        (!(error instanceof ApiError) || error.code === "SESSION_EXPIRED")
+      ) {
+        downloadText(current.transcript.text);
+        setNotice("success", "Visible transcript download requested.");
+        return;
+      }
+      setNotice("error", messageForError(error));
+    } finally {
+      finishCommand();
+    }
+  }, [finishCommand, setNotice]);
 
   const refreshModels = useCallback(async () => {
     dispatch({ type: "CATALOGUE_LOADING" });
@@ -632,6 +773,14 @@ export function useSessionController(mode: Mode) {
   useEffect(() => {
     dispatch({ type: "CAMERA", status: camera.status });
   }, [camera.status]);
+
+  useEffect(() => {
+    const pauseWhenHidden = () => {
+      if (document.visibilityState === "hidden") void pauseCapture();
+    };
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
+  }, [pauseCapture]);
 
   useEffect(() => {
     samplerRef.current = new FrameSampler(reason => {
@@ -699,9 +848,14 @@ export function useSessionController(mode: Mode) {
     model,
     camera,
     candidate,
+    maxCorrectionCharacters: Math.min(
+      MAX_CORRECTION_CHARACTERS,
+      model?.transcript_limits.max_characters ?? MAX_CORRECTION_CHARACTERS,
+    ),
     startCamera,
     stopCamera: pauseCapture,
     startRecognition,
+    switchMode,
     pauseCapture,
     confirmCandidate,
     addSpace,
@@ -713,7 +867,7 @@ export function useSessionController(mode: Mode) {
     endSession,
     deleteSession,
     copyTranscript,
-    downloadTranscript: cameraDownload,
+    downloadTranscript,
     refreshModels,
     clearNotice,
     expireCandidate,

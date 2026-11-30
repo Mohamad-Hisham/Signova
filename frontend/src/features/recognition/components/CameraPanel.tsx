@@ -17,6 +17,8 @@ type Props = {
   cameraStatus: CameraStatus;
   cameraError: string | null;
   session: Session | null;
+  sessionClosed: boolean;
+  reconnecting: boolean;
   pending: string | null;
   onStartCamera: () => void;
   onStopCamera: () => void;
@@ -32,13 +34,15 @@ export default function CameraPanel({
   cameraStatus,
   cameraError,
   session,
+  sessionClosed,
+  reconnecting,
   pending,
   onStartCamera,
   onStopCamera,
   onStartRecognition,
   onPause,
 }: Props) {
-  const capturing = session?.status === "capturing";
+  const capturing = !sessionClosed && !reconnecting && session?.status === "capturing";
   const cameraReady = cameraStatus === "ready";
   const modelReady =
     model?.ready === true &&
@@ -102,7 +106,7 @@ export default function CameraPanel({
         <button
           className="button button-outline"
           type="button"
-          disabled={pending !== null || cameraStatus === "requesting"}
+          disabled={sessionClosed || pending !== null || cameraStatus === "requesting"}
           onClick={cameraReady ? onStopCamera : onStartCamera}
         >
           {cameraReady ? <CameraOff size={17} /> : <Video size={17} />}
@@ -115,7 +119,8 @@ export default function CameraPanel({
             pending !== null ||
             !cameraReady ||
             (!capturing && !modelReady) ||
-            session?.status === "ended" ||
+            sessionClosed ||
+            reconnecting ||
             session?.status === "disconnected"
           }
           onClick={capturing ? onPause : onStartRecognition}
