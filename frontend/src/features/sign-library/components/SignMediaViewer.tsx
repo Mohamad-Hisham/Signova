@@ -1,76 +1,64 @@
-import { useRef, useState } from "react";
-import { CirclePlay, ImageOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ImageOff } from "lucide-react";
 import { signLibraryMediaUrl } from "../../../api/client";
 import type { SignEntry } from "../../../api/contracts";
 
 type Props = {
   entry: SignEntry;
   size?: "card" | "detail";
+  playing?: boolean;
 };
 
-export default function SignMediaViewer({ entry, size = "card" }: Props) {
-  const [failedUrl, setFailedUrl] = useState<string>();
-  const [allowExternal, setAllowExternal] = useState(false);
+export default function SignMediaViewer({ entry, size = "card", playing = false }: Props) {
+  const [failedVideoUrl, setFailedVideoUrl] = useState<string>();
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
   const player = useRef<HTMLVideoElement>(null);
   const className = `sign-media sign-media-${size}`;
   const alt = `Sign for ${entry.arabic}${entry.english ? ` (${entry.english})` : ""}`;
   const media = entry.media;
+  const videoUrl = media?.type === "video" ? signLibraryMediaUrl(media.url) : undefined;
 
-  if (size === "detail" && media?.type === "video" && media.url !== failedUrl) {
-    if (media.external && !allowExternal) {
-      return (
-        <div className={`${className} sign-media-missing`}>
-          <button
-            className="sign-media-play"
-            type="button"
-            onClick={() => setAllowExternal(true)}
-          >
-            <CirclePlay size={21} aria-hidden="true" /> Play sample video
-          </button>
-          <span>Hosted by the sample provider</span>
-        </div>
-      );
+  useEffect(() => {
+    const video = player.current;
+    if (!video || !videoUrl || videoUrl === failedVideoUrl) return;
+    if (!playing) {
+      video.pause();
+      return;
     }
+    if (video.getAttribute("src") !== videoUrl) video.src = videoUrl;
+    void video.play().catch(() => {});
+  }, [playing, size, videoUrl, failedVideoUrl]);
+
+  if (videoUrl && videoUrl !== failedVideoUrl) {
     return (
       <div className={className}>
         <video
           ref={player}
-          src={signLibraryMediaUrl(media.url)}
-          poster={media.posterUrl}
-          controls
+          poster={media?.posterUrl ? signLibraryMediaUrl(media.posterUrl) : undefined}
+          controls={size === "detail"}
           playsInline
-          autoPlay={media.external}
-          preload="metadata"
-          aria-label={alt}
-          onLoadedMetadata={() => {
-            if (media.external) player.current?.focus();
-          }}
-          onError={() => setFailedUrl(media.url)}
+          muted
+          loop
+          autoPlay={playing}
+          preload="none"
+          aria-hidden={size === "card"}
+          aria-label={size === "detail" ? alt : undefined}
+          onError={() => setFailedVideoUrl(videoUrl)}
         />
       </div>
     );
   }
 
   const imageUrl = media?.type === "image" ? media.url : media?.posterUrl;
-  if (imageUrl && imageUrl !== failedUrl && (size === "card" || media?.type === "image")) {
+  if (imageUrl && imageUrl !== failedImageUrl) {
     return (
       <div className={className}>
         <img
           src={signLibraryMediaUrl(imageUrl)}
           alt={size === "detail" ? alt : ""}
           loading={size === "card" ? "lazy" : "eager"}
-          onError={() => setFailedUrl(imageUrl)}
+          onError={() => setFailedImageUrl(imageUrl)}
         />
-        {media?.type === "video" && <span className="sign-media-label">Video</span>}
-      </div>
-    );
-  }
-
-  if (size === "card" && media?.type === "video") {
-    return (
-      <div className={`${className} sign-media-missing`}>
-        <CirclePlay size={29} aria-hidden="true" />
-        <span>Video</span>
       </div>
     );
   }

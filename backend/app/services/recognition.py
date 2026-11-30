@@ -17,7 +17,7 @@ from app.models.base import (
     WindowModelAdapter,
     validate_prediction,
 )
-from app.services.word_gate import WordGate, WordGateState
+from app.services.word_gate import WordGate
 from app.utilities.ids import new_uuid
 from app.utilities.time import Clock
 
@@ -158,6 +158,7 @@ class RecognitionService:
                 neutral_dwell_seconds=self.neutral_dwell_seconds,
                 minimum_observations=self.minimum_observations,
                 candidate_freshness_seconds=self.candidate_ttl_seconds,
+                continuous_alphabet=mode == "alphabet",
             ),
             window_samples=window_samples,
             required_sample_fps=getattr(adapter, "required_sample_fps", None),
@@ -356,7 +357,7 @@ class RecognitionService:
             prediction is None
             or not prediction.usable
             or prediction.neutral
-            or state.gate.state in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE)
+            or state.gate.blocks_label(prediction.label_id)
         ):
             state.clear_preview()
             return

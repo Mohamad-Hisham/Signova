@@ -2,7 +2,7 @@
 
 Signova targets Arabic Sign Language letters and isolated words from a webcam. The React frontend connects to the FastAPI backend over REST and a live WebSocket. Alphabet recognition runs with the local AASL31 checkpoint. Word recognition requires the exported KArSL checkpoint. [Run and test the backend](backend/README.md)
 
-Start FastAPI on port 8000 and Vite on port 5173 to try both translators and the Sign Library. The local frontend forwards API and WebSocket requests to FastAPI. [Run the frontend](frontend/README.md)
+Start FastAPI on port 8000 and Vite on port 5173 to try both translators, the Sign Library, and Ask Signova. The local frontend forwards API and WebSocket requests to FastAPI. [Run the frontend](frontend/README.md) · [Chatbot setup](Chatbot/README.md)
 
 The existing root README, license, five handbooks, and Excalidraw board are preserved byte for byte. This entry point provides the detailed onboarding that would normally live in the root README. The current workspace is already the repository root; no second nested `signova/` repository is created.
 
@@ -43,7 +43,8 @@ Active sessions and confirmed transcripts exist temporarily in backend RAM. The 
 | `ml/` | Independent alphabet and word model pipelines, training evidence and shared detector assets |
 | `data/` | Offline engineering metadata and script placeholders; ignored local payload areas |
 | `artifacts/` | Model-release requirements, cards and external release references; no weights or fake releases |
-| `tests/` | Implemented CI-tooling tests plus future shared contract/integration acceptance descriptions |
+| `Chatbot/` | Project help knowledge, LangChain retrieval, model integration, and widget |
+| `tests/` | Project-wide test runner, integration tests, and repository checks |
 | `scripts/`, `.github/` | Repository checker, GitHub Actions workflow and pull-request template |
 
 See the [complete repository tree](docs/architecture/repository-tree.md), [every-file catalogue](docs/architecture/file-catalog.md), and [integration checklist](docs/runbooks/integration-checklist.md).

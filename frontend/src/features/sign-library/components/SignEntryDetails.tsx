@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, BookOpen, X } from "lucide-react";
 import type { SignEntry } from "../../../api/contracts";
@@ -6,10 +6,11 @@ import SignMediaViewer from "./SignMediaViewer";
 
 type Props = {
   entry: SignEntry;
+  videoSlot?: RefObject<HTMLDivElement | null>;
   onClose: () => void;
 };
 
-export default function SignEntryDetails({ entry, onClose }: Props) {
+export default function SignEntryDetails({ entry, videoSlot, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function SignEntryDetails({ entry, onClose }: Props) {
   return (
     <dialog
       ref={dialogRef}
-      className="sign-details-dialog"
+      className={videoSlot ? "sign-details-dialog sign-video-dialog" : "sign-details-dialog"}
       aria-labelledby="sign-details-title"
       onClick={event => {
         if (event.target === event.currentTarget) closeDetails();
@@ -62,8 +63,8 @@ export default function SignEntryDetails({ entry, onClose }: Props) {
         </div>
 
         <div className="sign-details-layout">
-          <div className="sign-details-media">
-            <SignMediaViewer entry={entry} size="detail" />
+          <div className="sign-details-media" ref={videoSlot}>
+            {!videoSlot && <SignMediaViewer entry={entry} size="detail" />}
           </div>
           <div className="sign-details-info">
             <div className="sign-details-badges">

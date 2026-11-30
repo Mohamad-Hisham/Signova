@@ -25,7 +25,7 @@ Candidates never append frontend transcript text. Server revision orders transcr
 | Delete | Deliberate removal; barrier and minimal pending credential; discard after acknowledgement | Immediate RAM erase, content-free event/tombstone; 204 |
 | Sign Library | Search bilingual dataset labels and open source-attributed alphabet photos or KArSL videos | `GET /api/v1/sign-library` and packaged media routes, available independently of model readiness |
 
-Mode change preserves the session ID, token, and transcript. A capturing session receives a new stream ID on the same socket. Keep the current view and stream if the target mode returns `MODEL_UNAVAILABLE`. A confirmed hold stays latched until evaluated release or an explicit Pause/Start. The current alphabet checkpoint uses the manual Pause/Start flow after confirmation. Automatic completion requires evaluated release evidence.
+Mode change preserves the session ID, token, and transcript. A capturing session receives a new stream ID on the same socket. Keep the current view and stream if the target mode returns `MODEL_UNAVAILABLE`. In alphabet mode, confirmation keeps the stream active for the next stable letter. A held letter is suppressed until another letter is confirmed or the detector reports a sustained absence of hands. In word mode, the segmenter waits for a new completed sign. Both modes require explicit confirmation.
 
 ## Camera and permission lifecycle
 

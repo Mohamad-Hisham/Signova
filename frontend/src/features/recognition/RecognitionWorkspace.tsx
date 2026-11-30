@@ -199,7 +199,7 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
             <h2>Signing tips</h2>
             <p>
               {isAlphabet
-                ? "Hold one letter in view. After confirming it, pause and start again to sign the next letter."
+                ? "Hold each letter steady before confirming it. To repeat a letter, move your hand out of view briefly before signing it again."
                 : "Keep your shoulders and hands in view. Sign one word, then lower your hands to see a preview."}
             </p>
           </div>

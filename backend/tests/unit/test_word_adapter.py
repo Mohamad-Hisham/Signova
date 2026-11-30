@@ -1,6 +1,8 @@
 """Native smoke coverage for the notebook's word checkpoint format."""
 
 from io import BytesIO
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -9,6 +11,49 @@ from PIL import Image
 
 from app.config import Settings
 from app.main import create_app
+from app.models.word import WordAdapter
+
+
+def test_standby_detector_is_fresh_and_stream_owned():
+    detectors = []
+
+    def create_detector():
+        detector = Mock()
+        detector.extract_jpeg.return_value = None
+        detectors.append(detector)
+        return detector
+
+    adapter = WordAdapter(
+        SimpleNamespace(rest_y=1.2, pad=1), create_detector, (), "word-test"
+    )
+    adapter._prepare_standby()
+    adapter._prepare_standby()
+    assert len(detectors) == 1
+    detectors[0].extract_jpeg.assert_not_called()
+
+    first, second = adapter.open_stream(), adapter.open_stream()
+    try:
+        assert first.predict(b"first", 100, reset=True) is None
+        assert second.predict(b"second", 100, reset=True) is None
+        detectors[0].extract_jpeg.assert_called_once_with(b"first", 100)
+        detectors[1].extract_jpeg.assert_called_once_with(b"second", 100)
+
+        first.close()
+        detectors[0].close.assert_called_once_with()
+        assert len(detectors) == 3
+        detectors[2].extract_jpeg.assert_not_called()
+
+        assert second.predict(b"reset", 200, reset=True) is None
+        detectors[1].close.assert_called_once_with()
+        detectors[2].extract_jpeg.assert_called_once_with(b"reset", 200)
+    finally:
+        first.close()
+        second.close()
+        adapter.close()
+
+    assert len(detectors) == 4
+    for detector in detectors:
+        detector.close.assert_called_once_with()
 
 
 @pytest.mark.asyncio

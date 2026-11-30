@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowDown } from "lucide-react";
 import { api } from "../../api/client";
@@ -7,11 +7,11 @@ import SiteNavbar from "../shared/SiteNavbar";
 import CategoryFilters from "./components/CategoryFilters";
 import EmptySearchState from "./components/EmptySearchState";
 import SignSearchBar from "./components/SignSearchBar";
-import SignEntryDetails from "./components/SignEntryDetails";
 import SignEntryGrid from "./components/SignEntryGrid";
 import {
   filterSigns,
   getSignCategories,
+  sortWordsByAccuracy,
 } from "./data/signLibraryData";
 import "./sign-library.css";
 
@@ -36,8 +36,6 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SignKind | "all">("all");
   const [category, setCategory] = useState<string | null>(null);
-  const [selectedEntry, setSelectedEntry] = useState<SignEntry | null>(null);
-  const activeCard = useRef<HTMLButtonElement | null>(null);
   const signEntries = catalogue.status === "ready" ? catalogue.entries : [];
   const scoped = kind === "all" ? signEntries : signEntries.filter(entry => entry.kind === kind);
   const categories = getSignCategories(scoped);
@@ -55,16 +53,6 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
     );
     return () => controller.abort();
   }, [attempt]);
-
-  const openDetails = (entry: SignEntry, trigger: HTMLButtonElement) => {
-    activeCard.current = trigger;
-    setSelectedEntry(entry);
-  };
-
-  const closeDetails = () => {
-    setSelectedEntry(null);
-    window.requestAnimationFrame(() => activeCard.current?.focus());
-  };
 
   return (
     <div className="sign-library-shell">
@@ -85,7 +73,7 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
           >
             <h1>Sign Library</h1>
             <p>
-              Search Arabic letters and words. Open an entry to see a dataset photo or a sign video.
+              Search Arabic letters and words. Select a sign for a closer look.
             </p>
             <a className="sign-library-scroll-link" href="#sign-results">
               Browse the library
@@ -157,7 +145,7 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
               }}>Try again</button>
             </div>
           ) : results.length ? (
-            <SignEntryGrid entries={results} onSelect={openDetails} />
+            <SignEntryGrid entries={kind === "word" ? sortWordsByAccuracy(results) : results} />
           ) : (
             <EmptySearchState query={query} onClear={() => {
               setQuery("");
@@ -174,10 +162,6 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
           <span>AASL alphabet and KArSL-100 dataset examples</span>
         </div>
       </footer>
-
-      {selectedEntry && (
-        <SignEntryDetails entry={selectedEntry} onClose={closeDetails} />
-      )}
     </div>
   );
 }

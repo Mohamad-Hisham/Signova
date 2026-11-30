@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.schemas.common import ModelMode
@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     word_hand_model_sha256: str | None = Field(
         default=None, pattern=r"^[a-fA-F0-9]{64}$"
     )
+    chat_model: str | None = None
+    chat_base_url: str | None = None
+    chat_api_key: SecretStr | None = None
 
     idle_timeout_seconds: int = Field(default=900, gt=0)
     absolute_timeout_seconds: int = Field(default=3600, gt=0)

@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Signova overview",
+    "href": "/#how-it-works",
+    "keywords": "overview purpose capabilities what does signova do arabic sign language get started use app translate conversation sentences تطبيق سيجنوفا وظيفة طريقة استخدام لغة الإشارة العربية ترجمة جمل",
+    "en": "Signova recognizes supported isolated Arabic signs from a camera. Choose Alphabet for letters or Words for isolated signs. Start the camera, start recognition, then confirm each preview you want to add to your temporary transcript. Open the Sign Library to learn from letter photos and word videos.",
+    "ar": "يتعرّف Signova على الإشارات العربية المدعومة من الكاميرا. اختر الحروف أو الكلمات، ثم شغّل الكاميرا والتعرّف وأكّد كل إشارة لإضافتها إلى النص المؤقت. يمكنك التعلّم من صور الحروف ومقاطع الكلمات في مكتبة الإشارات."
+  },
+  {
+    "title": "Word Translator",
+    "href": "/translator/words",
+    "keywords": "word recognition translate detect isolated vocabulary supported recognize how many count 30 available list signs words current model كلمات كلمة عدد يدعم مدعومة يتعرف مفردات ثلاثين",
+    "en": "The supplied Word Translator checkpoint recognizes 30 isolated signs. Open Supported signs in the Word Translator to see the vocabulary loaded by the server. Keep your shoulders and hands in view, sign one word, then lower your hands to finish the gesture. Confirm the preview to add it to the transcript.",
+    "ar": "يتعرّف نموذج الكلمات المرفق على 30 إشارة منفردة. افتح قائمة الإشارات المدعومة في مترجم الكلمات لمعرفة ما حمّله الخادم. أبقِ الكتفين واليدين في الصورة، ثم أدِّ إشارة كلمة واحدة وأنزل يديك لإنهاء الحركة وأكّد النتيجة لإضافتها إلى النص."
+  },
+  {
+    "title": "Alphabet Translator",
+    "href": "/translator/alphabet",
+    "keywords": "alphabet letter letters 31 repeat same duplicate spell alef fingerspelling consecutive another next حرف حروف ابجدية ألف تكرار نفس الحرف التالي",
+    "en": "Alphabet mode recognizes 31 letter signs. Hold one letter steady until its preview is ready, then select Confirm letter. Recognition keeps running. To repeat the same letter, move your hand out of frame briefly before signing it again.",
+    "ar": "يتعرّف وضع الحروف على 31 إشارة. ثبّت إشارة الحرف ثم اضغط تأكيد الحرف عندما تظهر النتيجة. يستمر التعرّف بعد التأكيد. لتكرار الحرف نفسه، أبعد يدك عن الكاميرا قليلًا ثم أعد الإشارة."
+  },
+  {
+    "title": "Word recognition timing",
+    "href": "/translator/words",
+    "keywords": "word recognition delay delayed slow slower faster speed latency waits waiting finish end motion movement lower hands takes long time timing gesture بطيء أبطأ اسرع سرعة تاخير تأخير ينتظر حركة اخفض يديك",
+    "en": "A word includes a motion. Word mode collects evidence during the gesture and waits for a brief release before producing a preview. Keep both hands and your shoulders in frame while signing, then lower your hands and wait for the preview. Alphabet mode can evaluate a held letter from individual frames.",
+    "ar": "إشارة الكلمة حركة كاملة، لذلك يجمع مترجم الكلمات عدة لقطات وينتظر انتهاء الإشارة قبل إظهار النتيجة. أبقِ يديك وكتفيك في الصورة أثناء الحركة، ثم أنزل يديك وانتظر العرض. يستطيع مترجم الحروف تقييم وضعية الحرف من لقطات منفردة."
+  },
+  {
+    "title": "Sign Library",
+    "href": "/sign-library",
+    "keywords": "library dictionary search filter browse sample example practice learn video videos photo media catalogue catalog 100 karsl find rank accuracy high first hundred مكتبة ابحث البحث فيديو مقطع مثال صور تصنيف دقة مئة",
+    "en": "The Sign Library contains 100 KArSL word videos and 31 alphabet photos. Search in Arabic or English, or use the filters. Word videos loop on visible cards. Select a card to enlarge it. In the Words tab, the 30 signs evaluated with the supplied word vocabulary appear first in recorded accuracy order.",
+    "ar": "تضم مكتبة الإشارات 100 مقطع للكلمات و31 صورة للحروف. ابحث بالعربية أو الإنجليزية أو استخدم الفلاتر. تعمل مقاطع الكلمات تلقائيًا عند ظهورها ويمكنك تكبيرها بالنقر. يعرض تبويب الكلمات الإشارات الثلاثين المُقيّمة أولًا، مرتبة حسب الدقة المسجّلة."
+  },
+  {
+    "title": "Transcript controls",
+    "href": "/#how-it-works",
+    "keywords": "transcript text edit correct download export txt save copy clipboard clear delete space confirmed transcript نص تصحيح تعديل تنزيل تحميل تصدير حفظ نسخ حذف مسافة",
+    "en": "Confirm a candidate to put it in the transcript. Use Copy to put the text on your clipboard or Download TXT to save a text file. Pause recognition to edit the transcript or add a space in Alphabet mode. Clear removes the confirmed text from the active session.",
+    "ar": "أكّد الإشارة لإضافتها إلى النص. استخدم النسخ أو تنزيل ملف TXT. أوقف التعرّف مؤقتًا قبل تعديل النص أو إضافة مسافة في وضع الحروف. يؤدي المسح إلى إزالة النص المؤكّد من الجلسة الحالية."
+  },
+  {
+    "title": "Camera permissions",
+    "href": "/#modes",
+    "keywords": "camera webcam permission denied blocked unavailable not working device troubleshooting allow browser start black screen setup preview كاميرا الكاميرا إذن صلاحية صلاحيات مرفوض محجوبة لا تعمل متصفح تشغيل",
+    "en": "In your translator, select Start camera and allow the browser’s camera permission, then select Start recognition. If permission was blocked, allow Camera in your browser’s site settings and try again. Check that a camera is connected and another app can release it. Camera access works on localhost or a secure HTTPS page.",
+    "ar": "اضغط تشغيل الكاميرا وامنح الموقع إذن الوصول، ثم اضغط بدء التعرّف. إذا كان الإذن محظورًا، فعّله في إعدادات الموقع في المتصفح. تأكّد من توصيل الكاميرا وإغلاق التطبيقات الأخرى التي تستخدمها. استخدم localhost أو صفحة HTTPS."
+  },
+  {
+    "title": "Privacy and temporary sessions",
+    "href": "/#privacy",
+    "keywords": "privacy private record recorded recording stored storage expires session temporary lifetime saved data upload account registration video footage microphone sharing retain خصوصية تسجيل تخزين محفوظ الاحتفاظ جلسة مؤقتة حساب رفع بيانات",
+    "en": "Signova requests camera access when you select Start camera. During recognition it sends sampled images to the recognition server and does not record your camera video. Confirmed text is held in a temporary server session. Use Copy or Download TXT when you want to keep it, or Delete session to remove it. Signova does not require an account.",
+    "ar": "يطلب Signova إذن الكاميرا عند تشغيلها، ويرسل لقطات إلى خادم التعرّف أثناء الاستخدام دون تسجيل فيديو الكاميرا. يُحفظ النص المؤكّد في جلسة مؤقتة. انسخ النص أو نزّله إذا أردت الاحتفاظ به، أو احذف الجلسة لإزالته. لا يلزم إنشاء حساب."
+  },
+  {
+    "title": "Switch recognition modes",
+    "href": "/#modes",
+    "keywords": "switch switching change modes mode toggle swap between move from keep transcript alphabet word تبديل تغيير وضع أوضاع الانتقال بين الحروف والكلمات",
+    "en": "Open a translator and use Switch to word mode or Switch to alphabet mode. If both models are ready, you can switch during recognition. The same session keeps your confirmed transcript while the new model starts looking for signs.",
+    "ar": "استخدم زر التبديل إلى وضع الكلمات أو الحروف داخل المترجم. إذا كان النموذجان جاهزين، يمكنك التبديل أثناء التعرّف. يبقى النص المؤكّد في نفس الجلسة عند تشغيل النموذج الآخر."
+  },
+  {
+    "title": "Model readiness and connection",
+    "href": "/#modes",
+    "keywords": "backend offline server connection disconnected reconnect expired readiness ready unavailable model retry network checkpoint service error خادم اتصال غير متاح غير جاهز انقطع إعادة المحاولة نموذج",
+    "en": "Model ready means the backend has loaded that checkpoint. If the backend or model is unavailable, start the backend with the required checkpoint and recheck readiness. If a live connection drops and reconnects, Signova preserves the text when the session is still valid. Start the camera and recognition again to resume the paused session.",
+    "ar": "تعني حالة جاهزية النموذج أن الخادم حمّل ملفه. إذا لم يكن الخادم أو النموذج متاحًا، شغّل الخادم بالملف المطلوب وأعد التحقّق. عند عودة الاتصال تبقى النصوص محفوظة ما دامت الجلسة صالحة. شغّل الكاميرا والتعرّف لاستئناف الجلسة المؤقتة."
+  }
+]
