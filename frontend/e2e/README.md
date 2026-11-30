@@ -1,22 +1,29 @@
-# frontend/e2e
+# Browser integration tests
 
-Owner: **Adham with Ali and Hisham**.
+Run the Playwright suite from `frontend/` with the normal frontend and backend
+dependencies installed. Install Chromium with `npx playwright install chromium`.
+The suite starts FastAPI and Vite when needed. It reuses existing local servers
+on ports 8000 and 5173 during development.
 
-Future Playwright full-browser acceptance scenarios.
+The alphabet test uses the checked-in Alef photo and the real AASL31 checkpoint.
+For the word test, set `SIGNOVA_E2E_WORD_CLIP` to the authorized
+`hospital_92_signer01.mp4` from the KArSL examples and install the word checkpoint
+under `ml/words/checkpoints/`. Keep the clip local. The test decodes it with
+OpenCV, which is included in the backend model dependencies.
 
-| Boundary | Responsibility |
-|---|---|
-| Receives | Controlled fake camera/transport, approved real fixtures later, supported browser matrix. |
-| Produces | Future reproducible user journeys with cleanup/recovery evidence. |
-| Consumers and dependencies | Frontend/backend release acceptance. |
-| Never store here | Browser binaries, videos containing private sessions or claims that a static page proves device support. |
+```bash
+SIGNOVA_E2E_WORD_CLIP=/absolute/path/hospital_92_signer01.mp4 npm run test:e2e
+```
 
-## Directory contents
+The configuration uses the repository's `.venv/bin/python` when available.
+Set `SIGNOVA_E2E_PYTHON` to use a different Python environment. Set
+`SIGNOVA_E2E_EXTERNAL_MEDIA=1` to check externally hosted video playback.
+Ordinary runs exercise the player fallback without requiring the external host.
 
-| Entry | Purpose |
-|---|---|
-| `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
-
-## Future browser journeys
-
-Playwright scenarios should exercise create/auth/start/preview/confirm/edit/copy/TXT/clear/end/delete, hold/repeat, reconnect/refresh/offline removal, denied camera/clipboard/storage and cleanup during encoding. Use controlled fake media and later permitted real fixtures. Record the actual tested browser/device matrix; manually check device/permission/portrait behavior that automation cannot prove. No browser installation, test, build or video recording occurs now.
+The fixture camera supplies browser video frames. The normal sampler encodes
+them as JPEGs and sends them to the real FastAPI WebSocket for native model
+inference. The suite also checks the Sign Library catalogue and image APIs,
+transcript confirmation, spacing, edit, clipboard, server export, clear, end,
+delete, and active mode switching. A fixture camera verifies the integration
+path. Physical camera controls and signing accuracy across users require
+separate device and signer testing.

@@ -2,6 +2,8 @@
 
 Signova targets Arabic Sign Language letters and isolated words from a webcam. The React frontend connects to the FastAPI backend over REST and a live WebSocket. Alphabet recognition runs with the local AASL31 checkpoint. Word recognition requires the exported KArSL checkpoint. [Run and test the backend](backend/README.md)
 
+Start FastAPI on port 8000 and Vite on port 5173 to try both translators and the Sign Library. The local frontend forwards API and WebSocket requests to FastAPI. [Run the frontend](frontend/README.md)
+
 The existing root README, license, five handbooks, and Excalidraw board are preserved byte for byte. This entry point provides the detailed onboarding that would normally live in the root README. The current workspace is already the repository root; no second nested `signova/` repository is created.
 
 ## Start with the contracts

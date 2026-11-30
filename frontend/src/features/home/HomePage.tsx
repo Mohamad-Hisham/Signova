@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
@@ -9,11 +10,13 @@ import {
   Type,
   Video,
 } from "lucide-react";
+import { api } from "../../api/client";
+import type { Mode, ModelCatalogue } from "../../api/contracts";
 import "./HomePage.css";
 import SiteNavbar from "../shared/SiteNavbar";
 
 type Props = {
-  onOpenMode: (mode: "word" | "alphabet") => void;
+  onOpenMode: (mode: Mode) => void;
   onOpenLibrary: () => void;
 };
 
@@ -36,6 +39,29 @@ const workflow = [
 ];
 
 export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
+  const [catalogue, setCatalogue] = useState<ModelCatalogue | null>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void api.getModels(controller.signal).then(
+      models => {
+        if (!controller.signal.aborted) setCatalogue(models);
+      },
+      () => {
+        if (!controller.signal.aborted) setCatalogue(null);
+      },
+    );
+    return () => controller.abort();
+  }, []);
+
+  const modeStatus = (mode: Mode) => {
+    if (catalogue === undefined) return "Checking model";
+    if (catalogue === null) return "Backend offline";
+    return catalogue.models.some(model => model.mode === mode && model.ready)
+      ? "Model ready"
+      : "Model unavailable";
+  };
+
   const scrollToModes = () => {
     document.getElementById("modes")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -204,7 +230,7 @@ export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
                   <div className="mode-icon mode-icon-word">
                     <Languages size={25} aria-hidden="true" />
                   </div>
-                  <span className="mode-status">Open mode</span>
+                  <span className="mode-status">{modeStatus("word")}</span>
                   <h3>Word mode</h3>
                   <p>Recognize supported isolated Arabic sign words.</p>
                   <span className="mode-link">
@@ -228,7 +254,7 @@ export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
                   <div className="mode-icon mode-icon-letter">
                     <Type size={25} aria-hidden="true" />
                   </div>
-                  <span className="mode-status">Open mode</span>
+                  <span className="mode-status">{modeStatus("alphabet")}</span>
                   <h3>Alphabet mode</h3>
                   <p>Confirm individual Arabic letters and add spaces deliberately.</p>
                   <span className="mode-link">

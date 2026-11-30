@@ -6,31 +6,34 @@ one REST/WebSocket contract layer, and a common responsive workspace.
 
 ## Run locally
 
-Use a maintained Node.js LTS version supported by Vite.
+Start FastAPI on port 8000 from the repository root. [Backend setup](../backend/README.md)
 
-```powershell
-cd C:\Users\user\Signova\frontend
+In a second terminal, use a maintained Node.js LTS version supported by Vite.
+
+```bash
+cd frontend
 npm ci
-Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open the local URL printed by Vite. The defaults in `.env.example` use the
-backend at `http://localhost:8000`; override these public URLs in `.env.local`
-if the backend uses another local origin. Vite does not read `.env.example`
-automatically. Restart the dev server after changing environment values.
+Open [the local app](http://localhost:5173). The Vite development and preview
+servers forward `/api/v1` HTTP and WebSocket traffic to FastAPI on
+`127.0.0.1:8000`. A production reverse proxy can serve the web build and forward
+the same API path on one origin. Set `SIGNOVA_CORS_ORIGINS` to include the
+deployed frontend's exact origin so FastAPI accepts its live WebSocket. For a
+separate backend origin, also configure `VITE_API_BASE_URL` and optionally
+`VITE_WS_BASE_URL` at build time. [Example overrides](.env.example)
 
-The backend's exact setup, trusted alphabet artifacts, and run command are in
-[backend/README.md](../backend/README.md). The alphabet model is available only
-when the backend successfully loads its checkpoint and hand detector. The Word
-mode remains unavailable until `/models` reports it ready. The UI never fakes a
-candidate or sends frames for an unavailable mode.
+The home page displays model readiness from `/models`. Each translator displays
+the active checkpoint's supported signs on request. The Sign Library has its own
+catalogue and is available independently of model readiness.
 
 ## Routes
 
 - `/` — Signova landing page and mode entry.
 - `/translator/alphabet` — live Alphabet Translator.
 - `/translator/words` — Word Translator with live readiness from the backend.
+- `/sign-library` — searchable alphabet and KArSL example media from the backend catalogue.
 
 The landing page preview is explicitly illustrative; it is not a model result.
 Camera access begins only after the user presses **Start camera**. Recognition
@@ -65,9 +68,11 @@ Playwright browser tests need browser binaries installed with
   bounded by the backend model catalogue and matching frame acknowledgements.
 - Camera samples are transiently encoded for recognition; there is no
   MediaRecorder or frame persistence.
-- Local Copy and TXT download use the visible confirmed snapshot. Editing,
-  Clear, End, Delete, and Alphabet Space use the corresponding authorized REST
-  commands.
+- Switching recognition modes keeps the session and confirmed transcript and
+  uses the backend's new stream when capture is active.
+- Copy uses the confirmed text. TXT download uses the backend export while the
+  session is available. Editing, Clear, End, Delete, and Alphabet Space use
+  authorized REST commands.
 
 The controller reports a model as unavailable if the catalogue is unavailable
 or has no ready entry. A local camera preview does not indicate recognition is

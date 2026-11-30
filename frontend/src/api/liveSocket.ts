@@ -1,10 +1,5 @@
 import { parseLiveEvent, type LiveEvent } from "./contracts";
-
-const WS_BASE = (
-  import.meta.env.VITE_WS_BASE_URL ??
-  (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1")
-    .replace(/^http/, "ws")
-).replace(/\/$/, "");
+import { liveSessionUrl } from "./endpoints";
 
 export type LiveSocket = {
   ready: Promise<LiveEvent>;
@@ -20,14 +15,12 @@ export function connectLive(
   onEvent: (event: LiveEvent) => void,
   onFailure: (reason: string) => void,
 ): LiveSocket {
-  const socket = new WebSocket(
-    `${WS_BASE}/ws/sessions/${encodeURIComponent(sessionId)}`,
-  );
+  const socket = new WebSocket(liveSessionUrl(sessionId));
   let disposed = false;
   let failed = false;
   let readyResolve: (event: LiveEvent) => void = () => undefined;
   let readyReject: (cause: Error) => void = () => undefined;
-  let authTimer = 0;
+  let readyTimer = 0;
 
   const ready = new Promise<LiveEvent>((resolve, reject) => {
     readyResolve = resolve;
@@ -37,14 +30,15 @@ export function connectLive(
   const fail = (reason: string) => {
     if (disposed || failed) return;
     failed = true;
-    window.clearTimeout(authTimer);
+    window.clearTimeout(readyTimer);
     readyReject(new Error(reason));
     onFailure(reason);
   };
 
   const handleOpen = () => {
     if (disposed) return;
-    authTimer = window.setTimeout(() => {
+    window.clearTimeout(readyTimer);
+    readyTimer = window.setTimeout(() => {
       fail("SOCKET_AUTH_TIMEOUT");
       socket.close(1000, "Authentication timeout");
     }, 5000);
@@ -69,7 +63,7 @@ export function connectLive(
       }
       const event = parseLiveEvent(JSON.parse(message.data), sessionId);
       if (event.type === "session.ready") {
-        window.clearTimeout(authTimer);
+        window.clearTimeout(readyTimer);
         readyResolve(event);
       }
       onEvent(event);
@@ -95,6 +89,7 @@ export function connectLive(
   socket.addEventListener("message", handleMessage);
   socket.addEventListener("close", handleClose);
   socket.addEventListener("error", handleError);
+  readyTimer = window.setTimeout(() => fail("SOCKET_CONNECTION_TIMEOUT"), 5000);
 
   return {
     ready,
@@ -107,7 +102,8 @@ export function connectLive(
     close(code = 1000, reason = "Client closed session") {
       if (disposed) return;
       disposed = true;
-      window.clearTimeout(authTimer);
+      window.clearTimeout(readyTimer);
+      readyReject(new Error("SOCKET_CLOSED"));
       socket.removeEventListener("open", handleOpen);
       socket.removeEventListener("message", handleMessage);
       socket.removeEventListener("close", handleClose);

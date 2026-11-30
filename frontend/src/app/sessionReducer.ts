@@ -43,6 +43,7 @@ export type SessionAction =
   | { type: "CATALOGUE_FAILED"; message: string }
   | { type: "CAMERA"; status: CameraStatus }
   | { type: "CONNECTION"; status: ConnectionStatus }
+  | { type: "SELECT_MODE"; mode: Mode }
   | { type: "SNAPSHOT"; session: Session }
   | { type: "CANDIDATE"; candidate: Candidate | null; deadline?: number }
   | { type: "CANDIDATE_EXPIRED"; candidateId: string }
@@ -101,6 +102,8 @@ export function sessionReducer(
       return { ...state, cameraStatus: action.status };
     case "CONNECTION":
       return { ...state, connection: action.status };
+    case "SELECT_MODE":
+      return state.session ? state : { ...state, mode: action.mode };
     case "SNAPSHOT": {
       if (state.terminal) return state;
       if (state.session && state.session.session_id !== action.session.session_id) {
@@ -112,6 +115,7 @@ export function sessionReducer(
         state.session?.state_version !== session.state_version;
       return {
         ...state,
+        mode: session.mode,
         session,
         candidate:
           session.status === "capturing" && !changedStream

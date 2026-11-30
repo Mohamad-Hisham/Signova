@@ -89,7 +89,9 @@ export default function RecognitionPanel({
                 {!model?.ready
                   ? `${isAlphabet ? "Alphabet" : "Word"} model is unavailable.`
                   : capturing
-                    ? `No confident ${isAlphabet ? "letter" : "word"} yet. Keep the sign in view.`
+                    ? isAlphabet
+                      ? "Hold the letter sign steady in view."
+                      : "Sign one word in view, then lower your hands to finish it."
                     : "Start recognition to see a temporary preview here."}
               </p>
             </motion.div>

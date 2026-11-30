@@ -4,6 +4,7 @@ import type { Mode } from "../../api/contracts";
 import { useSessionController } from "../../app/sessionController";
 import CameraPanel from "./components/CameraPanel";
 import RecognitionPanel from "./components/RecognitionPanel";
+import SupportedSigns from "./components/SupportedSigns";
 import TranscriptPanel from "./components/TranscriptPanel";
 import TranslatorHeader from "./components/TranslatorHeader";
 import "./translator.css";
@@ -13,10 +14,11 @@ type Props = {
   onHome: () => void;
 };
 
-export default function RecognitionWorkspace({ mode, onHome }: Props) {
-  const controller = useSessionController(mode);
+export default function RecognitionWorkspace({ mode: initialMode, onHome }: Props) {
+  const controller = useSessionController(initialMode);
   const { state, candidate } = controller;
-  const session = state.session;
+  const { mode, session } = state;
+  const alternateMode = mode === "alphabet" ? "word" : "alphabet";
 
   useEffect(() => {
     if (!state.candidate || state.candidateDeadline === null) return;
@@ -34,7 +36,7 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
   ]);
 
   const handleHome = async () => {
-    if (session && session.status !== "ended") {
+    if (session && session.status !== "ended" && !state.terminal) {
       const shouldEnd = window.confirm(
         "End this temporary session before leaving? Its transcript will remain available for brief read-only review.",
       );
@@ -58,8 +60,19 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
           backendStatus={state.backendStatus}
           connection={state.connection}
           cameraStatus={state.cameraStatus}
+          switchModeDisabled={
+            state.pending !== null ||
+            state.editing ||
+            state.terminal !== null ||
+            state.connection === "reconnecting" ||
+            state.backendStatus !== "online" ||
+            !state.models[alternateMode]?.ready ||
+            session?.status === "ended" ||
+            session?.status === "disconnected"
+          }
           onHome={() => void handleHome()}
           onRefresh={() => void controller.refreshModels()}
+          onSwitchMode={() => void controller.switchMode(alternateMode)}
         />
 
         {state.catalogueLoading && (
@@ -103,6 +116,8 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
               cameraStatus={controller.camera.status}
               cameraError={controller.camera.error}
               session={session}
+              sessionClosed={state.terminal !== null || session?.status === "ended"}
+              reconnecting={state.connection === "reconnecting"}
               pending={state.pending}
               onStartCamera={() => void controller.startCamera()}
               onStopCamera={() => void controller.stopCamera()}
@@ -113,7 +128,7 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
               mode={mode}
               model={controller.model}
               candidate={candidate}
-              capturing={session?.status === "capturing"}
+              capturing={!state.terminal && session?.status === "capturing"}
               pending={state.pending}
               onConfirm={() => void controller.confirmCandidate()}
             />
@@ -159,13 +174,14 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
             mode={mode}
             session={session}
             hidden={state.hiddenTranscript}
+            sessionUnavailable={state.terminal !== null}
             editing={state.editing}
             draft={state.draft}
-            maxCharacters={controller.model?.transcript_limits.max_characters ?? 2000}
+            maxCharacters={controller.maxCorrectionCharacters}
             pending={state.pending}
             notice={state.notice}
             onCopy={() => void controller.copyTranscript()}
-            onDownload={controller.downloadTranscript}
+            onDownload={() => void controller.downloadTranscript()}
             onEdit={() => void controller.openEditor()}
             onDraftChange={controller.changeDraft}
             onSave={() => void controller.saveEditor()}
@@ -182,18 +198,12 @@ export default function RecognitionWorkspace({ mode, onHome }: Props) {
           <div>
             <h2>Signing tips</h2>
             <p>
-              Keep your hand in view and use a supported sign. A preview is temporary;
-              only a confirmed candidate from the backend updates your transcript.
+              {isAlphabet
+                ? "Hold one letter in view. After confirming it, pause and start again to sign the next letter."
+                : "Keep your shoulders and hands in view. Sign one word, then lower your hands to see a preview."}
             </p>
           </div>
-          <div className="help-scope">
-            <strong>Supported scope</strong>
-            <span>
-              {isAlphabet
-                ? "Approved Arabic letters from the active model catalogue."
-                : "Approved isolated Arabic words when the word model is available."}
-            </span>
-          </div>
+          {modelReady && <SupportedSigns mode={mode} />}
         </section>
 
         <footer className="translator-footer">

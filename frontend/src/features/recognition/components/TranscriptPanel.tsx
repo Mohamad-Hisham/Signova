@@ -17,6 +17,7 @@ type Props = {
   mode: Mode;
   session: Session | null;
   hidden: boolean;
+  sessionUnavailable: boolean;
   editing: boolean;
   draft: string;
   maxCharacters: number;
@@ -49,6 +50,7 @@ export default function TranscriptPanel({
   mode,
   session,
   hidden,
+  sessionUnavailable,
   editing,
   draft,
   maxCharacters,
@@ -70,9 +72,11 @@ export default function TranscriptPanel({
   const priorFocus = useRef<HTMLElement | null>(null);
   const text = hidden ? "" : session?.transcript.text ?? "";
   const items = hidden ? [] : session?.transcript.items ?? [];
-  const terminal = session?.status === "ended" || session?.status === "disconnected";
+  const terminal = sessionUnavailable || session?.status === "ended" || session?.status === "disconnected";
   const isAlphabet = mode === "alphabet";
-  const count = isAlphabet ? characterCount(text) : wordCount(text);
+  const hasOtherMode = items.some(item => item.kind === (isAlphabet ? "word" : "letter"));
+  const count = hasOtherMode ? items.length : isAlphabet ? characterCount(text) : wordCount(text);
+  const draftLength = Array.from(draft).length;
 
   useEffect(() => {
     if (dialog || editing) {
@@ -102,10 +106,10 @@ export default function TranscriptPanel({
       <div className="panel-heading transcript-heading">
         <div>
           <span className="panel-kicker">03 · Transcript</span>
-          <h2 id="transcript-heading">Confirmed {isAlphabet ? "letters" : "words"}</h2>
+          <h2 id="transcript-heading">Confirmed {hasOtherMode ? "transcript" : isAlphabet ? "letters" : "words"}</h2>
         </div>
         <span className="transcript-count-badge">
-          {count} {isAlphabet ? "letters" : count === 1 ? "word" : "words"}
+          {count} {hasOtherMode ? (count === 1 ? "item" : "items") : isAlphabet ? "letters" : count === 1 ? "word" : "words"}
         </span>
       </div>
 
@@ -113,7 +117,9 @@ export default function TranscriptPanel({
         {hidden ? (
           <div className="transcript-empty transcript-hidden" role="status">
             <Eraser size={21} aria-hidden="true" />
-            <p>Transcript hidden while server removal is being confirmed.</p>
+            <p>{sessionUnavailable && !session
+              ? "The transcript was deleted."
+              : "Transcript hidden while server removal is being confirmed."}</p>
           </div>
         ) : text ? (
           <>
@@ -141,7 +147,7 @@ export default function TranscriptPanel({
         </div>
       )}
 
-      {editing && (
+      {editing && !terminal && (
         <div className="dialog-backdrop" onKeyDown={handleKeyDown}>
           <div
             className="transcript-dialog editor-dialog"
@@ -175,16 +181,15 @@ export default function TranscriptPanel({
               dir="rtl"
               value={draft}
               onChange={event => onDraftChange(event.target.value)}
-              maxLength={maxCharacters}
               autoFocus
             />
             <div className="editor-footer">
-              <span>{Array.from(draft).length} / {maxCharacters.toLocaleString()} characters</span>
+              <span>{draftLength} / {maxCharacters.toLocaleString()} characters</span>
               <div className="dialog-actions">
                 <button className="button button-outline" type="button" onClick={onCancelEdit} disabled={pending !== null}>
                   Cancel
                 </button>
-                <button className="button button-primary" type="button" onClick={onSave} disabled={pending !== null}>
+                <button className="button button-primary" type="button" onClick={onSave} disabled={pending !== null || draftLength > maxCharacters}>
                   <Save size={16} />
                   {pending ?? "Save correction"}
                 </button>
@@ -244,7 +249,7 @@ export default function TranscriptPanel({
             <SquarePen size={16} />
             Edit
           </button>
-          {isAlphabet && session?.status === "paused" && (
+          {isAlphabet && !terminal && session?.status === "paused" && (
             <button className="button button-outline" type="button" onClick={onAddSpace} disabled={pending !== null || !text || text.endsWith(" ")}>
               <Plus size={16} />
               Add space
@@ -256,18 +261,18 @@ export default function TranscriptPanel({
             <Clipboard size={16} />
             Copy
           </button>
-          <button className="button button-outline" type="button" onClick={onDownload} disabled={!text}>
+          <button className="button button-outline" type="button" onClick={onDownload} disabled={!text || pending !== null}>
             <Download size={16} />
             Download TXT
           </button>
-          <button className="button button-danger-soft" type="button" onClick={() => setDialog("clear")} disabled={!session || Boolean(terminal) || pending !== null || !text}>
+          <button className="button button-danger-soft" type="button" onClick={() => setDialog("clear")} disabled={!session || terminal || pending !== null || (!text && !hidden)}>
             <Eraser size={16} />
             Clear
           </button>
         </div>
       </div>
 
-      {session && (
+      {session && !sessionUnavailable && (
         <div className="session-actions">
           <span>
             Temporary session · revision {session.transcript.revision}
