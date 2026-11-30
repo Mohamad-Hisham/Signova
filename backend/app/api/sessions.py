@@ -41,6 +41,7 @@ from app.services.transcript import (
     derive_text,
     public_transcript_items,
 )
+from app.services.label_translation import english_for_label
 from app.utilities.errors import ApiError
 from app.utilities.time import utc_now
 
@@ -293,6 +294,7 @@ async def confirm_session(
             return append_model_item(
                 record,
                 text=prediction.text,
+                english=english_for_label(prediction.label_id),
                 kind="word" if record.mode == "word" else "letter",
                 label_id=prediction.label_id,
                 score=prediction.score,

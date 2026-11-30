@@ -1,58 +1,74 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Captions, Pause, Play, RotateCcw, ScanLine } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { api, signLibraryMediaUrl } from "../../api/client";
-import type { SignEntry } from "../../api/contracts";
+import { Captions, Pause, Play, ScanLine, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import "./HomeDemo.css";
 
-const exampleSign = { id: "karsl-92", arabic: "مستشفى", english: "Hospital" };
-type Playback = "ready" | "playing" | "paused" | "ended";
+const recognitionExamples = [
+  { id: "karsl-169", arabic: "يفتح", english: "Open", confidence: 98 },
+  { id: "karsl-170", arabic: "يقفل", english: "Close", confidence: 97 },
+  { id: "karsl-92", arabic: "مستشفى", english: "Hospital", confidence: 96 },
+];
+
+const landmarks = [
+  [206, 272], [194, 248], [183, 226], [176, 204], [172, 184],
+  [220, 258], [215, 232], [211, 208], [209, 188],
+  [232, 260], [232, 234], [232, 211], [233, 192],
+  [244, 264], [250, 239], [253, 216], [255, 198],
+  [256, 268], [267, 248], [277, 230], [286, 215],
+];
+
+function NeuralHand({ side }: { side: "left" | "right" }) {
+  return (
+    <g className={`ai-hand ai-hand-${side}`}>
+      <path className="ai-arm" d={side === "left"
+        ? "M218 330 C194 302 164 286 126 274"
+        : "M302 330 C326 302 356 286 394 274"} />
+      <ellipse className="ai-wrist" cx={side === "left" ? 126 : 394} cy="274" rx="18" ry="22" />
+      <path className="ai-palm" d={side === "left"
+        ? "M126 252 C103 239 94 217 106 202 C117 188 133 190 143 202 C153 214 158 238 151 258 C146 275 136 286 126 283 C116 280 112 267 126 252Z"
+        : "M394 252 C417 239 426 217 414 202 C403 188 387 190 377 202 C367 214 362 238 369 258 C374 275 384 286 394 283 C404 280 408 267 394 252Z"} />
+      {[0, 1, 2, 3, 4].map(finger => (
+        <path
+          key={finger}
+          className="ai-finger"
+          d={side === "left"
+            ? `M${112 + finger * 9} ${215 - Math.abs(finger - 2) * 5}
+               C${102 + finger * 10} ${194 - finger * 2},
+                ${104 + finger * 10} ${174 - finger * 3},
+                ${112 + finger * 9} ${163 - finger * 2}`
+            : `M${408 - finger * 9} ${215 - Math.abs(finger - 2) * 5}
+               C${418 - finger * 10} ${194 - finger * 2},
+                ${416 - finger * 10} ${174 - finger * 3},
+                ${408 - finger * 9} ${163 - finger * 2}`}
+        />
+      ))}
+      {[
+        [126, 252], [106, 202], [143, 202], [151, 258], [112, 210],
+        [394, 252], [414, 202], [377, 202], [369, 258], [408, 210],
+      ].filter((_, index) => side === "left" ? index < 5 : index >= 5).map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} className="ai-joint" cx={cx} cy={cy} r="4" />
+      ))}
+    </g>
+  );
+}
 
 export default function HomeDemo() {
   const panel = useRef<HTMLElement>(null);
-  const player = useRef<HTMLVideoElement>(null);
-  const visible = useInView(panel, { amount: 0.25, once: true });
   const reducedMotion = useReducedMotion();
-  const [example, setExample] = useState<SignEntry>();
-  const [playback, setPlayback] = useState<Playback>("ready");
-  const [hasFrame, setHasFrame] = useState(false);
-  const [mediaFailed, setMediaFailed] = useState(false);
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (!visible) return;
-    const controller = new AbortController();
-    void api.getSignLibrary(controller.signal).then(
-      ({ entries }) => {
-        if (!controller.signal.aborted) {
-          setExample(entries.find(entry => entry.id === exampleSign.id));
-        }
-      },
-      () => undefined,
-    );
-    return () => controller.abort();
-  }, [visible]);
+    if (paused || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      setExampleIndex(index => (index + 1) % recognitionExamples.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [paused, reducedMotion]);
 
-  const mediaUrl = example?.media.type === "video" ? signLibraryMediaUrl(example.media.url) : undefined;
-
-  useEffect(() => {
-    if (mediaUrl && !reducedMotion) void player.current?.play().catch(() => undefined);
-  }, [mediaUrl, reducedMotion]);
-
-  const togglePlayback = () => {
-    const video = player.current;
-    if (!video) return;
-    if (!video.paused) {
-      video.pause();
-      return;
-    }
-    if (video.ended) video.currentTime = 0;
-    void video.play().catch(() => undefined);
-  };
-
-  const outputVisible = playback === "ready" || playback === "ended" || mediaFailed;
-  const controlLabel = playback === "playing" ? "Pause example" : playback === "ended" ? "Replay example" : "Play example";
-  const ControlIcon = playback === "playing" ? Pause : playback === "ended" ? RotateCcw : Play;
-  const arabic = example?.arabic ?? exampleSign.arabic;
+  const example = recognitionExamples[exampleIndex];
+  const controlLabel = paused ? "Play AI preview" : "Pause AI preview";
+  const ControlIcon = paused ? Play : Pause;
 
   return (
     <motion.figure
@@ -64,74 +80,149 @@ export default function HomeDemo() {
     >
       <div className="home-demo-panel">
         <div className="home-demo-header">
-          <div className="home-demo-title"><ScanLine size={18} aria-hidden="true" /> Recorded example</div>
-          {mediaUrl && !mediaFailed && (
-            <button className="home-demo-replay" type="button" onClick={togglePlayback} aria-label={controlLabel} title={controlLabel}>
-              <ControlIcon size={17} aria-hidden="true" />
-            </button>
-          )}
+          <div className="home-demo-title">
+            <span className="home-demo-live" aria-hidden="true"><span /></span>
+            <span>AI recognition</span>
+          </div>
+          <button
+            className="home-demo-replay"
+            type="button"
+            onClick={() => setPaused(value => !value)}
+            aria-label={controlLabel}
+            title={controlLabel}
+          >
+            <ControlIcon size={17} aria-hidden="true" />
+          </button>
         </div>
 
         <div className="home-demo-stage">
-          <div className="home-demo-frame">
-            <div className="home-demo-frame-guide" aria-hidden="true" />
-            <ScanLine className="home-demo-frame-icon" size={56} strokeWidth={1} aria-hidden="true" />
-            {mediaUrl && !mediaFailed && (
-              <video
-                ref={player}
-                className={hasFrame ? "home-demo-video has-frame" : "home-demo-video"}
-                src={mediaUrl}
-                muted
-                playsInline
-                preload={reducedMotion ? "none" : "metadata"}
-                aria-label={`KArSL sample sign for ${exampleSign.english}`}
-                onLoadedData={() => setHasFrame(true)}
-                onPlaying={() => setPlayback("playing")}
-                onPause={event => {
-                  if (!event.currentTarget.ended) setPlayback("paused");
-                }}
-                onEnded={() => setPlayback("ended")}
-                onError={() => setMediaFailed(true)}
-              />
-            )}
-            {playback === "playing" && !mediaFailed && <span className="home-demo-scan" aria-hidden="true" />}
+          <div
+            className={paused ? "home-demo-frame is-paused" : "home-demo-frame"}
+            data-example={example.id}
+          >
+            <div className="ai-nebula ai-nebula-one" aria-hidden="true" />
+            <div className="ai-nebula ai-nebula-two" aria-hidden="true" />
+            <div className="ai-grid" aria-hidden="true" />
+            <div className="ai-orbit ai-orbit-one" aria-hidden="true" />
+            <div className="ai-orbit ai-orbit-two" aria-hidden="true" />
+
+            <svg
+              className="ai-person"
+              viewBox="0 0 520 520"
+              role="img"
+              aria-label="Procedural AI sign-language pose"
+            >
+              <defs>
+                <linearGradient id="aiSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#dffbf5" />
+                  <stop offset="0.42" stopColor="#70d6c7" />
+                  <stop offset="1" stopColor="#1d7184" />
+                </linearGradient>
+                <linearGradient id="aiTorso" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#89dfd2" stopOpacity=".58" />
+                  <stop offset="1" stopColor="#1a5368" stopOpacity=".12" />
+                </linearGradient>
+                <radialGradient id="aiFace">
+                  <stop offset="0" stopColor="#c6f5ec" />
+                  <stop offset="1" stopColor="#3a9d9d" />
+                </radialGradient>
+                <filter id="aiGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="7" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+
+              <g className="ai-body">
+                <ellipse className="ai-head-glow" cx="260" cy="176" rx="54" ry="64" />
+                <path className="ai-neck" d="M238 228 C241 211 279 211 282 228 L278 259 L242 259Z" />
+                <ellipse className="ai-head" cx="260" cy="174" rx="48" ry="58" />
+                <path className="ai-shoulders" d="M242 252 C210 247 173 264 154 292 C137 318 126 360 108 416 L412 416 C394 360 383 318 366 292 C347 264 310 247 278 252 C266 260 254 260 242 252Z" />
+                <path className="ai-torso" d="M242 252 C266 268 254 268 278 252 C300 260 326 279 340 302 C349 354 330 408 260 424 C190 408 171 354 180 302 C194 279 220 260 242 252Z" />
+                <path className="ai-chest-line" d="M260 269 C260 318 260 363 260 407" />
+                <path className="ai-clavicle" d="M260 273 C236 292 208 294 183 292 M260 273 C284 292 312 294 337 292" />
+                <NeuralHand side="left" />
+                <NeuralHand side="right" />
+              </g>
+
+              <g className="ai-face-data" filter="url(#aiGlow)">
+                {[[260, 174], [238, 158], [282, 158], [260, 190], [249, 207], [271, 207]].map(([cx, cy]) => (
+                  <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3" />
+                ))}
+              </g>
+
+              <g className="ai-hand-landmarks">
+                {landmarks.map(([cx, cy], index) => (
+                  <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={index < 5 ? 3.5 : 2.8} />
+                ))}
+              </g>
+
+              {Array.from({ length: 28 }, (_, index) => (
+                <circle
+                  key={index}
+                  className="ai-particle"
+                  cx={72 + ((index * 137) % 376)}
+                  cy={86 + ((index * 83) % 340)}
+                  r={index % 5 === 0 ? 2 : 1}
+                  style={{ animationDelay: `${-(index * 0.31)}s` }}
+                />
+              ))}
+            </svg>
+
+            <div className="ai-scan-line" aria-hidden="true" />
+            <div className="ai-corners" aria-hidden="true"><i /><i /><i /><i /></div>
+            <div className="ai-detection">
+              <Sparkles size={12} aria-hidden="true" />
+              42 neural points
+            </div>
+            <div className="ai-depth-tag ai-depth-tag-left">Z 0.84</div>
+            <div className="ai-depth-tag ai-depth-tag-right">LIVE</div>
           </div>
 
           <div className="home-demo-result">
-            <span className="home-demo-label">Word preview</span>
+            <span className="home-demo-label">Smart preview</span>
             <motion.div
+              key={example.id}
               className="home-demo-word"
-              aria-hidden={!outputVisible}
-              animate={{ opacity: outputVisible ? 1 : 0, y: outputVisible || reducedMotion ? 0 : 8 }}
-              transition={{ duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }}
+              initial={reducedMotion ? false : { opacity: 0, y: 12, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: reducedMotion ? 0 : 0.55 }}
             >
-              <strong lang="ar" dir="rtl">{arabic}</strong>
-              <span>{exampleSign.english}</span>
+              <strong lang="ar" dir="rtl">{example.arabic}</strong>
+              <span>{example.english}</span>
             </motion.div>
-            {!outputVisible && <p className="home-demo-progress">{playback === "paused" ? "Example paused" : "Signing…"}</p>}
+            <div className="home-demo-confidence" aria-label={`${example.confidence}% recognition confidence`}>
+              <div><span>Confidence</span><b>{example.confidence}%</b></div>
+              <span className="home-demo-confidence-track">
+                <motion.i
+                  key={example.confidence}
+                  initial={reducedMotion ? false : { width: "38%" }}
+                  animate={{ width: `${example.confidence}%` }}
+                  transition={{ duration: reducedMotion ? 0 : 1.1, ease: "easeOut" }}
+                />
+              </span>
+            </div>
+            <div className="ai-wave" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, index) => <i key={index} style={{ animationDelay: `${-index * 0.08}s` }} />)}
+            </div>
+            <div className="home-demo-state"><ScanLine size={13} aria-hidden="true" /> Stable prediction</div>
           </div>
         </div>
 
         <div className="home-demo-transcript">
-          <span><Captions size={18} aria-hidden="true" /> Sample transcript</span>
+          <span><Captions size={18} aria-hidden="true" /> Live transcript</span>
           <motion.b
+            key={`transcript-${example.id}`}
             lang="ar"
             dir="rtl"
-            aria-hidden={!outputVisible}
-            animate={{ opacity: outputVisible ? 1 : 0, y: outputVisible || reducedMotion ? 0 : 7 }}
-            transition={{ duration: reducedMotion ? 0 : 0.3, delay: outputVisible && !reducedMotion ? 0.24 : 0 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 7 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : 0.18 }}
           >
-            {arabic}
+            {example.arabic}
           </motion.b>
         </div>
       </div>
-      <figcaption className="home-demo-credit">
-        {example ? (
-          <a href={example.source.url} target="_blank" rel="noopener noreferrer">
-            KArSL sign sample <ArrowUpRight size={13} aria-hidden="true" />
-          </a>
-        ) : "KArSL sign sample"}
-      </figcaption>
+      <figcaption className="home-demo-credit">Procedural AI pose preview · Signova</figcaption>
     </motion.figure>
   );
 }

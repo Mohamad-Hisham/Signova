@@ -95,6 +95,7 @@ def append_model_item(
     record,
     *,
     text: str,
+    english: str | None = None,
     kind: str,
     label_id: str,
     score: float,
@@ -104,6 +105,7 @@ def append_model_item(
     item = {
         "item_id": new_uuid(),
         "text": normalize_text(text),
+        "english": normalize_text(english) if english else None,
         "kind": kind,
         "source": "model",
         "label_id": label_id,
@@ -135,6 +137,7 @@ def append_space(record, expected_revision: int) -> None:
     item = {
         "item_id": new_uuid(),
         "text": " ",
+        "english": None,
         "kind": "space",
         "source": "user",
         "label_id": None,
@@ -193,6 +196,7 @@ def replace_transcript(
             {
                 "item_id": new_uuid(),
                 "text": text,
+                "english": None,
                 "kind": "manual",
                 "source": "user",
                 "label_id": None,

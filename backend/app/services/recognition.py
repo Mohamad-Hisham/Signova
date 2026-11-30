@@ -18,6 +18,7 @@ from app.models.base import (
     validate_prediction,
 )
 from app.services.word_gate import WordGate
+from app.services.label_translation import english_for_label
 from app.utilities.ids import new_uuid
 from app.utilities.time import Clock
 
@@ -388,6 +389,7 @@ class RecognitionService:
             "mode": state.mode,
             "label_id": preview.label_id,
             "text": preview.text,
+            "english": english_for_label(preview.label_id),
             "score": preview.score,
             "stable": eligible,
             "eligible": eligible,
