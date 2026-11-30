@@ -1,18 +1,18 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowDown, BookOpenCheck, Sparkles } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { api } from "../../api/client";
+import type { SignEntry, SignKind } from "../../api/contracts";
 import SiteNavbar from "../shared/SiteNavbar";
 import CategoryFilters from "./components/CategoryFilters";
 import EmptySearchState from "./components/EmptySearchState";
 import SignSearchBar from "./components/SignSearchBar";
-import SignWordDetails from "./components/SignWordDetails";
-import SignWordGrid from "./components/SignWordGrid";
+import SignEntryDetails from "./components/SignEntryDetails";
+import SignEntryGrid from "./components/SignEntryGrid";
 import {
-  filterSignWords,
+  filterSigns,
   getSignCategories,
-  getSignLibraryWords,
 } from "./data/signLibraryData";
-import type { SignWord } from "./types/signLibrary.types";
 import "./sign-library.css";
 
 type Props = {
@@ -20,25 +20,49 @@ type Props = {
   onOpenLibrary: () => void;
 };
 
-export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
-  const words = getSignLibraryWords();
-  const categories = useMemo(() => getSignCategories(words), [words]);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All Words");
-  const [selectedWord, setSelectedWord] = useState<SignWord | null>(null);
-  const activeCard = useRef<HTMLButtonElement | null>(null);
-  const results = useMemo(
-    () => filterSignWords(words, query, category),
-    [words, query, category],
-  );
+const kindOptions = [
+  { value: "all", label: "All signs" },
+  { value: "letter", label: "Letters" },
+  { value: "word", label: "Words" },
+] as const;
 
-  const openDetails = (word: SignWord, trigger: HTMLButtonElement) => {
+type CatalogueState =
+  | { status: "loading" | "error" }
+  | { status: "ready"; entries: SignEntry[] };
+
+export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
+  const [catalogue, setCatalogue] = useState<CatalogueState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<SignKind | "all">("all");
+  const [category, setCategory] = useState<string | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<SignEntry | null>(null);
+  const activeCard = useRef<HTMLButtonElement | null>(null);
+  const signEntries = catalogue.status === "ready" ? catalogue.entries : [];
+  const scoped = kind === "all" ? signEntries : signEntries.filter(entry => entry.kind === kind);
+  const categories = getSignCategories(scoped);
+  const results = filterSigns(scoped, query, category);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.getSignLibrary(controller.signal).then(
+      ({ entries }) => {
+        if (!controller.signal.aborted) setCatalogue({ status: "ready", entries });
+      },
+      () => {
+        if (!controller.signal.aborted) setCatalogue({ status: "error" });
+      },
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  const openDetails = (entry: SignEntry, trigger: HTMLButtonElement) => {
     activeCard.current = trigger;
-    setSelectedWord(word);
+    setSelectedEntry(entry);
   };
 
   const closeDetails = () => {
-    setSelectedWord(null);
+    setSelectedEntry(null);
     window.requestAnimationFrame(() => activeCard.current?.focus());
   };
 
@@ -59,30 +83,14 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="sign-library-eyebrow">
-              <Sparkles size={15} aria-hidden="true" />
-              A visual Arabic sign dictionary
-            </span>
             <h1>Sign Library</h1>
             <p>
-              Explore Arabic words and discover how to express them using sign
-              language.
+              Search Arabic letters and words. Open an entry to see a dataset photo or a sign video.
             </p>
             <a className="sign-library-scroll-link" href="#sign-results">
               Browse the library
               <ArrowDown size={16} aria-hidden="true" />
             </a>
-          </motion.div>
-
-          <motion.div
-            className="sign-library-hero-stamp"
-            initial={{ opacity: 0, scale: 0.9, rotate: 5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            aria-hidden="true"
-          >
-            <BookOpenCheck size={33} strokeWidth={1.4} />
-            <span>Learn at<br />your pace</span>
           </motion.div>
         </div>
       </section>
@@ -97,50 +105,65 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
         >
           <div className="sign-library-search-heading">
             <div>
-              <span className="sign-library-section-kicker">Find a sign</span>
-              <h2 id="sign-library-search-heading">
-                What would you like to say?
-              </h2>
+              <h2 id="sign-library-search-heading">Find a sign</h2>
             </div>
-            <span className="sign-library-entry-count">
-              {words.length} {words.length === 1 ? "sample entry" : "entries"}
-            </span>
+            {catalogue.status === "ready" && (
+              <span className="sign-library-entry-count">{signEntries.length} signs</span>
+            )}
           </div>
 
           <SignSearchBar query={query} onQueryChange={setQuery} />
-          <CategoryFilters
-            categories={categories}
-            selected={category}
-            onSelect={setCategory}
-          />
+          <div className="sign-category-filters" role="group" aria-label="Filter by sign type">
+            {kindOptions.map(option => (
+              <button
+                key={option.value}
+                type="button"
+                className={`sign-category-chip${kind === option.value ? " is-active" : ""}`}
+                aria-pressed={kind === option.value}
+                onClick={() => {
+                  setKind(option.value);
+                  setCategory(null);
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {categories.length > 1 && (
+            <CategoryFilters categories={categories} selected={category} onSelect={setCategory} />
+          )}
         </motion.section>
 
         <section className="sign-library-results" id="sign-results">
           <div className="sign-library-results-heading">
             <div>
-              <span className="sign-library-section-kicker">Explore words</span>
-              <h2>{query ? "Search results" : "Browse the collection"}</h2>
+              <h2>{query.trim() ? "Search results" : "Browse the collection"}</h2>
             </div>
-            <p aria-live="polite">
-              Showing {results.length} {results.length === 1 ? "entry" : "entries"}
-            </p>
+            {catalogue.status === "ready" && (
+              <p aria-live="polite">
+                Showing {results.length} {results.length === 1 ? "entry" : "entries"}
+              </p>
+            )}
           </div>
 
-          <div className="sign-library-sample-notice" role="note">
-            <span className="sample-notice-icon">
-              <Sparkles size={16} aria-hidden="true" />
-            </span>
-            <p>
-              <strong>Illustrative sample content.</strong> The sign visual and
-              word entry are for previewing this page, not an approved sign
-              reference or a complete supported vocabulary.
-            </p>
-          </div>
-
-          {results.length ? (
-            <SignWordGrid words={results} onSelect={openDetails} />
+          {catalogue.status === "loading" ? (
+            <div className="sign-empty-state" role="status">Loading signs…</div>
+          ) : catalogue.status === "error" ? (
+            <div className="sign-empty-state">
+              <p role="alert">The Sign Library couldn’t reach the catalogue.</p>
+              <button className="sign-empty-clear" type="button" onClick={() => {
+                setCatalogue({ status: "loading" });
+                setAttempt(current => current + 1);
+              }}>Try again</button>
+            </div>
+          ) : results.length ? (
+            <SignEntryGrid entries={results} onSelect={openDetails} />
           ) : (
-            <EmptySearchState query={query} onClear={() => setQuery("")} />
+            <EmptySearchState query={query} onClear={() => {
+              setQuery("");
+              setKind("all");
+              setCategory(null);
+            }} />
           )}
         </section>
       </main>
@@ -148,12 +171,12 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
       <footer className="sign-library-footer">
         <div className="container">
           <span>Signova · Sign Library</span>
-          <span>Illustrative content is clearly marked and not an official sign guide.</span>
+          <span>AASL alphabet and KArSL-100 dataset examples</span>
         </div>
       </footer>
 
-      {selectedWord && (
-        <SignWordDetails word={selectedWord} onClose={closeDetails} />
+      {selectedEntry && (
+        <SignEntryDetails entry={selectedEntry} onClose={closeDetails} />
       )}
     </div>
   );

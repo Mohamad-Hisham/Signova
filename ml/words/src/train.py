@@ -2,17 +2,17 @@
 
 import numpy as np
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.utils.data import DataLoader
 
 from .dataset import ClipDataset
 from .model import ArSLNet
-from .preprocessing import build_features, normalize
 
 
 @torch.no_grad()
-def predict(model, dataset, device="cpu", batch_size=128):
+def predict(model, dataset, device=None, batch_size=128):
     model.eval()
+    device = device or next(model.parameters()).device
     probabilities = []
     loader = DataLoader(dataset, batch_size=batch_size)
     for features, _ in loader:

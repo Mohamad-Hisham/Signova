@@ -13,7 +13,7 @@ export default function SignSearchBar({ query, onQueryChange }: Props) {
       onSubmit={event => event.preventDefault()}
     >
       <label className="sr-only" htmlFor="sign-library-search">
-        Search Arabic or English words
+        Search signs in Arabic or English
       </label>
       <Search className="sign-search-icon" size={21} aria-hidden="true" />
       <input
@@ -21,7 +21,7 @@ export default function SignSearchBar({ query, onQueryChange }: Props) {
         type="search"
         value={query}
         onChange={event => onQueryChange(event.target.value)}
-        placeholder="Search a word in Arabic or English…"
+        placeholder="Search a letter or word…"
         autoComplete="off"
         dir="auto"
       />
@@ -35,9 +35,6 @@ export default function SignSearchBar({ query, onQueryChange }: Props) {
           <X size={17} aria-hidden="true" />
         </button>
       )}
-      <button className="sign-search-submit" type="submit">
-        Search
-      </button>
     </form>
   );
 }

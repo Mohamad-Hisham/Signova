@@ -1,9 +1,11 @@
 """Version 1 Arabic word temporal classifier."""
 
-import torch
-import torch.nn as nn
+import math
 
-from .preprocessing import FEATURE_DIM
+import torch
+from torch import nn
+
+from .preprocessing import FEATURE_DIM, SEQ_LEN
 
 
 class ArSLNet(nn.Module):
@@ -45,11 +47,62 @@ class ArSLNet(nn.Module):
 
 
 def load_model(path, device="cpu"):
-    checkpoint = torch.load(path, map_location=device)
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(checkpoint, dict):
+        raise TypeError("Expected a Version 1 word checkpoint dictionary")
+
+    classes = checkpoint.get("classes")
+    if (
+        not isinstance(classes, (list, tuple))
+        or not classes
+        or any(not isinstance(label, str) or not label.strip() for label in classes)
+        or len(set(classes)) != len(classes)
+    ):
+        raise ValueError("Word checkpoint must contain unique, non-empty classes")
+    if (
+        checkpoint.get("feature_dim", FEATURE_DIM) != FEATURE_DIM
+        or checkpoint.get("seq_len", SEQ_LEN) != SEQ_LEN
+    ):
+        raise ValueError("Word checkpoint does not match the Version 1 feature recipe")
+    hidden = checkpoint.get("hid", 128)
+    dropout = checkpoint.get("p", 0.3)
+    if (
+        type(hidden) is not int
+        or hidden < 1
+        or type(dropout) not in (int, float)
+        or not math.isfinite(dropout)
+        or not 0 <= dropout <= 1
+    ):
+        raise ValueError("Word checkpoint has invalid architecture metadata")
+
+    state_dict = checkpoint.get("state_dict")
+    if not isinstance(state_dict, dict):
+        raise TypeError("Word checkpoint is missing its trained state dictionary")
+    compatible_state = dict(state_dict)
+    # The Colab export predates the canonical source module's attribute names.
+    for old, new in (
+        ("inp.0.weight", "input.0.weight"),
+        ("inp.0.bias", "input.0.bias"),
+        ("attn.weight", "attention.weight"),
+        ("attn.bias", "attention.bias"),
+    ):
+        if old in compatible_state:
+            if new in compatible_state:
+                raise ValueError("Word checkpoint contains conflicting model parameters")
+            compatible_state[new] = compatible_state.pop(old)
+
+    if any(
+        not isinstance(tensor, torch.Tensor) or not torch.isfinite(tensor).all()
+        for tensor in compatible_state.values()
+    ):
+        raise ValueError("Word checkpoint contains invalid model tensors")
+
     model = ArSLNet(
-        n_cls=len(checkpoint["classes"]),
-        hid=checkpoint.get("hid", 128),
-        p=checkpoint.get("p", 0.3),
+        n_cls=len(classes),
+        hid=hidden,
+        p=dropout,
     )
-    model.load_state_dict(checkpoint["state_dict"])
+    model.load_state_dict(compatible_state)
+    if not (model.sd > 0).all():
+        raise ValueError("Word checkpoint normalization scales must be positive")
     return model.to(device).eval(), checkpoint

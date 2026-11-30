@@ -93,6 +93,38 @@ export const VocabularySchema = z.object({
   ),
 });
 
+export const SignKindSchema = z.enum(["letter", "word"]);
+export const SignLibrarySchema = z.object({
+  version: z.number().int().positive(),
+  entries: z.array(z.object({
+    id: NonEmpty,
+    kind: SignKindSchema,
+    arabic: NonEmpty,
+    english: NonEmpty,
+    category: NonEmpty,
+    aliases: z.array(z.string()),
+    media: z.object({
+      type: z.enum(["image", "video"]),
+      url: NonEmpty,
+      posterUrl: z.url({ protocol: /^https?$/ }).optional(),
+      external: z.boolean().optional(),
+    }),
+    source: z.object({
+      name: NonEmpty,
+      url: z.url({ protocol: /^https?$/ }),
+      credit: NonEmpty,
+      license: z.string().optional(),
+      licenseUrl: z.url({ protocol: /^https?$/ }).optional(),
+      sample: z.string().optional(),
+      sampleUrl: z.url({ protocol: /^https?$/ }).optional(),
+    }),
+  })).nonempty(),
+});
+
+export type SignKind = z.infer<typeof SignKindSchema>;
+export type SignLibraryCatalogue = z.infer<typeof SignLibrarySchema>;
+export type SignEntry = SignLibraryCatalogue["entries"][number];
+
 export const ServerEnvelopeSchema = z.object({
   protocol_version: z.literal(1),
   type: NonEmpty,

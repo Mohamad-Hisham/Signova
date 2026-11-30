@@ -1,14 +1,15 @@
 """Exploratory MediaPipe hand-detection audit; not a recognition evaluation."""
 
 import argparse
+import random
 from collections import Counter
 from pathlib import Path
-import random
 
 import mediapipe as mp
 import numpy as np
 from PIL import Image
 
+from .camera import HAND_MODEL_PATH
 from .dataset import IMAGE_EXTENSIONS
 
 
@@ -46,7 +47,7 @@ def audit_hand_detection(data_root, task_path, samples_per_class=10, seed=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", required=True)
-    parser.add_argument("--task", default=Path(__file__).resolve().parents[1] / "checkpoints" / "hand_landmarker.task")
+    parser.add_argument("--task", type=Path, default=HAND_MODEL_PATH)
     parser.add_argument("--samples-per-class", type=int, default=10)
     parser.add_argument("--seed", type=int, default=None,
                         help="Leave unset to match the notebook's unseeded random sampling")

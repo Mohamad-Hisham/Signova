@@ -127,3 +127,6 @@ temp/
 *.[tT][iI][fF]
 *.[tT][iI][fF][fF]
 *.[hH][eE][iI][cC]
+
+# Curated AASL alphabet crops with source and license in the Sign Library catalogue.
+!/backend/app/resources/sign_library_media/alphabet/*.webp

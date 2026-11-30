@@ -104,6 +104,53 @@ class StaticAdapter:
         return self.prediction
 
 
+class ScriptedWordStream:
+    def __init__(self, prediction):
+        self.prediction = prediction
+        self.calls = []
+        self.sample_count = 0
+        self.closed = threading.Event()
+
+    def predict(self, jpeg, capture_ms, *, reset=False):
+        assert jpeg.startswith(b"\xff\xd8")
+        self.calls.append((capture_ms, reset))
+        if reset:
+            self.sample_count = 0
+        self.sample_count += 1
+        if self.sample_count % 3 == 0:
+            return self.prediction
+        return None
+
+    def close(self):
+        self.closed.set()
+
+
+class SegmentedWordAdapter:
+    mode = "word"
+    model_version = "word-segment-test"
+    window_samples = 1
+    required_sample_fps = None
+    confirmation_policy = "manual"
+    labels = ({"label_id": "hospital", "text": "مستشفى", "kind": "word"},)
+
+    def __init__(self):
+        self.streams = []
+
+    def open_stream(self):
+        stream = ScriptedWordStream(
+            Prediction(
+                "hospital",
+                "مستشفى",
+                0.74,
+                False,
+                True,
+                model_version=self.model_version,
+            )
+        )
+        self.streams.append(stream)
+        return stream
+
+
 @pytest.fixture
 def app_and_time():
     now = [10.0]
@@ -113,6 +160,16 @@ def app_and_time():
     )
     app.state.adapter_registry.register("word", StaticAdapter("word", "water", "ماء"))
     return app, now
+
+
+@pytest.fixture
+def segmented_word_app(app_and_time):
+    app, now = app_and_time
+    registry = app.state.adapter_registry
+    registry.unregister("word")
+    adapter = SegmentedWordAdapter()
+    registry.register("word", adapter)
+    return app, now, adapter
 
 
 @pytest.fixture
@@ -187,7 +244,7 @@ def frame_message(stream_id, seq, jpeg_data, *, width=8, height=6):
 
 
 @pytest.mark.asyncio
-async def test_real_alphabet_adapter_serves_the_live_api(jpeg_data):
+async def test_real_alphabet_adapter_serves_the_live_api(jpeg_data, tmp_path):
     if (
         not LOCAL_ALPHABET_CHECKPOINT.is_file()
         or not LOCAL_ALPHABET_HAND_MODEL.is_file()
@@ -202,6 +259,7 @@ async def test_real_alphabet_adapter_serves_the_live_api(jpeg_data):
             required_modes=("alphabet",),
             alphabet_checkpoint=LOCAL_ALPHABET_CHECKPOINT,
             alphabet_hand_model=LOCAL_ALPHABET_HAND_MODEL,
+            word_checkpoint=tmp_path / "absent.pt",
         )
     )
 
@@ -297,6 +355,123 @@ async def confirm(client, session_id, token, socket, candidate, revision):
     cleared = await socket.event("candidate.updated")
     assert cleared.data == {"candidate": None}
     return body
+
+
+@pytest.mark.asyncio
+async def test_completed_word_segments_can_be_confirmed_twice_and_switch_modes(
+    segmented_word_app, jpeg_data
+):
+    app, now, adapter = segmented_word_app
+
+    async with (
+        client_and_session(app, "word") as (client, sid, token),
+        LiveTestSocket(app, sid) as socket,
+    ):
+        await live_auth(socket, token)
+        session = await start_capture(client, sid, token, socket)
+        stream_id = session["stream_id"]
+
+        async def send_frame(seq, *, stream=stream_id, reason=None):
+            now[0] += 0.11
+            await socket.send(frame_message(stream, seq, jpeg_data))
+            ack = await socket.event("frame.ack")
+            assert ack.data["stream_id"] == stream
+            assert ack.data["frame_seq"] == seq
+            assert ack.data["reason"] == reason
+            if reason == "stale_stream":
+                return None
+            event = await socket.event("candidate.updated")
+            return event.data["candidate"]
+
+        for seq in (1, 2):
+            assert await send_frame(seq) is None
+        first = Candidate.model_validate(await send_frame(3))
+        assert first.eligible and first.stable
+        assert (first.text, first.model_version) == ("مستشفى", adapter.model_version)
+        preview = Candidate.model_validate(await send_frame(4))
+        assert preview.candidate_id == first.candidate_id
+        assert preview.expires_in_ms < first.expires_in_ms
+
+        committed = await confirm(client, sid, token, socket, first, 0)
+        assert committed["session"]["transcript"]["text"] == "مستشفى"
+        assert await send_frame(5) is None
+        second = Candidate.model_validate(await send_frame(6))
+        assert second.eligible and second.stable
+        assert second.candidate_id != first.candidate_id
+        committed = await confirm(client, sid, token, socket, second, 1)
+        transcript = committed["session"]["transcript"]
+        assert transcript["text"] == "مستشفى مستشفى"
+        assert [item["kind"] for item in transcript["items"]] == ["word", "word"]
+
+        switched = await post_command(
+            client,
+            sid,
+            token,
+            "mode",
+            {"mode": "alphabet", "expected_revision": 2, "expected_state_version": 1},
+        )
+        assert (await socket.event("session.state")).data["reason"] == "mode_changed"
+        assert switched["session"]["transcript"] == transcript
+        assert await asyncio.to_thread(adapter.streams[0].closed.wait, 1)
+
+        returned = await post_command(
+            client,
+            sid,
+            token,
+            "mode",
+            {"mode": "word", "expected_revision": 2, "expected_state_version": 2},
+        )
+        assert (await socket.event("session.state")).data["reason"] == "mode_changed"
+        fresh_stream = returned["session"]["stream_id"]
+        assert fresh_stream != stream_id
+        assert await send_frame(7, reason="stale_stream") is None
+        assert await send_frame(1, stream=fresh_stream) is None
+        assert len(adapter.streams) == 2
+        assert adapter.streams[1].calls == [(110, True)]
+
+
+@pytest.mark.asyncio
+async def test_word_capture_gap_clears_preview_and_resets_the_next_sample(
+    segmented_word_app, jpeg_data
+):
+    app, now, adapter = segmented_word_app
+
+    async with (
+        client_and_session(app, "word") as (client, sid, token),
+        LiveTestSocket(app, sid) as socket,
+    ):
+        await live_auth(socket, token)
+        session = await start_capture(client, sid, token, socket)
+        stream_id = session["stream_id"]
+        for seq in (1, 2, 3):
+            now[0] += 0.11
+            await socket.send(frame_message(stream_id, seq, jpeg_data))
+            assert (await socket.event("frame.ack")).data["outcome"] == "processed"
+            candidate = (await socket.event("candidate.updated")).data["candidate"]
+        assert candidate is not None
+
+        now[0] += 0.6
+        await socket.send({**frame_message(stream_id, 4, jpeg_data), "capture_ms": 930})
+        assert (await socket.event("frame.ack")).data["reason"] == "gap_reset"
+        assert (await socket.event("candidate.updated")).data["candidate"] is None
+
+        for seq, capture_ms in ((5, 1040), (6, 1150), (7, 1260)):
+            now[0] += 0.11
+            await socket.send(
+                {**frame_message(stream_id, seq, jpeg_data), "capture_ms": capture_ms}
+            )
+            assert (await socket.event("frame.ack")).data["outcome"] == "processed"
+            preview = (await socket.event("candidate.updated")).data["candidate"]
+            assert (preview is not None) == (seq == 7)
+        assert adapter.streams[0].calls == [
+            (110, True),
+            (220, False),
+            (330, False),
+            (1040, True),
+            (1150, False),
+            (1260, False),
+        ]
+        assert preview["candidate_id"] != candidate["candidate_id"]
 
 
 @pytest.mark.asyncio
@@ -687,3 +862,45 @@ async def test_adapter_failure_sends_safe_terminal_error(app_and_time, jpeg_data
         assert error.data["related_frame_seq"] == 1
         assert "private model path" not in error.model_dump_json()
         await socket.expect_close(1011)
+
+
+@pytest.mark.asyncio
+async def test_inference_timeout_sends_retryable_ack_and_next_frame_recovers(
+    app_and_time, jpeg_data, monkeypatch
+):
+    app, now = app_and_time
+    recognition = app.state.recognition_service
+    recognition.inference_timeout_seconds = 0.05
+    adapter = app.state.adapter_registry.get("alphabet")
+    original_predict = adapter.predict
+    release = threading.Event()
+
+    def slow_prediction(*args):
+        assert release.wait(3)
+        return original_predict(*args)
+
+    monkeypatch.setattr(adapter, "predict", slow_prediction)
+    try:
+        async with (
+            client_and_session(app) as (client, session_id, token),
+            LiveTestSocket(app, session_id) as socket,
+        ):
+            await live_auth(socket, token)
+            session = await start_capture(client, session_id, token, socket)
+            stream = session["stream_id"]
+            await socket.send(frame_message(stream, 1, jpeg_data))
+            assert (await socket.event("frame.ack")).data["reason"] == "overload"
+            error = (await socket.event("error")).data["error"]
+            assert error["code"] == "INFERENCE_TIMEOUT"
+            assert error["retryable"] is True
+            assert (await socket.event("candidate.updated")).data == {"candidate": None}
+
+            release.set()
+            await asyncio.gather(*recognition._inferences)
+            monkeypatch.setattr(adapter, "predict", original_predict)
+            now[0] += 0.11
+            await socket.send(frame_message(stream, 2, jpeg_data))
+            assert (await socket.event("frame.ack")).data["outcome"] == "processed"
+            assert (await socket.event("candidate.updated")).data["candidate"]
+    finally:
+        release.set()

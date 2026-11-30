@@ -65,23 +65,6 @@
   max-width: 700px;
 }
 
-.sign-library-eyebrow,
-.sign-library-section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #16877f;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.sign-library-eyebrow {
-  margin-bottom: 18px;
-  color: var(--teal-300);
-}
-
 .sign-library-intro h1 {
   margin: 0;
   color: var(--white);
@@ -111,30 +94,6 @@
 
 .sign-library-scroll-link:hover {
   gap: 13px;
-}
-
-.sign-library-hero-stamp {
-  width: 156px;
-  height: 156px;
-  flex: 0 0 auto;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  border: 1px solid rgba(134, 232, 223, 0.22);
-  border-radius: 34px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025));
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.16);
-  color: var(--teal-300);
-  text-align: center;
-  transform: rotate(3deg);
-}
-
-.sign-library-hero-stamp span {
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
 }
 
 .sign-library-main {
@@ -241,24 +200,6 @@
   color: var(--ink-900);
 }
 
-.sign-search-submit {
-  height: 46px;
-  flex: 0 0 auto;
-  border: 0;
-  border-radius: 11px;
-  padding-inline: 20px;
-  background: var(--navy-900);
-  color: var(--white);
-  font-size: 13px;
-  font-weight: 800;
-  transition: transform 180ms var(--ease-out), background 180ms ease;
-}
-
-.sign-search-submit:hover {
-  background: #142a42;
-  transform: translateY(-1px);
-}
-
 .sign-category-filters {
   display: flex;
   flex-wrap: wrap;
@@ -298,39 +239,6 @@
   color: var(--ink-500);
   font-size: 12px;
   font-weight: 600;
-}
-
-.sign-library-sample-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 23px;
-  border: 1px solid rgba(255, 173, 102, 0.38);
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: rgba(255, 173, 102, 0.09);
-}
-
-.sample-notice-icon {
-  width: 29px;
-  height: 29px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: rgba(255, 173, 102, 0.2);
-  color: #a45b21;
-}
-
-.sign-library-sample-notice p {
-  margin: 0;
-  color: #715238;
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.sign-library-sample-notice strong {
-  color: #68401d;
 }
 
 .sign-word-grid {
@@ -384,51 +292,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
-}
-
-.sign-media-illustration {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 46%, rgba(85, 216, 208, 0.26), transparent 31%),
-    linear-gradient(145deg, #10243a 0%, #0b1728 100%);
-  color: rgba(134, 232, 223, 0.86);
-}
-
-.sign-art-orbit {
-  position: absolute;
-  border: 1px solid rgba(134, 232, 223, 0.19);
-  border-radius: 50%;
-}
-
-.sign-art-orbit-one {
-  width: 65%;
-  aspect-ratio: 1;
-}
-
-.sign-art-orbit-two {
-  width: 45%;
-  aspect-ratio: 1;
-  border-color: rgba(84, 188, 217, 0.25);
-}
-
-.sign-art-drop {
-  position: absolute;
-  top: 22%;
-  right: 27%;
-  color: var(--cyan-400);
-  opacity: 0.88;
-  animation: sign-drop-float 4s ease-in-out infinite;
-}
-
-.sign-art-hand {
-  position: relative;
-  z-index: 1;
-  margin-top: 18px;
-  color: var(--teal-300);
-  filter: drop-shadow(0 8px 20px rgba(34, 199, 189, 0.2));
+  object-fit: contain;
 }
 
 .sign-media-label {
@@ -445,17 +309,6 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.sign-media-caption {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 10px;
-  font-weight: 600;
-  text-align: center;
 }
 
 .sign-media-missing {
@@ -611,6 +464,55 @@
   font-weight: 800;
 }
 
+
+.sign-media-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 11px;
+  padding: 9px 16px;
+  background: var(--navy-900);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sign-media-play:hover {
+  background: var(--navy-800);
+}
+
+.sign-details-source {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sign-details-source p {
+  margin: 0;
+}
+
+.sign-details-source a {
+  width: fit-content;
+  color: #147c75;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.sign-details-source a svg {
+  vertical-align: middle;
+}
+
+.sign-details-attribute {
+  margin: 12px 0 0;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
 .sign-library-footer {
   border-top: 1px solid var(--cloud-200);
   padding: 22px 0;
@@ -696,11 +598,6 @@
   font-size: 10px;
 }
 
-.sign-media-detail .sign-media-caption {
-  bottom: 20px;
-  font-size: 12px;
-}
-
 .sign-details-info {
   display: flex;
   align-items: flex-start;
@@ -730,85 +627,6 @@
   font-weight: 700;
 }
 
-.sign-details-description {
-  margin: 20px 0 0;
-  color: var(--ink-500);
-  font-size: 13px;
-  line-height: 1.75;
-}
-
-.sign-learning-unavailable {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 22px;
-  border: 1px solid var(--cloud-200);
-  border-radius: 13px;
-  padding: 12px;
-  background: var(--cloud-50);
-}
-
-.learning-unavailable-mark {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(84, 188, 217, 0.16);
-  color: #287c96;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.sign-learning-unavailable p {
-  margin: 0;
-  color: var(--ink-500);
-  font-size: 11px;
-  line-height: 1.65;
-}
-
-.sign-learning-notes {
-  width: 100%;
-  margin-top: 22px;
-  border-top: 1px solid var(--cloud-200);
-  padding-top: 18px;
-}
-
-.sign-learning-notes h3 {
-  margin: 0;
-  color: var(--ink-900);
-  font-size: 14px;
-}
-
-.sign-learning-notes ul {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding-inline-start: 18px;
-  color: var(--ink-500);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.sign-details-disclaimer {
-  margin: 22px 0 0;
-  border-top: 1px solid var(--cloud-200);
-  padding-top: 16px;
-  color: var(--ink-500);
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-@keyframes sign-drop-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
 @media (max-width: 900px) {
   .sign-word-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -823,21 +641,6 @@
 
   .sign-library-hero-content {
     padding-top: 92px;
-  }
-
-  .sign-library-hero-stamp {
-    width: 116px;
-    height: 116px;
-    border-radius: 27px;
-  }
-
-  .sign-library-hero-stamp svg {
-    width: 27px;
-    height: 27px;
-  }
-
-  .sign-library-hero-stamp span {
-    font-size: 11px;
   }
 
   .sign-library-main {
@@ -873,11 +676,6 @@
     max-width: 100%;
   }
 
-  .sign-library-eyebrow {
-    margin-bottom: 13px;
-    font-size: 9px;
-  }
-
   .sign-library-intro h1 {
     font-size: 46px;
   }
@@ -886,10 +684,6 @@
     max-width: 330px;
     margin-top: 14px;
     font-size: 14px;
-  }
-
-  .sign-library-hero-stamp {
-    display: none;
   }
 
   .sign-library-explorer {
@@ -915,12 +709,6 @@
 
   .sign-search input {
     font-size: 12px;
-  }
-
-  .sign-search-submit {
-    height: 42px;
-    padding-inline: 12px;
-    font-size: 11px;
   }
 
   .sign-category-filters {
@@ -975,11 +763,5 @@
 
   .sign-details-info h2 {
     margin-top: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sign-art-drop {
-    animation: none;
   }
 }

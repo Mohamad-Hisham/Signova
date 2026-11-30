@@ -1,26 +1,12 @@
-# frontend/src/features/sign-library
+# Sign Library
 
-Owner: **Adham**.
+The browser loads the versioned JSON catalogue from `GET /api/v1/sign-library` using `VITE_API_BASE_URL`. The route is available when the backend is running, independently of model readiness. Users can search in Arabic and English, filter by sign type and category, and open a letter photo or word video. The catalogue describes dataset signs. The translator advertises its own supported subset and readiness.
 
-Data-driven sign dictionary browsing with an explicitly illustrative local sample until an approved educational vocabulary/media contract is available.
+## Content sources
 
-| Boundary | Responsibility |
-|---|---|
-| Receives | Typed local demo entries today; future approved educational catalogue/media through a reviewed contract. |
-| Produces | Searchable Arabic/English demo entries, represented category filters, details, and honest missing-media/instruction states. |
-| Consumers and dependencies | Existing Signova navbar and SPA route; no backend dependency for the current demo. |
-| Never store here | Training archives, unapproved vocabulary presented as official, unrelated label maps, or fabricated gesture instructions. |
+- **31 alphabet photos.** Each matches an AASL31 model class and comes from the RGB Arabic Alphabets archive used for training. The catalogue records the original filename and credits the dataset authors. Published examples are cropped to the hand, resized, and saved as WebP without changing the source orientation. Kaggle's listing reports CC BY-SA 4.0. The authors' paper specifies CC BY-NC-SA 4.0, so these samples carry the paper's noncommercial terms. [Dataset listing](https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset) · [Authors' paper](https://arxiv.org/pdf/2301.11932) · [Photo license](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- **100 word videos.** Entries use KArSL-100 IDs 0071–0170 and the publisher's bilingual workbook. The display labels correct obvious workbook spelling and translation issues. Each entry references the corresponding public KArSL sample hosted by Digital Fingers. All 100 published clip files were checked against the pinned source commit. The browser requests that video only when the reader selects Play. Each detail view also links to the original dataset and the external video’s pinned source file. [KArSL dataset](https://hamzah-luqman.github.io/KArSL/) · [Publisher's label workbook](https://docs.google.com/spreadsheets/d/1ods37SoSbuQ5LE_tlYLZEn3Sx5D_ROoe/edit) · [Sample host and KArSL credit](https://github.com/Digital-Fingers-Team/sli-ai/tree/beb2106ac24628d5d37f1fbb643b3bb3fba7fe3c#credits)
 
-## Directory contents
+## Maintaining entries
 
-| Entry | Purpose |
-|---|---|
-| [SignLibrary.tsx](SignLibrary.tsx) | Compose the Sign Library page, search/filter state, results, and detail dialog. |
-| [types/signLibrary.types.ts](types/signLibrary.types.ts) | Define the replaceable word/media data shape. |
-| [data/sampleSigns.ts](data/sampleSigns.ts) | Keep the single Water sample visibly unapproved and illustrative. |
-| [data/signLibraryData.ts](data/signLibraryData.ts) | Separate local data access, categories, and Arabic/English search logic. |
-| `components/` | Search, category filters, media placeholder/viewer, cards, grid, details, and empty state. |
-| [sign-library.css](sign-library.css) | Apply existing Signova tokens and responsive page styling. |
-
-The existing `/api/v1/vocabulary?mode=word` endpoint contains only Arabic recognition labels. It does not provide reviewed English mappings, educational categories, gesture notes, or media, so it is not treated as a Sign Library API. The sample must not be interpreted as model support or an approved sign reference.
-| `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
+Edit the catalogue and keep the original ID stable. Include the Arabic display text, English gloss, category, and any search aliases. The media entry takes an image or video URL. Set `external: true` for videos on a third-party host and include the source link. The FastAPI server serves the packaged alphabet images. [JSON catalogue](../../../../backend/app/resources/sign_library.json) · [Response schema](../../api/contracts.ts) · [Alphabet samples](../../../../backend/app/resources/sign_library_media/alphabet)

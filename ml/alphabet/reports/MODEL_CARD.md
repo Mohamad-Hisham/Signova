@@ -27,7 +27,7 @@
 - Split method: filename numeric suffix groups, seed 42; train 5,456, validation 1,173, test 1,227. The notebook found zero group overlap between partitions.
 - **Limitation:** numeric suffixes were not verified as signer IDs. Therefore the experiment does not establish independent-signer generalization.
 - Pretraining: torchvision default MobileNetV3-Small weights. The precise package/weight revision was not pinned in the run record.
-- The executed training notebook is referenced as `Untitled13.ipynb`; source modules now contain a refactor of the notebook workflow, not a separately rerun experiment. The notebook is the source of truth for this card's historical metrics. SHA-256 `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`. Aggregate run evidence is in [`RUN_SUMMARY_AASL31.md`](RUN_SUMMARY_AASL31.md) and `evidence/aasl31_full_frame_baseline_v1/`.
+- The executed training notebook is the source for this card's historical metrics. Its SHA-256 is `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`. The source modules mirror its workflow. [Training notebook](evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb) [Run summary](RUN_SUMMARY_AASL31.md)
 
 ## Training and selection
 
@@ -53,7 +53,7 @@ A validation threshold search recorded score ≥0.89 and margin ≥0.00, with ob
 
 ## Live capability and webcam experiment
 
-The evaluated model was trained on full-frame images. A separate MediaPipe hand-detection/crop webcam experiment is preserved in [`../src/webcam_experiment.py`](../src/webcam_experiment.py), with its local task/checkpoint assets under `../checkpoints/`. It applies the full-frame checkpoint to cropped hand images, which changes the input distribution. No independent test of that crop pipeline or live-camera recognition accuracy has been completed. Its temporary score/margin/frame-vote filters are not calibrated thresholds.
+The webcam experiment uses MediaPipe hand detection and applies the full-frame checkpoint to cropped hand images. It uses the shared hand-landmarker asset under `ml/common/assets/` and the local model checkpoint under `ml/alphabet/checkpoints/`. Live-camera accuracy remains unverified. The score, margin and frame-vote filters are uncalibrated. [Webcam experiment](../src/webcam_experiment.py)
 
 ## Performance and integration
 

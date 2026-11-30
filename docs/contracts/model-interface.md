@@ -1,6 +1,6 @@
 # Model packages and backend adapters
 
-Ali owns the common adapter boundary, Osama owns alphabet semantics, Bavly owns word semantics, and Basil owns data and recipe lineage. The backend currently loads the local AASL31 alphabet adapter. The word mode requires its model release.
+Ali owns the common adapter boundary, Osama owns alphabet semantics, Bavly owns word semantics, and Basil owns data and recipe lineage. The backend supports local AASL31 and KArSL checkpoints. Word readiness requires the exported classifier weights. [Backend setup](../../backend/README.md)
 
 ## Input boundary
 
@@ -10,7 +10,9 @@ For temporal input, specify timestamps and units, required rate, window/length b
 
 ## Common evidence and normalization
 
-The backend adapter accepts a bounded window through `predict(frames: list[bytes], times_ms: list[float])` and returns a `Prediction`. It exposes its public model version, label map, window size, and confirmation policy. `reset_stream(stream_id)` resets model-specific stream state before a fresh inference window. The alphabet adapter evaluates one JPEG per call and shares read-only model weights.
+Adapters expose their version, label map, transport window size, and confirmation policy. Alphabet uses the window interface `predict(frames, times_ms)` and evaluates one JPEG per call. Word opens a per-capture stream that consumes one JPEG and timestamp per call, extracts pose and hand landmarks, and classifies completed segments. `window_samples:1` in the word catalogue describes that transport boundary. The temporal classifier consumes 32 resampled steps of 322 features.
+
+Word streams own their MediaPipe tracking and segment buffers. Gaps reset them, and stream replacement or shutdown closes them. A completed accepted segment creates a manual-confirm candidate that remains available until it expires, is confirmed, or is replaced or invalidated. Word output indices resolve through the checkpoint's ordered `sign_ids` and use the stable `karsl-<sign_id>` labels from the repository vocabulary. [Word model](../../ml/words/README.md)
 
 | Shared internal field | Meaning |
 |---|---|

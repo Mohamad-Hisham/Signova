@@ -1,10 +1,11 @@
 """Version 1 deterministic recognition decision."""
 
-import math
 import numpy as np
 
+MIN_CONFIDENCE = 0.60
 
-def decide(probabilities, classes, minimum_confidence=0.60):
+
+def decide(probabilities, classes, minimum_confidence=MIN_CONFIDENCE):
     probabilities = np.asarray(probabilities, dtype=np.float64)
     if probabilities.ndim != 1 or probabilities.size != len(classes):
         raise ValueError("probabilities must match the class map")
