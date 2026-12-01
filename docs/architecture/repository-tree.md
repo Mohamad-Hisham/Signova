@@ -8,8 +8,8 @@ Signova/
 │   ├── workflows/
 │   │   ├── README.md
 │   │   └── ci.yml
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── README.md
+│   ├── CI-GUIDE.md
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── artifacts/
 │   ├── alphabet/
 │   │   ├── README.md

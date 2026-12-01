@@ -6,7 +6,7 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 |---|---|---|---|
 | [.editorconfig](../../.editorconfig) | Hisham | configuration metadata | Editor-only UTF-8, line-ending and indentation conventions. |
 | [.github/PULL_REQUEST_TEMPLATE.md](../../.github/PULL_REQUEST_TEMPLATE.md) | Hisham | documentation | PR review prompts for purpose, module, interfaces, dependencies, evidence, contract impact and reviewer. |
-| [.github/README.md](../../.github/README.md) | Hisham | documentation | Directory guide for .github: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [.github/CI-GUIDE.md](../../.github/CI-GUIDE.md) | Hisham | documentation | Directory guide for .github: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [.github/workflows/README.md](../../.github/workflows/README.md) | Hisham with Adham/Ali/model-owner input | documentation | Directory guide for .github/workflows: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) | Hisham | implemented CI workflow | Read-only push, combined-main PR, post-merge, merge-group and manual repository checks. |
 | [.gitignore](../../.gitignore) | Hisham; Basil and model owners review content exceptions | Git safety configuration | Prevent secrets, local environments, restricted media, dataset payloads and large model artifacts entering Git. |
