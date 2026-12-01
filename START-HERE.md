@@ -4,7 +4,7 @@ Signova targets Arabic Sign Language letters and isolated words from a webcam. T
 
 Start FastAPI on port 8000 and Vite on port 5173 to try both translators, the Sign Library, and Ask Signova. The local frontend forwards API and WebSocket requests to FastAPI. [Run the frontend](frontend/README.md) · [Chatbot setup](Chatbot/README.md)
 
-The existing root README, license, and Excalidraw board are preserved byte for byte. This entry point provides detailed onboarding. The current workspace is already the repository root; no second nested `signova/` repository is created.
+The [project README](README.md) introduces Signova and links to the hosted demo. Use this guide for contributor onboarding from the repository root.
 
 ## Start with the contracts
 
