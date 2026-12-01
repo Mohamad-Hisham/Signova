@@ -1,6 +1,6 @@
 # Complete repository tree
 
-Owner: Hisham. Current project tree including implemented repository CI and the application scaffold. Git metadata and workspace tool mounts are excluded. The original README, license and Excalidraw remain unchanged. The current workspace is the repository root.
+Owner: Hisham. Repository tree for navigating source, CI and project documentation. Paths are relative to the repository root.
 
 ```text
 Signova/

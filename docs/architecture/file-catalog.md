@@ -12,8 +12,8 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 | [.gitignore](../../.gitignore) | Hisham; Basil and model owners review content exceptions | Git safety configuration | Prevent secrets, local environments, restricted media, dataset payloads and large model artifacts entering Git. |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | Hisham | documentation | Simple contribution process, review duties and evidence rules for all six teammates. |
 | [LICENSE](../../LICENSE) | Existing repository owner | original, unchanged | Original license preserved byte for byte; does not grant external data/model rights. |
-| [README.md](../../README.md) | Hisham | original, unchanged | Original project-title README preserved byte for byte; detailed onboarding is START-HERE.md. |
-| [START-HERE.md](../../START-HERE.md) | Hisham | documentation | Detailed root onboarding while preserving the existing README and source documents. |
+| [README.md](../../README.md) | Hisham | documentation | Public project overview, demo, local setup and deployment links. |
+| [START-HERE.md](../../START-HERE.md) | Hisham | documentation | Detailed contributor onboarding, repository structure and ownership. |
 | [Signova.excalidraw](../../Signova.excalidraw) | Hisham source archive | original, unchanged | Original board preserved; all text, connectors and six images reviewed as earlier planning evidence. |
 | [artifacts/README.md](../../artifacts/README.md) | Hisham and Ali coordinate; model owners own scientific releases | documentation | Directory guide for artifacts: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [artifacts/alphabet/README.md](../../artifacts/alphabet/README.md) | Osama; Ali verifies runtime acceptance | documentation | Directory guide for artifacts/alphabet: contents, ownership, inputs, outputs, consumers and exclusions. |
