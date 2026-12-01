@@ -16,12 +16,13 @@ file.
    see the vocabulary available in that mode.
 3. Review the preview and confirm the sign to add it to your transcript.
 
-| Mode | Supported vocabulary | How to sign |
+| Mode | Recognition | How to sign |
 | --- | --- | --- |
 | Alphabet | 31 alphabet signs using AASL31 | Hold one sign steady with your hand in view. |
-| Words | 30 isolated signs from the KArSL checkpoint | Keep your hands and shoulders in view. Sign one word, then lower your hands to finish it. |
+| Words | Isolated KArSL signs | Keep your hands and shoulders in view. Sign one word, then lower your hands to finish it. |
 
-The **Sign Library** includes alphabet photos and word video examples.
+The **Sign Library** includes video examples for **100 KArSL words** and
+photos for 31 alphabet signs.
 **Ask Signova** answers questions about the app in Arabic or English.
 The first visit after an idle period may take a moment while Azure starts
 the app and loads both models.
