@@ -17,7 +17,7 @@ Pull-request template and implemented repository CI, owned by Hisham.
 |---|---|
 | [workflows/](workflows/README.md) | Signova CI workflow, events, check name and future application-test guidance. |
 | [PULL_REQUEST_TEMPLATE.md](PULL_REQUEST_TEMPLATE.md) | PR review prompts for purpose, module, interfaces, dependencies, evidence, contract impact and reviewer. |
-| `README.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
+| `CI-GUIDE.md` | This directory guide: owner, inputs/outputs, consumers, exclusions and child-file responsibilities. |
 
 The later CI implementation task authorizes executable workflow/checker code. Frontend,
 backend, models and data application source remain comment-only. See the
