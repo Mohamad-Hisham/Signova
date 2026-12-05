@@ -7,9 +7,17 @@ PORT = 8055
 
 class CustomHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        """Serve files relative to the dashboard directory using the standard HTTP handler.
+
+        :param args: Positional arguments forwarded by the HTTP server.
+        :param kwargs: Additional handler keyword arguments.
+        """
         super().__init__(*args, directory=os.path.dirname(os.path.abspath(__file__)), **kwargs)
 
 def main():
+    """Open the dashboard on a loopback HTTP server and serve its static files until interrupted. The
+    browser opens automatically when available.
+    """
     server_address = ('127.0.0.1', PORT)
     httpd = HTTPServer(server_address, CustomHandler)
     url = f"http://localhost:{PORT}/index.html"

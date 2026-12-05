@@ -14,7 +14,11 @@ SPLITS = ("train", "val", "test")
 
 
 def download_kaggle_dataset(output_dir=None):
-    """Download the notebook's Kaggle dataset using the caller's Kaggle access."""
+    """Download the configured Kaggle alphabet dataset using the caller's Kaggle access.
+
+    :param output_dir: Optional directory to request from KaggleHub.
+    :returns: Local path to the downloaded dataset.
+    """
     import kagglehub
     kwargs = {"output_dir": str(output_dir)} if output_dir is not None else {}
     return Path(kagglehub.dataset_download(
@@ -23,7 +27,11 @@ def download_kaggle_dataset(output_dir=None):
 
 
 def audit_class_folders(data_root):
-    """Return image counts per folder and numeric suffixes shared across labels."""
+    """Audit class folders and identify filename suffixes shared across labels.
+
+    :param data_root: Dataset root with one subdirectory per class.
+    :returns: Mapping with image counts and shared numeric suffixes and their sorted labels.
+    """
     from collections import defaultdict
     data_root = Path(data_root)
     counts = {}
@@ -41,10 +49,15 @@ def audit_class_folders(data_root):
     return {"class_image_counts": counts, "shared_numeric_suffixes": shared}
 
 def create_grouped_manifest(data_root, output_path, random_state=42):
-    """Create the notebook's 70/15/15 split, grouping by filename suffix.
+    """Create the notebook's 70/15/15 train, validation, and test split by numeric filename groups.
 
-    A numeric suffix is only a grouping key; this function does not infer that
-    it identifies a signer.
+    :param data_root: Root with a directory of images for each class. The numeric suffix is a
+        grouping key only.
+    :param output_path: Destination CSV for image paths, labels, group IDs, and splits.
+    :param random_state: Seed controlling both group splits.
+    :returns: DataFrame written to the manifest CSV.
+    :raises ValueError: No supported images are found or an image lacks a numeric filename suffix.
+    :raises RuntimeError: A group appears in more than one split.
     """
     data_root = Path(data_root)
     records = []
@@ -87,7 +100,15 @@ def create_grouped_manifest(data_root, output_path, random_state=42):
 
 
 def load_manifest(manifest_path, data_root=None):
-    """Read and validate a split manifest; optionally rebase image paths."""
+    """Read a manifest, check split names and group separation, and optionally rebase its image paths.
+
+    :param manifest_path: Path to the split manifest CSV.
+    :param data_root: Optional new root containing label/filename paths.
+    :returns: Validated DataFrame with paths to existing images.
+    :raises ValueError: Required fields are missing, rows or splits are invalid, or a group crosses
+        splits.
+    :raises FileNotFoundError: At least one referenced image is missing.
+    """
     frame = pd.read_csv(manifest_path)
     required = {"image_path", "label", "group_id", "split"}
     missing = required - set(frame.columns)
@@ -113,7 +134,12 @@ def load_manifest(manifest_path, data_root=None):
 
 
 def build_class_to_idx(labels):
-    """Create the lexicographically sorted class mapping used in the notebook."""
+    """Create the lexicographically sorted class mapping used in the notebook.
+
+    :param labels: Iterable of class labels, possibly repeated.
+    :returns: Dictionary mapping each distinct label to a contiguous zero-based index.
+    :raises ValueError: No class labels are supplied.
+    """
     classes = sorted(set(labels))
     if not classes:
         raise ValueError("At least one class label is required")
@@ -124,6 +150,13 @@ class ManifestImageDataset(Dataset):
     """Load RGB images and integer targets from a manifest DataFrame."""
 
     def __init__(self, frame, class_to_idx, transform):
+        """Initialize the image dataset and verify its rows all have known labels.
+
+        :param frame: DataFrame containing image_path and label columns.
+        :param class_to_idx: Mapping from labels to integer class indices.
+        :param transform: Callable accepting a PIL RGB image and producing model input.
+        :raises ValueError: A manifest label is missing from the class map.
+        """
         self.frame = frame.reset_index(drop=True)
         self.class_to_idx = class_to_idx
         self.transform = transform
@@ -132,9 +165,18 @@ class ManifestImageDataset(Dataset):
             raise ValueError(f"Labels are absent from class map: {sorted(unknown)}")
 
     def __len__(self):
+        """Count rows available for training or evaluation.
+
+        :returns: Number of image records in the manifest subset.
+        """
         return len(self.frame)
 
     def __getitem__(self, index):
+        """Load one image as RGB and apply the configured transform.
+
+        :param index: Zero-based row position in the dataset.
+        :returns: Pair of transformed image and integer target class.
+        """
         row = self.frame.iloc[index]
         with Image.open(row["image_path"]) as image:
             image = image.convert("RGB")

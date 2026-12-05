@@ -23,6 +23,12 @@ ORIGIN = "http://localhost:5173"
 
 class LiveTestSocket:
     def __init__(self, app, session_id, origin=ORIGIN):
+        """Configure an in-process WebSocket client with two queues for ASGI events.
+
+        :param app: Application to call in the test.
+        :param session_id: Session UUID to use in the route.
+        :param origin: Optional Origin header value. Pass None to omit the header.
+        """
         self.app = app
         self.path = f"/api/v1/ws/sessions/{session_id}"
         self.origin = origin
@@ -30,6 +36,10 @@ class LiveTestSocket:
         self.from_server = asyncio.Queue()
 
     async def __aenter__(self):
+        """Start the application's socket task and send its initial ASGI connect event.
+
+        :returns: This test socket, ready to exchange messages.
+        """
         headers = [] if self.origin is None else [(b"origin", self.origin.encode())]
         scope = {
             "type": "websocket",
@@ -49,28 +59,56 @@ class LiveTestSocket:
         return self
 
     async def run(self, scope):
+        """Run the test application with queue-backed receive and send and expose a cancellable scope.
+
+        :param scope: ASGI WebSocket scope constructed for the test connection.
+        """
         with CancelScope() as cancel_scope:
             self.cancel_scope = cancel_scope
             await self.app(scope, self.to_server.get, self.from_server.put)
 
     async def __aexit__(self, _error_type, _error, _traceback):
+        """Simulate disconnect if needed and wait for the application task to stop.
+
+        :param _error_type: Exception type passed by the context manager, unused.
+        :param _error: Exception object passed by the context manager, unused.
+        :param _traceback: Exception traceback passed by the context manager, unused.
+        """
         if not self.task.done():
             await self.to_server.put({"type": "websocket.disconnect", "code": 1000})
         await asyncio.wait_for(self.task, timeout=3)
 
     async def send(self, value):
+        """Send a JSON-encoded WebSocket message with the protocol version added.
+
+        :param value: Live message fields such as type and its payload.
+        """
         await self.send_raw(text=json.dumps({"protocol_version": 1, **value}))
 
     async def send_raw(self, **payload):
+        """Inject a raw ASGI WebSocket receive frame for protocol validation tests.
+
+        :param payload: Keyword fields for the payload, typically text or bytes.
+        """
         await self.to_server.put({"type": "websocket.receive", **payload})
 
     async def receive(self):
+        """Read the next event sent by the test application with a three-second timeout.
+
+        :returns: ASGI message mapping.
+        """
         return await asyncio.wait_for(self.from_server.get(), timeout=3)
 
     async def expect_accept(self):
+        """Assert that the application's next WebSocket response accepts the connection."""
         assert (await self.receive())["type"] == "websocket.accept"
 
     async def event(self, event_type):
+        """Read and validate the next live envelope, including its event type and session ID.
+
+        :param event_type: Expected event type string.
+        :returns: Validated ServerEnvelope.
+        """
         output = await self.receive()
         assert output["type"] == "websocket.send"
         event = ServerEnvelope.model_validate_json(output["text"])
@@ -79,6 +117,10 @@ class LiveTestSocket:
         return event
 
     async def expect_close(self, code):
+        """Read the next ASGI socket event and assert that it closes with the expected status.
+
+        :param code: Expected WebSocket close code.
+        """
         message = await self.receive()
         assert message["type"] == "websocket.close"
         assert message["code"] == code
@@ -89,6 +131,12 @@ class StaticAdapter:
     required_sample_fps = None
 
     def __init__(self, mode, label_id, text):
+        """Create a static recognition adapter and record inputs observed by its predictor.
+
+        :param mode: Recognition mode used for the stub and its version.
+        :param label_id: Public label identifier used in the fixed prediction.
+        :param text: Public text used in the fixed prediction.
+        """
         self.mode = mode
         self.model_version = f"{mode}-socket-test"
         self.prediction = Prediction(
@@ -97,21 +145,43 @@ class StaticAdapter:
         self.samples = []
 
     def reset_stream(self, stream_id):
+        """Accept a test stream reset without changing the static prediction.
+
+        :param stream_id: Stream ID being reset.
+        """
         pass
 
     def predict(self, frames, times_ms):
+        """Record the received frame window and return the configured evidence.
+
+        :param frames: Sample frames provided to the adapter.
+        :param times_ms: Capture timestamps corresponding to frames, in milliseconds.
+        :returns: Fixed prediction for this static adapter.
+        """
         self.samples.append((frames, times_ms))
         return self.prediction
 
 
 class ScriptedWordStream:
     def __init__(self, prediction):
+        """Configure a scripted word stream that completes on each third observation.
+
+        :param prediction: Prediction to return when the scripted segment completes.
+        """
         self.prediction = prediction
         self.calls = []
         self.sample_count = 0
         self.closed = threading.Event()
 
     def predict(self, jpeg, capture_ms, *, reset=False):
+        """Record a sample and simulate a completed sign every three frames, restarting the count on
+        reset.
+
+        :param jpeg: JPEG frame bytes to validate and observe.
+        :param capture_ms: Capture time in milliseconds to record.
+        :param reset: Whether to discard the current sample count before observing.
+        :returns: Configured prediction on segment completion, otherwise None.
+        """
         assert jpeg.startswith(b"\xff\xd8")
         self.calls.append((capture_ms, reset))
         if reset:
@@ -122,6 +192,7 @@ class ScriptedWordStream:
         return None
 
     def close(self):
+        """Signal that the test stream was closed so a test can wait for cleanup."""
         self.closed.set()
 
 
@@ -134,9 +205,14 @@ class SegmentedWordAdapter:
     labels = ({"label_id": "hospital", "text": "مستشفى", "kind": "word"},)
 
     def __init__(self):
+        """Initialize an empty list of opened scripted streams for assertions."""
         self.streams = []
 
     def open_stream(self):
+        """Open and record a new scripted hospital-sign stream.
+
+        :returns: Fresh scripted word stream with its own observation count and close flag.
+        """
         stream = ScriptedWordStream(
             Prediction(
                 "hospital",
@@ -153,7 +229,12 @@ class SegmentedWordAdapter:
 
 @pytest.fixture
 def app_and_time():
+    """Provide a scriptable test clock and app with fixed alphabet and word predictions.
+
+    :returns: Pair of the FastAPI app and a one-element list holding the current monotonic time.
+    """
     now = [10.0]
+    # Read the current test time from the mutable one-element list.
     app = create_app(Settings(), clock=Clock(lambda: now[0]), load_models=False)
     app.state.adapter_registry.register(
         "alphabet", StaticAdapter("alphabet", "alef", "أ")
@@ -164,6 +245,11 @@ def app_and_time():
 
 @pytest.fixture
 def segmented_word_app(app_and_time):
+    """Replace the static word adapter with a stream that emits completed segments.
+
+    :param app_and_time: Test application and controllable clock fixture.
+    :returns: Tuple of the test app, its mutable clock value, and the segmented adapter.
+    """
     app, now = app_and_time
     registry = app.state.adapter_registry
     registry.unregister("word")
@@ -174,6 +260,10 @@ def segmented_word_app(app_and_time):
 
 @pytest.fixture
 def jpeg_data():
+    """Encode a synthetic camera image for the live transport tests.
+
+    :returns: Base64 string containing an 8 by 6 pixel RGB JPEG.
+    """
     with BytesIO() as buffer:
         Image.new("RGB", (8, 6), color=(30, 40, 50)).save(buffer, format="JPEG")
         return base64.b64encode(buffer.getvalue()).decode()
@@ -181,6 +271,12 @@ def jpeg_data():
 
 @asynccontextmanager
 async def client_and_session(app, mode="alphabet"):
+    """Create a paused authenticated test session and manage its in-process REST client.
+
+    :param app: App serving the session routes.
+    :param mode: Recognition mode for the new session.
+    :returns: Yields the REST client, session UUID, and bearer capability.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as client:
@@ -191,16 +287,36 @@ async def client_and_session(app, mode="alphabet"):
 
 
 def authorization(token):
+    """Prepare the REST Authorization header for a session.
+
+    :param token: Raw session capability from the creation response.
+    :returns: Dictionary with one bearer header.
+    """
     return {"Authorization": f"Bearer {token}"}
 
 
 async def live_auth(socket, token):
+    """Accept the connection, send protocol authentication, and validate the initial server event.
+
+    :param socket: In-process WebSocket client.
+    :param token: Session capability to send in the first live message.
+    :returns: Validated session.ready event.
+    """
     await socket.expect_accept()
     await socket.send({"type": "auth", "session_token": token})
     return await socket.event("session.ready")
 
 
 async def post_command(client, session_id, token, operation, fields):
+    """Send an idempotent REST session command and assert success.
+
+    :param client: In-process REST client.
+    :param session_id: Target session UUID.
+    :param token: Session bearer capability.
+    :param operation: Route suffix for the operation.
+    :param fields: JSON request fields.
+    :returns: Parsed HTTP 200 response mapping.
+    """
     response = await client.post(
         f"/api/v1/sessions/{session_id}/{operation}",
         json=fields,
@@ -213,6 +329,16 @@ async def post_command(client, session_id, token, operation, fields):
 async def start_capture(
     client, session_id, token, socket, *, state_version=0, revision=0
 ):
+    """Start capture and verify a corresponding live event reports the new stream.
+
+    :param client: In-process REST client.
+    :param session_id: Session UUID.
+    :param token: Session bearer capability.
+    :param socket: Authenticated test socket.
+    :param state_version: Expected session state version.
+    :param revision: Expected transcript revision.
+    :returns: Session snapshot after capture starts.
+    """
     body = await post_command(
         client,
         session_id,
@@ -231,6 +357,15 @@ async def start_capture(
 
 
 def frame_message(stream_id, seq, jpeg_data, *, width=8, height=6):
+    """Construct an unmirrored frame message for the live tests.
+
+    :param stream_id: ID of the capture stream.
+    :param seq: Frame sequence used to derive capture time at 110 ms intervals.
+    :param jpeg_data: Base64 JPEG payload.
+    :param width: Declared image width in pixels.
+    :param height: Declared image height in pixels.
+    :returns: Frame payload ready for sending through LiveTestSocket.
+    """
     return {
         "type": "frame",
         "stream_id": stream_id,
@@ -245,6 +380,12 @@ def frame_message(stream_id, seq, jpeg_data, *, width=8, height=6):
 
 @pytest.mark.asyncio
 async def test_real_alphabet_adapter_serves_the_live_api(jpeg_data, tmp_path):
+    """Run native alphabet inference through the live API and verify confirmation and cleanup with
+    local model assets.
+
+    :param jpeg_data: Synthetic JPEG fixture.
+    :param tmp_path: Temporary directory for unavailable or isolated model assets.
+    """
     if (
         not LOCAL_ALPHABET_CHECKPOINT.is_file()
         or not LOCAL_ALPHABET_HAND_MODEL.is_file()
@@ -317,6 +458,14 @@ async def test_real_alphabet_adapter_serves_the_live_api(jpeg_data, tmp_path):
 
 
 async def make_candidate(socket, stream_id, jpeg_data, now):
+    """Feed four observations to the live stream and verify preview identity, order, and eligibility.
+
+    :param socket: Authenticated test socket.
+    :param stream_id: ID of the active capture stream.
+    :param jpeg_data: Base64 fixture JPEG.
+    :param now: Mutable test clock list advanced after each sample.
+    :returns: Eligible candidate from the fourth processed frame.
+    """
     previous_id = None
     for seq in range(1, 5):
         await socket.send(frame_message(stream_id, seq, jpeg_data))
@@ -336,6 +485,17 @@ async def make_candidate(socket, stream_id, jpeg_data, now):
 
 
 async def confirm(client, session_id, token, socket, candidate, revision):
+    """Confirm a candidate and verify the REST and live transcript snapshots agree and the preview
+    clears.
+
+    :param client: In-process REST client.
+    :param session_id: Target session UUID.
+    :param token: Session bearer capability.
+    :param socket: Authenticated test socket receiving the two events.
+    :param candidate: Validated candidate to confirm.
+    :param revision: Expected transcript revision before confirmation.
+    :returns: Confirmation response with the new snapshot and item ID.
+    """
     body = await post_command(
         client,
         session_id,
@@ -361,6 +521,12 @@ async def confirm(client, session_id, token, socket, candidate, revision):
 async def test_completed_word_segments_can_be_confirmed_twice_and_switch_modes(
     segmented_word_app, jpeg_data
 ):
+    """Verify that successive completed word segments can each be confirmed and survive switching
+    modes.
+
+    :param segmented_word_app: App, test clock, and segmented word adapter fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, now, adapter = segmented_word_app
 
     async with (
@@ -372,6 +538,14 @@ async def test_completed_word_segments_can_be_confirmed_twice_and_switch_modes(
         stream_id = session["stream_id"]
 
         async def send_frame(seq, *, stream=stream_id, reason=None):
+            """Send a frame with a controlled inter-arrival time and verify its acknowledgment.
+
+            :param seq: Sequence number of the frame.
+            :param stream: Stream ID to send, defaulting to the original stream.
+            :param reason: Expected discard reason, or None for successful processing.
+            :returns: Candidate payload from the server, or None for a stale stream or empty
+                preview.
+            """
             now[0] += 0.11
             await socket.send(frame_message(stream, seq, jpeg_data))
             ack = await socket.event("frame.ack")
@@ -434,6 +608,11 @@ async def test_completed_word_segments_can_be_confirmed_twice_and_switch_modes(
 async def test_word_capture_gap_clears_preview_and_resets_the_next_sample(
     segmented_word_app, jpeg_data
 ):
+    """Verify that a frame gap clears word evidence and forces reset before the next sample.
+
+    :param segmented_word_app: App, clock, and scripted segment stream fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, now, adapter = segmented_word_app
 
     async with (
@@ -478,6 +657,12 @@ async def test_word_capture_gap_clears_preview_and_resets_the_next_sample(
 async def test_live_session_switches_both_ways_and_keeps_transcript(
     app_and_time, jpeg_data
 ):
+    """Verify that switching between live recognition modes replaces streams and retains the confirmed
+    transcript.
+
+    :param app_and_time: App and mutable test-time fixture with both adapters.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, now = app_and_time
     async with (
         client_and_session(app) as (client, session_id, token),
@@ -550,6 +735,11 @@ async def test_live_session_switches_both_ways_and_keeps_transcript(
 
 @pytest.mark.asyncio
 async def test_mode_switch_discards_inflight_predictions(app_and_time, jpeg_data):
+    """Verify that a result completing after a mode change is discarded as stale.
+
+    :param app_and_time: App with stub adapters and controllable time.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, _ = app_and_time
     alphabet = app.state.adapter_registry.get("alphabet")
     predict = alphabet.predict
@@ -557,6 +747,12 @@ async def test_mode_switch_discards_inflight_predictions(app_and_time, jpeg_data
     release = threading.Event()
 
     def predict_late(frames, times_ms):
+        """Hold a test inference open until the mode switch can complete.
+
+        :param frames: Frames passed to the adapter.
+        :param times_ms: Capture times aligned with the frames.
+        :returns: The original adapter's prediction after the test releases the worker.
+        """
         started.set()
         release.wait(1)
         return predict(frames, times_ms)
@@ -602,6 +798,11 @@ async def test_mode_switch_discards_inflight_predictions(app_and_time, jpeg_data
 
 @pytest.mark.asyncio
 async def test_capture_pause_and_reconnect_have_fresh_stream(app_and_time, jpeg_data):
+    """Verify that pause and reconnect invalidate old capture and allow a fresh stream to start.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, _ = app_and_time
     async with client_and_session(app) as (client, session_id, token):
         async with LiveTestSocket(app, session_id) as socket:
@@ -646,6 +847,10 @@ async def test_capture_pause_and_reconnect_have_fresh_stream(app_and_time, jpeg_
 
 @pytest.mark.asyncio
 async def test_disconnect_cleanup_survives_parent_cancellation(app_and_time):
+    """Verify that socket detach still clears capture ownership when the parent task is cancelled.
+
+    :param app_and_time: App and controllable test time fixture.
+    """
     app, _ = app_and_time
     async with client_and_session(app) as (client, session_id, token):
         async with LiveTestSocket(app, session_id) as socket:
@@ -662,6 +867,11 @@ async def test_disconnect_cleanup_survives_parent_cancellation(app_and_time):
     "origin", [None, "http://localhost:5173.invalid", "http://127.0.0.1:8080"]
 )
 async def test_origin_requires_exact_allowlist_match(app_and_time, origin):
+    """Verify that opening the live socket requires an exact allowed origin.
+
+    :param app_and_time: App with the configured origin allowlist.
+    :param origin: Origin header value to test, or None to omit it.
+    """
     app, _ = app_and_time
     async with (
         client_and_session(app) as (_, session_id, _),
@@ -672,6 +882,11 @@ async def test_origin_requires_exact_allowlist_match(app_and_time, origin):
 
 @pytest.mark.asyncio
 async def test_authentication_timeout_credentials_and_second_socket(app_and_time):
+    """Verify authentication timeout and missing or invalid credentials, plus rejection of a second
+    live socket.
+
+    :param app_and_time: App and controllable test time fixture.
+    """
     app, _ = app_and_time
     app.state.live.auth_timeout_seconds = 0.05
     async with client_and_session(app) as (_, session_id, token):
@@ -721,6 +936,13 @@ async def test_authentication_timeout_credentials_and_second_socket(app_and_time
 async def test_malformed_or_oversize_live_input(
     app_and_time, message, close_code, error_code
 ):
+    """Verify rejection of malformed or oversized WebSocket messages with the expected terminal error.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param message: Raw receive-frame fields containing the invalid message.
+    :param close_code: Expected WebSocket close code.
+    :param error_code: Expected public error code.
+    """
     app, _ = app_and_time
     async with (
         client_and_session(app) as (_, session_id, token),
@@ -739,6 +961,12 @@ async def test_malformed_or_oversize_live_input(
 async def test_invalid_camera_frame_is_rejected_before_model(
     app_and_time, jpeg_data, invalid
 ):
+    """Verify that invalid frame payloads are rejected before any model call is made.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param jpeg_data: Valid base64 JPEG used to construct the mutated payload.
+    :param invalid: Name of the invalid payload case to exercise.
+    """
     app, _ = app_and_time
     async with (
         client_and_session(app) as (client, session_id, token),
@@ -768,6 +996,12 @@ async def test_invalid_camera_frame_is_rejected_before_model(
 async def test_delete_and_idle_expiry_send_content_free_terminal_events(
     app_and_time, termination
 ):
+    """Verify that deletion and idle expiry close the socket with a terminal event free of transcript
+    content.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param termination: Whether to delete the session or advance its clock past expiry.
+    """
     app, now = app_and_time
     async with (
         client_and_session(app) as (client, session_id, token),
@@ -793,6 +1027,10 @@ async def test_delete_and_idle_expiry_send_content_free_terminal_events(
 
 @pytest.mark.asyncio
 async def test_live_connection_caps_pending_auth_and_idle_link(app_and_time):
+    """Verify both the cap on pending WebSocket authentications and closure on link inactivity.
+
+    :param app_and_time: App and controllable test time fixture.
+    """
     app, _ = app_and_time
     app.state.live.max_pending_auth = 1
     app.state.live.link_timeout_seconds = 0.05
@@ -813,6 +1051,12 @@ async def test_live_connection_caps_pending_auth_and_idle_link(app_and_time):
 async def test_temporal_warmup_warns_when_frame_rate_is_too_low(
     app_and_time, jpeg_data
 ):
+    """Verify that a temporal model window below its sample-rate requirement yields a warning and no
+    candidate.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, now = app_and_time
     adapter = app.state.adapter_registry.get("word")
     adapter.window_samples = 3
@@ -843,10 +1087,20 @@ async def test_temporal_warmup_warns_when_frame_rate_is_too_low(
 
 @pytest.mark.asyncio
 async def test_adapter_failure_sends_safe_terminal_error(app_and_time, jpeg_data):
+    """Verify that adapter errors close the live socket with safe diagnostics and the frame sequence.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    """
     app, _ = app_and_time
     adapter = app.state.adapter_registry.get("alphabet")
 
     def fail(*_args):
+        """Simulate a native adapter failure containing details that must stay out of the response.
+
+        :param _args: Unused inference arguments passed by the server.
+        :raises RuntimeError: Simulated adapter failure.
+        """
         raise RuntimeError("private model path")
 
     adapter.predict = fail
@@ -868,6 +1122,13 @@ async def test_adapter_failure_sends_safe_terminal_error(app_and_time, jpeg_data
 async def test_inference_timeout_sends_retryable_ack_and_next_frame_recovers(
     app_and_time, jpeg_data, monkeypatch
 ):
+    """Verify that a worker timeout produces retryable feedback and that later frames recover after the
+    worker finishes.
+
+    :param app_and_time: App and controllable test time fixture.
+    :param jpeg_data: Base64 JPEG camera sample.
+    :param monkeypatch: Pytest fixture used to replace and restore the adapter's predictor.
+    """
     app, now = app_and_time
     recognition = app.state.recognition_service
     recognition.inference_timeout_seconds = 0.05
@@ -876,6 +1137,11 @@ async def test_inference_timeout_sends_retryable_ack_and_next_frame_recovers(
     release = threading.Event()
 
     def slow_prediction(*args):
+        """Delay the stubbed inference until the test releases it.
+
+        :param args: Arguments forwarded to the original predictor.
+        :returns: Original predictor's result after release.
+        """
         assert release.wait(3)
         return original_predict(*args)
 

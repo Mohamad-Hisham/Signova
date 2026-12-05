@@ -19,6 +19,13 @@ if "CONTAINER_APP_NAME" in environ:
     @app.middleware("http")
     async def restore_client_address(request: Request, call_next):
         # Azure ingress appends its observed client IP on the right.
+        """Restore the client IP address observed by Azure ingress when it is valid and dispatch the
+        request.
+
+        :param request: HTTP request with the optional forwarded-for header.
+        :param call_next: Async downstream request handler.
+        :returns: Response returned by the downstream application.
+        """
         forwarded = request.headers.getlist("x-forwarded-for")
         if forwarded:
             with suppress(ValueError):
@@ -28,6 +35,10 @@ if "CONTAINER_APP_NAME" in environ:
 
 
 async def index() -> FileResponse:
+    """Serve the built frontend entry point for direct visits to SPA routes.
+
+    :returns: File response with index.html and a no-cache response header.
+    """
     return FileResponse(INDEX, headers={"Cache-Control": "no-cache"})
 
 

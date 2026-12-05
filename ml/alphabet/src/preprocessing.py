@@ -9,7 +9,10 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
 def build_eval_transform():
-    """Deterministic RGB resize/tensor/normalization used in val/test/serving."""
+    """Compose the deterministic preprocessing used by validation, test, and inference.
+
+    :returns: Transform mapping a PIL RGB image to a 224 by 224 tensor with ImageNet normalization.
+    """
     return transforms.Compose([
         transforms.Resize(IMAGE_SIZE),
         transforms.ToTensor(),
@@ -18,7 +21,13 @@ def build_eval_transform():
 
 
 def build_train_transform(rotation_degrees=8, brightness=0.15, contrast=0.15):
-    """Notebook training transform; stochastic augmentation is train-only."""
+    """Compose image preprocessing and stochastic rotation and color adjustment for training.
+
+    :param rotation_degrees: Maximum random rotation in degrees.
+    :param brightness: Strength of random brightness variation.
+    :param contrast: Strength of random contrast variation.
+    :returns: Transform mapping a training image to a normalized tensor after augmentation.
+    """
     return transforms.Compose([
         transforms.Resize(IMAGE_SIZE),
         transforms.RandomRotation(rotation_degrees),
@@ -29,7 +38,12 @@ def build_train_transform(rotation_degrees=8, brightness=0.15, contrast=0.15):
 
 
 def as_rgb(image: Image.Image) -> Image.Image:
-    """Convert a PIL image to RGB, matching the notebook loader."""
+    """Convert a PIL image to RGB for consistent three-channel preprocessing.
+
+    :param image: Input image to convert.
+    :returns: PIL image in RGB mode.
+    :raises TypeError: The input is not a PIL image.
+    """
     if not isinstance(image, Image.Image):
         raise TypeError("image must be a PIL.Image.Image")
     return image.convert("RGB")

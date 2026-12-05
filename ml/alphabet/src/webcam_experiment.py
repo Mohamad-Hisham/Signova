@@ -13,6 +13,10 @@ HISTORY_SIZE = 15
 
 
 def main() -> None:
+    """Run the local alphabet webcam experiment using the default camera, checkpoint, and hand
+    detector. Show a mirrored preview and print stable labels based on hand crops and recent votes
+    until capture ends or the user presses q.
+    """
     import cv2
     import mediapipe as mp
     import numpy as np

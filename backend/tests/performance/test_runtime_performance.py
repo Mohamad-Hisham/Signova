@@ -21,10 +21,21 @@ ORIGIN = "http://localhost:5173"
 
 
 def p95(samples):
+    """Calculate the nearest-rank 95th percentile of nonempty latency observations.
+
+    :param samples: Latency samples, all measured in the same units.
+    :returns: Value at the 95th percentile after sorting.
+    """
     return sorted(samples)[math.ceil(0.95 * len(samples)) - 1]
 
 
 async def receive(socket, event_type):
+    """Receive and validate a timed live event in the performance test.
+
+    :param socket: Connected WebSocket client.
+    :param event_type: Expected type of the next server event.
+    :returns: Validated data mapping of the event.
+    """
     envelope = ServerEnvelope.model_validate_json(
         await asyncio.wait_for(socket.recv(), timeout=4)
     )
@@ -35,6 +46,12 @@ async def receive(socket, event_type):
 @pytest.mark.performance
 @pytest.mark.asyncio
 async def test_local_http_and_native_frame_latency(serve_backend, tmp_path):
+    """Measure local startup, REST, and native frame latency and verify live alphabet confirmation
+    under concurrent HTTP reads.
+
+    :param serve_backend: Loopback Uvicorn fixture used to serve the test app.
+    :param tmp_path: Temporary directory for a nonexistent word checkpoint.
+    """
     if not (
         LOCAL_ALPHABET_CHECKPOINT.is_file() and LOCAL_ALPHABET_HAND_MODEL.is_file()
     ):
@@ -90,6 +107,9 @@ async def test_local_http_and_native_frame_latency(serve_backend, tmp_path):
         http_latencies = {url: [] for url, _ in routes}
 
         async def read_batch():
+            """Issue repeated reads on the selected REST routes and record their successful request
+            latencies in milliseconds.
+            """
             for _ in range(8):
                 for url, headers in routes:
                     started = perf_counter()

@@ -30,16 +30,33 @@ class SpaceNotAllowedError(ValueError):
 
 class InvalidTranscriptItem(ValueError):
     def __init__(self, index: int, field: str, reason: str) -> None:
+        """Record a replacement validation error and locate its field within the item list.
+
+        :param index: Zero-based index of the replacement item.
+        :param field: Name of the rejected field.
+        :param reason: Safe explanation for the validation failure.
+        """
         super().__init__(reason)
         self.path = f"items.{index}.{field}"
 
 
 def normalize_text(text: str) -> str:
+    """Normalize transcript line endings to LF and compose Unicode characters using NFC.
+
+    :param text: Raw transcript or item text.
+    :returns: Normalized text.
+    """
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     return unicodedata.normalize("NFC", text)
 
 
 def _render_mode(item: dict, default: str) -> str:
+    """Select the spacing rules for one confirmed item from its kind or stored rendering mode.
+
+    :param item: Internal transcript item.
+    :param default: Session mode to use if a manual item has no stored mode.
+    :returns: Mode used to render this item.
+    """
     kind = item.get("kind")
     if kind == "word":
         return "word"
@@ -49,6 +66,12 @@ def _render_mode(item: dict, default: str) -> str:
 
 
 def derive_text(mode: str, items: list[dict]) -> str:
+    """Assemble transcript text with word separators and boundaries between alphabet and word runs.
+
+    :param mode: Fallback recognition mode for items without one.
+    :param items: Confirmed transcript items in display order.
+    :returns: Normalized transcript string.
+    """
     fragments: list[str] = []
     previous_mode = None
     for item in items:
@@ -69,6 +92,12 @@ def derive_text(mode: str, items: list[dict]) -> str:
 
 
 def public_transcript_items(items: list[dict]) -> list[dict]:
+    """Convert internal items to public fields without mutating the original list.
+
+    :param items: Internal transcript items, possibly carrying rendering metadata and datetime
+        values.
+    :returns: Item copies with private render mode removed and datetime timestamps serialized.
+    """
     wire_items = []
     for item in items:
         wire_item = {key: value for key, value in item.items() if key != "_render_mode"}
@@ -85,6 +114,14 @@ def validate_transcript(
     max_items: int = MAX_TRANSCRIPT_ITEMS,
     max_characters: int = MAX_TRANSCRIPT_CHARACTERS,
 ) -> None:
+    """Enforce both item-count and rendered-character budgets.
+
+    :param mode: Recognition mode used as the rendering fallback.
+    :param items: Proposed transcript items to check.
+    :param max_items: Maximum allowed item count.
+    :param max_characters: Maximum allowed length of the rendered Unicode text.
+    :raises TranscriptLimitExceeded: The item count or rendered text exceeds its budget.
+    """
     if len(items) > max_items:
         raise TranscriptLimitExceeded
     if len(derive_text(mode, items)) > max_characters:
@@ -102,6 +139,20 @@ def append_model_item(
     model_version: str,
     confirmed_by: str = "manual",
 ) -> dict:
+    """Append accepted model evidence, update the timestamp, and advance the transcript revision after
+    validation.
+
+    :param record: Session record whose lock the caller holds.
+    :param text: Recognized Arabic text.
+    :param english: Optional approved English gloss.
+    :param kind: Public item kind, such as letter or word.
+    :param label_id: Public model label ID.
+    :param score: Model confidence score.
+    :param model_version: Version of the adapter that produced the evidence.
+    :param confirmed_by: How the prediction was confirmed.
+    :returns: Confirmed item with a fresh ID and creation time.
+    :raises TranscriptLimitExceeded: The append would exceed the transcript budget.
+    """
     item = {
         "item_id": new_uuid(),
         "text": normalize_text(text),
@@ -123,6 +174,16 @@ def append_model_item(
 
 
 def append_space(record, expected_revision: int) -> None:
+    """Insert one user space and advance the transcript revision and timestamp.
+
+    :param record: Locked alphabet session record.
+    :param expected_revision: Transcript revision expected by the caller.
+    :returns: None after a successful append.
+    :raises WrongModeError: The mode is not alphabet.
+    :raises CaptureActiveError: A stream is still capturing.
+    :raises SpaceNotAllowedError: The edit would add a leading or repeated space.
+    :raises TranscriptLimitExceeded: The new transcript exceeds its limits.
+    """
     check_revision(record, expected_revision)
     if record.mode != "alphabet":
         raise WrongModeError
@@ -158,6 +219,17 @@ def replace_transcript(
     expected_revision: int,
     replacements: list[dict],
 ) -> None:
+    """Replace the ordered transcript after validating every item and preserve evidence for unchanged
+    text.
+
+    :param record: Locked session record whose transcript is being edited.
+    :param expected_revision: Expected transcript revision.
+    :param replacements: Ordered item mappings with text and optional existing IDs.
+    :returns: None. On success updates the items, revision, and timestamp.
+    :raises CaptureActiveError: Capture must be paused before editing.
+    :raises InvalidTranscriptItem: Text or an existing item ID is invalid.
+    :raises TranscriptLimitExceeded: The replacement exceeds a transcript limit.
+    """
     check_revision(record, expected_revision)
     if record.status == "capturing":
         raise CaptureActiveError
@@ -215,6 +287,12 @@ def replace_transcript(
 
 
 def clear_transcript(record, expected_revision: int) -> None:
+    """Drop all confirmed items and advance the transcript revision and timestamp.
+
+    :param record: Locked session record to clear.
+    :param expected_revision: Expected transcript revision.
+    :raises RevisionConflict: The current revision differs from the caller's revision.
+    """
     check_revision(record, expected_revision)
     record.items = []
     record.transcript_revision += 1

@@ -14,6 +14,10 @@ ORIGIN = "http://localhost:5173"
 
 @pytest_asyncio.fixture
 async def library_client():
+    """Provide an in-process HTTP client for the educational catalogue with models disabled.
+
+    :returns: Yields an AsyncClient for requests against an isolated app.
+    """
     app = create_app(Settings(_env_file=None), load_models=False)
     async with AsyncClient(
         transport=ASGITransport(app=app),
@@ -27,6 +31,10 @@ async def library_client():
 async def test_catalogue_serves_the_complete_dataset_when_models_are_unavailable(
     library_client,
 ):
+    """Verify that the full educational catalogue is served when recognition readiness is unavailable.
+
+    :param library_client: HTTP client for the Sign Library and health endpoints.
+    """
     ready = await library_client.get("/api/v1/health/ready")
     assert ready.status_code == 503
     assert ready.json()["modes"] == {"word": False, "alphabet": False}
@@ -58,6 +66,10 @@ async def test_catalogue_serves_the_complete_dataset_when_models_are_unavailable
 async def test_every_local_photo_decodes_and_supports_http_cache_revalidation(
     library_client,
 ):
+    """Verify that bundled photos decode and advertise validators usable for cache revalidation.
+
+    :param library_client: HTTP client for the Sign Library and media endpoints.
+    """
     catalogue = SignLibrary.model_validate(
         (await library_client.get(SIGN_LIBRARY_PREFIX)).json()
     )
@@ -93,7 +105,16 @@ async def test_every_local_photo_decodes_and_supports_http_cache_revalidation(
 async def test_catalogue_read_failure_returns_safe_error_and_keeps_server_live(
     library_client, monkeypatch
 ):
+    """Verify that catalogue failures produce safe HTTP errors without breaking liveness.
+
+    :param library_client: Client for the test application.
+    :param monkeypatch: Pytest fixture for substituting a failing catalogue loader.
+    """
     def broken_catalogue():
+        """Simulate a filesystem failure containing a private path.
+
+        :raises OSError: The injected catalogue read failure.
+        """
         raise OSError("private catalogue path")
 
     monkeypatch.setattr("app.api.sign_library._catalogue_body", broken_catalogue)

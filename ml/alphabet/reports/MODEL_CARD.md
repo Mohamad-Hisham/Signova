@@ -27,7 +27,7 @@
 - Split method: filename numeric suffix groups, seed 42; train 5,456, validation 1,173, test 1,227. The notebook found zero group overlap between partitions.
 - **Limitation:** numeric suffixes were not verified as signer IDs. Therefore the experiment does not establish independent-signer generalization.
 - Pretraining: torchvision default MobileNetV3-Small weights. The precise package/weight revision was not pinned in the run record.
-- The executed training notebook is the source for this card's historical metrics. Its SHA-256 is `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`. The source modules mirror its workflow. [Training notebook](evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb) [Run summary](RUN_SUMMARY_AASL31.md)
+- The executed training notebook is the source for this card's historical metrics. Its SHA-256 is `1d9ac118cba4ff6e6cef68df0ccd62fc40d77a221e341edac25d14d5ff0e3281`. The source modules mirror its workflow. [Training notebook](evidence/aasl31_full_frame_baseline_v1/Alphabet.ipynb) [Run summary](RUN_SUMMARY_AASL31.md)
 
 ## Training and selection
 

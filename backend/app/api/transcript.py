@@ -56,12 +56,22 @@ class ExportParameters(ExportQuery):
     @field_validator("revision", mode="before")
     @classmethod
     def decode_decimal_revision(cls, value: object) -> object:
+        """Parse a base-ten ASCII revision from query text before strict schema validation.
+
+        :param value: Raw revision value supplied by the query parser.
+        :returns: Integer for an ASCII decimal string, otherwise the original value for validation.
+        """
         if isinstance(value, str) and value.isascii() and value.isdecimal():
             return int(value)
         return value
 
 
 def _revision_conflict(record: SessionRecord) -> ApiError:
+    """Build the public conflict response for a stale transcript revision.
+
+    :param record: Session record holding the current revision.
+    :returns: HTTP 409 API error with the current revision in its details.
+    """
     return ApiError(
         409,
         "REVISION_CONFLICT",
@@ -71,6 +81,12 @@ def _revision_conflict(record: SessionRecord) -> ApiError:
 
 
 def _ensure_mutable(record: SessionRecord) -> None:
+    """Require a session to be connected before changing its transcript.
+
+    :param record: Session record whose status and state version are checked.
+    :returns: None if the session is connected.
+    :raises ApiError: The session is disconnected.
+    """
     if record.status == "disconnected":
         raise ApiError(
             409,
@@ -90,6 +106,19 @@ async def _mutate(
     cause: TranscriptCause,
     change: Callable[[SessionRecord], None],
 ) -> dict:
+    """Authenticate, lock, and run an idempotent transcript mutation, publishing events only when
+    applied.
+
+    :param request: Request carrying session, socket, and recognition services.
+    :param session_id: ID of the session to mutate.
+    :param body: Validated transcript command and expected revision.
+    :param authorization: Bearer capability supplied by the client.
+    :param idempotency_key: Canonical UUID header for replay handling.
+    :param cause: Operation type used for events and clear-specific cleanup.
+    :param change: Callable that applies the requested edit to the locked record.
+    :returns: Session response after the mutation or its successful replay.
+    :raises ApiError: Authentication, command, state, or transcript rules reject the request.
+    """
     record = require_session(request, session_id, authorization)
     command_id = require_command_id(idempotency_key)
     store = request.app.state.session_store
@@ -97,6 +126,11 @@ async def _mutate(
     async with record.lock:
 
         def operation():
+            """Apply the captured edit and, for a clear, reset capture evidence and recovery before
+            publishing.
+
+            :returns: Fresh session snapshot after refreshing the idle deadline.
+            """
             nonlocal applied
             check_revision(record, body.expected_revision)
             _ensure_mutable(record)
@@ -171,7 +205,15 @@ async def add_space(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
-    """Append one explicit space while alphabet capture is paused."""
+    """Append one explicit space while alphabet capture is paused.
+
+    :param request: Request carrying session and socket services.
+    :param session_id: ID of the session to edit.
+    :param body: Expected transcript revision.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated or replayed session snapshot.
+    """
     return await _mutate(
         request,
         session_id,
@@ -179,6 +221,8 @@ async def add_space(
         authorization,
         idempotency_key,
         cause="space",
+        # Apply the space to the locked record at the requested revision and return the service
+        # result.
         change=lambda record: append_space(record, body.expected_revision),
     )
 
@@ -193,7 +237,15 @@ async def replace_session_transcript(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
-    """Replace the whole confirmed item list while capture is paused."""
+    """Replace the whole confirmed item list while capture is paused.
+
+    :param request: Request carrying session and socket services.
+    :param session_id: ID of the session to edit.
+    :param body: New item list and expected transcript revision.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated or replayed session snapshot.
+    """
     replacements = [item.model_dump() for item in body.items]
     return await _mutate(
         request,
@@ -202,6 +254,7 @@ async def replace_session_transcript(
         authorization,
         idempotency_key,
         cause="replace",
+        # Apply the validated replacement items to the locked record at the requested revision.
         change=lambda record: replace_transcript(
             record, body.expected_revision, replacements
         ),
@@ -220,7 +273,15 @@ async def clear_session_transcript(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
-    """Remove confirmed text and active capture evidence."""
+    """Remove confirmed text and active capture evidence, pause the session, and disable recovery.
+
+    :param request: Request carrying session, socket, and recognition services.
+    :param session_id: ID of the session to clear.
+    :param body: Expected transcript revision.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated or replayed session snapshot.
+    """
     return await _mutate(
         request,
         session_id,
@@ -228,6 +289,7 @@ async def clear_session_transcript(
         authorization,
         idempotency_key,
         cause="clear",
+        # Clear the locked record's transcript at the requested revision.
         change=lambda record: clear_transcript(record, body.expected_revision),
     )
 
@@ -248,7 +310,15 @@ async def export_session_transcript(
     query: Annotated[ExportParameters, Query()],
     authorization: Authorization = None,
 ):
-    """Download the exact confirmed text at the requested revision."""
+    """Download the exact confirmed text at the requested revision.
+
+    :param request: Request carrying the session store.
+    :param session_id: ID of the session to export.
+    :param query: Validated revision and TXT format query.
+    :param authorization: Bearer capability for the session.
+    :returns: UTF-8 text attachment or empty HTTP 204, with the revision and no-store headers.
+    :raises ApiError: The session is inaccessible or the requested revision is stale.
+    """
     record = require_session(request, session_id, authorization)
     async with record.lock:
         check_session_current(request, record)

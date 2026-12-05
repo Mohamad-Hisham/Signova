@@ -19,7 +19,12 @@ VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv"}
 
 
 def compute_md5(file_path: Path, chunk_size: int = 65536) -> str:
-    """Compute MD5 checksum for exact duplicate detection."""
+    """Compute a streaming MD5 checksum used for exact duplicate detection.
+
+    :param file_path: Path to the file to read in binary mode.
+    :param chunk_size: Size of each read in bytes.
+    :returns: Lowercase hexadecimal MD5 checksum.
+    """
     hasher = hashlib.md5()
     with open(file_path, "rb") as f:
         while chunk := f.read(chunk_size):
@@ -28,7 +33,12 @@ def compute_md5(file_path: Path, chunk_size: int = 65536) -> str:
 
 
 def inspect_image(file_path: Path) -> dict:
-    """Decode image safely (supporting Unicode paths) and inspect channels."""
+    """Decode an image and check whether its RGB channels contain different data.
+
+    :param file_path: Path to an image file, including Unicode names.
+    :returns: Readability, dimensions, channel count, and true-color flag. Unreadable images return
+        zero dimensions.
+    """
     try:
         buf = np.fromfile(str(file_path), dtype=np.uint8)
         img = cv2.imdecode(buf, cv2.IMREAD_UNCHANGED)
@@ -46,7 +56,11 @@ def inspect_image(file_path: Path) -> dict:
 
 
 def inspect_video(file_path: Path) -> dict:
-    """Inspect video stream readability, resolution, FPS, and frame count."""
+    """Read video stream metadata and release the capture object.
+
+    :param file_path: Path to the video file.
+    :returns: Readability, resolution, rounded frame rate, and reported frame count.
+    """
     cap = cv2.VideoCapture(str(file_path))
     if not cap.isOpened():
         return {"readable": False, "width": 0, "height": 0, "fps": 0.0, "frame_count": 0}
@@ -59,7 +73,12 @@ def inspect_video(file_path: Path) -> dict:
 
 
 def run_inventory(source_dir: Path, output_csv: Path) -> None:
-    """Walk source directory and write media inventory CSV."""
+    """Walk the source tree and inventory supported images and videos without altering media files.
+
+    :param source_dir: Root of the raw media tree.
+    :param output_csv: CSV destination for relative paths, labels, hashes, and media properties when
+        rows exist.
+    """
     rows = []
     for root, _, files in os.walk(source_dir):
         for fname in sorted(files):
@@ -105,6 +124,7 @@ def run_inventory(source_dir: Path, output_csv: Path) -> None:
 
 
 def main() -> None:
+    """Read source and output paths from the CLI and produce the dataset inventory."""
     parser = argparse.ArgumentParser(description="Signova Media Inventory Tool")
     parser.add_argument("--source", type=Path, required=True, help="Root directory of raw dataset")
     parser.add_argument("--output", type=Path, required=True, help="Output inventory CSV path")

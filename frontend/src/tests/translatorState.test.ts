@@ -12,6 +12,16 @@ import {
 
 const timestamp = "2026-11-27T12:00:00Z";
 
+/**
+ * Build a schema-validated alphabet session with controlled state and transcript versions.
+ *
+ * @param revision - Transcript revision to expose.
+ * @param text - Confirmed transcript text. Empty text produces an empty item list.
+ * @param stateVersion - Session state version for merge ordering.
+ * @param status - Status of the session, defaulting to capturing.
+ * @param streamId - Current stream ID, or null if there is no active stream.
+ * @returns Parsed Session fixture.
+ */
 function session(
   revision: number,
   text: string,
@@ -54,6 +64,12 @@ function session(
   });
 }
 
+/**
+ * Build validated evidence for an eligible alphabet preview.
+ *
+ * @param streamId - Stream ID that owns the preview.
+ * @returns Parsed Candidate fixture with a stable letter and short lifetime.
+ */
 function candidate(streamId = "stream-1") {
   return CandidateSchema.parse({
     candidate_id: "candidate-1",
@@ -69,7 +85,9 @@ function candidate(streamId = "stream-1") {
   });
 }
 
+/** Group reducer tests for state merges, live candidate handling, and model readiness. */
 describe("translator snapshot and preview state", () => {
+  /** Verify that updating a candidate never adds it to the confirmed transcript. */
   it("keeps candidate previews out of the confirmed transcript", () => {
     const active = session(0, "");
     const state = sessionReducer(
@@ -87,6 +105,7 @@ describe("translator snapshot and preview state", () => {
     expect(next.session?.transcript.text).toBe("");
   });
 
+  /** Verify that reducer state rejects a preview from a stream that no longer owns capture. */
   it("rejects a candidate from an obsolete stream", () => {
     const state = sessionReducer(
       initialTranslatorState("alphabet"),
@@ -101,6 +120,10 @@ describe("translator snapshot and preview state", () => {
     expect(next.candidate).toBeNull();
   });
 
+  /**
+   * Verify that a newer state version can update capture without rolling back a newer transcript
+   * revision.
+   */
   it("does not roll back text when a newer capture state carries an older revision", () => {
     const current = session(2, "باب", 4, "paused", null);
     const nextCaptureState = session(1, "old", 5, "capturing", "stream-2");
@@ -112,6 +135,10 @@ describe("translator snapshot and preview state", () => {
     expect(merged.transcript.text).toBe("باب");
   });
 
+  /**
+   * Verify that the terminal deleted state ignores later snapshots that contain former transcript
+   * content.
+   */
   it("does not restore content after the local deletion barrier is terminal", () => {
     const stateWithText = sessionReducer(
       initialTranslatorState("alphabet"),
@@ -130,6 +157,7 @@ describe("translator snapshot and preview state", () => {
     expect(lateSnapshot.hiddenTranscript).toBe(true);
   });
 
+  /** Verify that alphabet and word readiness are tracked independently in the model catalogue. */
   it("tracks readiness independently for each recognition mode", () => {
     const state = sessionReducer(initialTranslatorState("alphabet"), {
       type: "CATALOGUE_READY",

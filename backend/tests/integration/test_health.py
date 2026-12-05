@@ -10,6 +10,7 @@ from app.models.base import ModelAdapter
 
 @pytest.mark.asyncio
 async def test_live_health():
+    """Verify that liveness reports HTTP 200 and the alive status with model loading disabled."""
     app = create_app(Settings(_env_file=None), load_models=False)
     transport = ASGITransport(app=app)
 
@@ -25,6 +26,9 @@ async def test_live_health():
 
 @pytest.mark.asyncio
 async def test_ready_health_without_models():
+    """Verify that readiness reports HTTP 503 and per-mode status when the required model is
+    unavailable.
+    """
     app = create_app(Settings(_env_file=None), load_models=False)
     transport = ASGITransport(app=app)
 
@@ -57,6 +61,12 @@ async def test_ready_health_without_models():
 async def test_ready_health_tracks_registered_required_modes(
     registered_modes, required_modes, status_code
 ):
+    """Verify that readiness is based on registration of all required modes and performs no inference.
+
+    :param registered_modes: Modes to register with a stub adapter.
+    :param required_modes: Configured modes required for readiness.
+    :param status_code: Expected HTTP response status.
+    """
     app = create_app(
         Settings(_env_file=None, required_modes=required_modes), load_models=False
     )

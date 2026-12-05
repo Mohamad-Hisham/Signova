@@ -39,6 +39,17 @@ class AlphabetAdapter:
         close_detector: Callable[[], None],
         model_version: str,
     ):
+        """Create a synchronized alphabet adapter and verify that the model classes match the Arabic
+        label map.
+
+        :param predictor: Loaded classifier with a probability interface and ordered classes.
+        :param arabic_labels: Mapping from model class IDs to Arabic text.
+        :param find_hand_box: Callable mapping an RGB image to a hand box or None.
+        :param close_detector: Callable that releases the detector.
+        :param model_version: Public identifier for this model and detector combination.
+        :raises ValueError: Fewer than two classes are available or the label map disagrees with the
+            checkpoint.
+        """
         if len(predictor.classes) < 2 or set(predictor.classes) != arabic_labels.keys():
             raise ValueError(
                 "Alphabet checkpoint classes do not match the Arabic class map"
@@ -64,6 +75,14 @@ class AlphabetAdapter:
         checkpoint_sha256: str | None = None,
         hand_model_sha256: str | None = None,
     ) -> AlphabetAdapter:
+        """Verify both artifacts, initialize CPU inference, and warm up the model and detector.
+
+        :param checkpoint_path: File path to the alphabet checkpoint.
+        :param hand_model_path: File path to the hand landmarker model.
+        :param checkpoint_sha256: Optional expected SHA-256 of the classifier checkpoint.
+        :param hand_model_sha256: Optional expected SHA-256 of the detector file.
+        :returns: Ready adapter with a version derived from both artifact digests.
+        """
         checkpoint_digest = artifact_sha256(checkpoint_path, checkpoint_sha256)
         detector_digest = artifact_sha256(hand_model_path, hand_model_sha256)
 
@@ -82,6 +101,12 @@ class AlphabetAdapter:
         detector = build_hand_landmarker(hand_model_path)
 
         def find_hand_box(image: Image.Image) -> HandBox | None:
+            """Run the captured stateless landmarker and select its largest hand box.
+
+            :param image: RGB PIL image in its original camera orientation.
+            :returns: Pixel crop bounds for the largest valid hand, or None if no valid box is
+                found.
+            """
             media_image = mp.Image(
                 image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(image)
             )
@@ -103,6 +128,16 @@ class AlphabetAdapter:
             raise
 
     def predict(self, frames: list[bytes], times_ms: list[float]) -> Prediction:
+        """Decode one JPEG, crop to the detected hand, and require both a top score and a lead over the
+        runner-up.
+
+        :param frames: List containing exactly one JPEG frame.
+        :param times_ms: List containing the corresponding single capture timestamp in milliseconds.
+        :returns: Accepted letter evidence or an unusable no_hand or uncertain prediction.
+        :raises ValueError: The input does not contain exactly one sample or the frame format is not
+            JPEG.
+        :raises RuntimeError: The adapter has been closed.
+        """
         if len(frames) != 1 or len(times_ms) != 1:
             raise ValueError("Alphabet recognition requires one frame and timestamp")
         with self._inference_lock:
@@ -132,6 +167,12 @@ class AlphabetAdapter:
             )
 
     def _reject(self, reason: str, score: float) -> Prediction:
+        """Construct an unusable prediction without exposing letter text.
+
+        :param reason: Public reason code for rejection.
+        :param score: Measured confidence, or zero without a classification.
+        :returns: Rejected evidence stamped with the adapter's version.
+        """
         return Prediction(
             label_id=None,
             text=None,
@@ -143,9 +184,14 @@ class AlphabetAdapter:
         )
 
     def reset_stream(self, stream_id: str) -> None:
-        """The adapter has no per-stream state to reset."""
+        """Acknowledge stream reset for the stateless alphabet adapter.
+
+        :param stream_id: ID of the stream being reset.
+        :returns: None. Inference state is local to each image.
+        """
 
     def close(self) -> None:
+        """Close the hand detector once while holding the inference lock."""
         with self._inference_lock:
             if not self._closed:
                 self._closed = True

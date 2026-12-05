@@ -48,6 +48,12 @@ logger = logging.getLogger(__name__)
 
 
 async def _load_alphabet(settings: Settings) -> AlphabetAdapter | None:
+    """Load the alphabet model and hand detector in a worker thread, using bundled integrity digests
+    for default asset paths.
+
+    :param settings: Settings with the checkpoint and detector paths and optional SHA-256 digests.
+    :returns: Loaded alphabet adapter or None after a logged startup failure.
+    """
     checkpoint_digest = settings.alphabet_checkpoint_sha256
     if (
         checkpoint_digest is None
@@ -77,6 +83,12 @@ async def _load_alphabet(settings: Settings) -> AlphabetAdapter | None:
 
 
 async def _load_word(settings: Settings) -> WordAdapter | None:
+    """Load the word checkpoint and its detectors in a worker thread, applying default detector digests
+    when appropriate.
+
+    :param settings: Settings with model paths and optional SHA-256 digests.
+    :returns: Loaded word adapter or None after a logged startup failure.
+    """
     pose_digest = settings.word_pose_model_sha256
     if (
         pose_digest is None
@@ -113,6 +125,14 @@ def create_app(
     clock: Clock | None = None,
     load_models: bool = True,
 ) -> FastAPI:
+    """Assemble the API, in-memory services, HTTP policy, live socket hub, and startup and shutdown
+    handlers.
+
+    :param settings: Optional settings instance. The environment is read by default.
+    :param clock: Optional clock for service timing and tests.
+    :param load_models: Whether the lifespan should load recognition models at startup.
+    :returns: Configured FastAPI application with its own service instances.
+    """
     settings = settings or get_settings()
     clock = clock or Clock()
     registry = AdapterRegistry()
@@ -121,6 +141,11 @@ def create_app(
     creation_rate = CreationRateLimiter(clock, settings.creation_requests_per_minute)
 
     def terminate(record: SessionRecord, reason: TerminalReason) -> None:
+        """Invalidate a session stream and send a deletion or expiry event before closing the socket.
+
+        :param record: Session being terminated by the store.
+        :param reason: Reason code identifying user deletion or the expiry condition.
+        """
         if record.stream_id is not None:
             recognition.invalidate_stream(record.stream_id)
         event_type = "session.deleted" if reason == "user" else "session.expired"
@@ -143,6 +168,10 @@ def create_app(
     )
 
     async def sweep() -> None:
+        """Periodically expire sessions and evict stale entries from the creation rate limiter.
+
+        :returns: None when cancelled. Runs as a background task for the application lifespan.
+        """
         while True:
             await asyncio.sleep(settings.sweep_interval_seconds)
             store.sweep_expired()
@@ -150,6 +179,12 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        """Manage model readiness and background cleanup for the application lifetime.
+
+        :param _app: FastAPI app passed by the framework. Services come from the enclosing factory.
+        :returns: Async context that yields after startup and releases sockets, sessions,
+            recognition workers, and adapters on exit.
+        """
         alphabet = word = cleanup = None
         try:
             if load_models:

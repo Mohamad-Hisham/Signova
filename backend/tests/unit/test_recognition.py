@@ -22,10 +22,16 @@ class TestTime:
     __test__ = False
 
     def __init__(self):
+        """Initialize a manually advanced test clock starting at ten seconds."""
         self.now = 10.0
+        # Return the fixture's current test timestamp to the Clock.
         self.clock = Clock(lambda: self.now)
 
     def advance(self, seconds):
+        """Advance the simulated monotonic clock used by recognition calls.
+
+        :param seconds: Number of seconds to add.
+        """
         self.now += seconds
 
 
@@ -34,6 +40,11 @@ class StubAdapter:
     model_version = "unit-test-v1"
 
     def __init__(self, *, window_samples=1, required_sample_fps=None):
+        """Create a configurable fixed-output alphabet test adapter and record calls.
+
+        :param window_samples: Number of frames required before classification.
+        :param required_sample_fps: Optional minimum frame sampling rate.
+        """
         self.window_samples = window_samples
         self.required_sample_fps = required_sample_fps
         self.prediction = Prediction(
@@ -43,15 +54,35 @@ class StubAdapter:
         self.resets = []
 
     def reset_stream(self, stream_id):
+        """Record that a stream reset was requested by the recognition service.
+
+        :param stream_id: ID of the stream being reset.
+        """
         self.resets.append(stream_id)
 
     def predict(self, frames, times_ms):
+        """Capture inference inputs for assertions and return the current test evidence.
+
+        :param frames: JPEG frames in the model window.
+        :param times_ms: Capture timestamps in milliseconds.
+        :returns: Configured synthetic prediction.
+        """
         self.windows.append((frames, times_ms))
         return self.prediction
 
 
 async def process(service, stream, seq, capture_ms, payload=b"sample", max_fps=10):
+    """Admit and process one synthetic frame through the recognition service.
+
+    :param service: Service under test.
+    :param stream: Stream state to use.
+    :param seq: Frame sequence number.
+    :param capture_ms: Sample capture timestamp in milliseconds.
+    :param payload: Fixture bytes supplied when the frame is loaded.
+    :param max_fps: Maximum admitted frames per second.
+    """
     service.admit_frame(
+        # Return the captured fixture frame bytes when the recognition service requests them.
         stream.stream_id, seq, capture_ms, lambda: payload, max_fps=max_fps
     )
     await service.process_admitted_frame(stream.stream_id)
@@ -59,6 +90,9 @@ async def process(service, stream, seq, capture_ms, payload=b"sample", max_fps=1
 
 @pytest.mark.asyncio
 async def test_preview_stability_confirmation_and_release():
+    """Verify that previews become eligible only after stability, failed commits preserve the
+    candidate, and release rearms recognition.
+    """
     time = TestTime()
     adapter = StubAdapter()
     service = RecognitionService(time.clock, {"word": adapter})
@@ -77,6 +111,11 @@ async def test_preview_stability_confirmation_and_release():
         time.advance(0.11)
 
     def fail_append(prediction):
+        """Simulate a failed transcript write after validating the predicted text.
+
+        :param prediction: Fresh prediction offered by the candidate service.
+        :raises RuntimeError: The synthetic write failure.
+        """
         assert prediction.text == "أ"
         raise RuntimeError("write failed")
 
@@ -85,6 +124,7 @@ async def test_preview_stability_confirmation_and_release():
     assert service.current_candidate(stream_id)[0] == candidate_id
     assert (
         service.commit_candidate(
+            # Return the candidate prediction's label ID as the successful test mutation result.
             stream_id, candidate_id, lambda prediction: prediction.label_id
         )
         == "alef"
@@ -124,6 +164,9 @@ async def test_preview_stability_confirmation_and_release():
 
 @pytest.mark.asyncio
 async def test_alphabet_continues_after_confirm_and_rearms_repeats_on_release():
+    """Verify that alphabet capture can confirm a different stable letter and that repeats require
+    deliberate release.
+    """
     time = TestTime()
     adapter = StubAdapter()
     service = RecognitionService(time.clock, {"alphabet": adapter})
@@ -139,6 +182,13 @@ async def test_alphabet_continues_after_confirm_and_rearms_repeats_on_release():
     seq = 0
 
     async def observe(prediction, frames=4):
+        """Set the stub prediction, feed controlled samples at 110 ms intervals, and read the resulting
+        preview.
+
+        :param prediction: Evidence produced by each synthetic frame.
+        :param frames: Number of observations to send.
+        :returns: Latest public candidate view or None.
+        """
         nonlocal seq
         adapter.prediction = prediction
         for _ in range(frames):
@@ -172,6 +222,9 @@ async def test_alphabet_continues_after_confirm_and_rearms_repeats_on_release():
 
 @pytest.mark.asyncio
 async def test_temporal_window_counts_and_enforces_sampling_rate():
+    """Verify that a temporal adapter requires a complete window and rejects samples below its
+    configured rate.
+    """
     time = TestTime()
     adapter = StubAdapter(window_samples=3, required_sample_fps=5)
     service = RecognitionService(time.clock, {"word": adapter})
@@ -198,6 +251,9 @@ async def test_temporal_window_counts_and_enforces_sampling_rate():
 
 @pytest.mark.asyncio
 async def test_stream_sequence_rate_gap_and_candidate_timeout():
+    """Verify sequence checks, frame rate limits, continuity resets, and candidate expiry on an
+    advancing clock.
+    """
     time = TestTime()
     adapter = StubAdapter()
     service = RecognitionService(
@@ -230,6 +286,9 @@ async def test_stream_sequence_rate_gap_and_candidate_timeout():
 
 @pytest.mark.asyncio
 async def test_inference_timeout_keeps_native_slot_until_completion():
+    """Verify that a timed-out inference retains its process-wide worker slot until the native call
+    completes.
+    """
     clock = Clock()
     adapter = StubAdapter()
     service = RecognitionService(
@@ -240,6 +299,12 @@ async def test_inference_timeout_keeps_native_slot_until_completion():
     old_predict = adapter.predict
 
     def slow_prediction(frames, times_ms):
+        """Hold a synthetic inference thread to exercise service timeout and worker limits.
+
+        :param frames: Frames the service sends to the adapter.
+        :param times_ms: Capture timestamps paired with the frames.
+        :returns: Original adapter prediction when the call resumes.
+        """
         started.set()
         release.wait(1)
         return old_predict(frames, times_ms)
@@ -264,12 +329,19 @@ async def test_inference_timeout_keeps_native_slot_until_completion():
 
 @pytest.mark.asyncio
 async def test_late_result_is_discarded_when_stream_is_replaced():
+    """Verify that a worker result arriving after a stream is replaced cannot affect the new stream."""
     adapter = StubAdapter()
     service = RecognitionService(Clock(), {"alphabet": adapter})
     started = threading.Event()
     release = threading.Event()
 
     def prediction_after_release(frames, times_ms):
+        """Return the stub prediction after the test invalidates its originating stream.
+
+        :param frames: Original frame window supplied to the worker.
+        :param times_ms: Capture timestamps supplied to the worker.
+        :returns: The fixed adapter prediction.
+        """
         started.set()
         release.wait(1)
         return adapter.prediction

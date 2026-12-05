@@ -21,6 +21,16 @@ from .preprocessing import build_eval_transform, build_train_transform
 
 
 def train(config_path, manifest_path, output_dir, data_root=None):
+    """Train the alphabet classifier on manifest train rows and select weights by best validation
+    macro-F1.
+
+    :param config_path: YAML file with architecture, preprocessing, and training settings.
+    :param manifest_path: CSV manifest with train and validation rows.
+    :param output_dir: Directory for the manifest, class mapping, training metrics, and best
+        checkpoint.
+    :param data_root: Optional root to rebase manifest image paths.
+    :returns: None. Writes run artifacts and prints training progress.
+    """
     config_path = Path(config_path)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     frame = load_manifest(manifest_path, data_root=data_root)
@@ -133,6 +143,9 @@ def train(config_path, manifest_path, output_dir, data_root=None):
 
 
 def main():
+    """Read training paths and options from the CLI, then run alphabet training and write its
+    artifacts.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     here = Path(__file__).resolve().parents[1]
     parser.add_argument("--config", default=here / "configs" / "aasl31_full_frame_baseline.yaml")

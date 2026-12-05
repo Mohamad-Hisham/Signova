@@ -19,7 +19,12 @@ import numpy as np
 
 
 def measure_image_quality(img_path: Path) -> tuple[bool, float, float]:
-    """Return (readable, laplacian_blur_var, hsv_brightness_mean)."""
+    """Decode an image and measure sharpness and exposure for the quality audit.
+
+    :param img_path: Path to the input image, including Unicode filenames.
+    :returns: Readability flag, grayscale Laplacian variance, and mean HSV value. Both measurements
+        are zero if decoding fails.
+    """
     try:
         buf = np.fromfile(str(img_path), dtype=np.uint8)
         img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
@@ -40,7 +45,14 @@ def run_cleaning(
     config_json: Path,
     output_csv: Path,
 ) -> None:
-    """Audit media files and write keep/quarantine decisions."""
+    """Audit media against configured quality thresholds and report decisions for unreadable,
+    duplicate, or low-quality samples.
+
+    :param source_dir: Directory from which inventory relative paths are resolved.
+    :param inventory_csv: CSV containing inventory rows and media metadata.
+    :param config_json: JSON configuration containing the quality_audit thresholds.
+    :param output_csv: Destination CSV for audit decisions and measurements on nonempty input.
+    """
     with open(config_json, "r", encoding="utf-8") as f:
         cfg = json.load(f)["quality_audit"]
 
@@ -108,6 +120,7 @@ def run_cleaning(
 
 
 def main() -> None:
+    """Read source, inventory, configuration, and output paths from the CLI and write the media audit."""
     parser = argparse.ArgumentParser(description="Signova Quality Audit & Cleaning CLI")
     parser.add_argument("--source", type=Path, required=True, help="Root directory of raw dataset")
     parser.add_argument("--inventory", type=Path, required=True, help="Input inventory CSV")

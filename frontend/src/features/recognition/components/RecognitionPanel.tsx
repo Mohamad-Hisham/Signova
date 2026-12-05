@@ -8,9 +8,18 @@ type Props = {
   candidate: Candidate | null;
   capturing: boolean;
   pending: string | null;
+  /** Ask the workspace to commit the eligible candidate. */
   onConfirm: () => void;
 };
 
+/**
+ * Show a live candidate with stability and eligibility indicators and enable manual confirmation
+ * when ready.
+ *
+ * @param props - Active mode and model, current candidate, capture and pending state, and
+ *   confirmation handler.
+ * @returns React section showing the candidate or empty state with a confirmation control.
+ */
 export default function RecognitionPanel({
   mode,
   model,

@@ -17,6 +17,12 @@ from app.models.alphabet import AlphabetAdapter
 async def test_registration_and_model_cleanup_follow_app_lifespan(
     monkeypatch, tmp_path
 ):
+    """Verify startup registration, digest forwarding, repeated readiness checks, and a single adapter
+    close on shutdown.
+
+    :param monkeypatch: Pytest patch helper for replacing native model loading.
+    :param tmp_path: Temporary directory used to point word loading at a missing checkpoint.
+    """
     adapter = Mock(spec=AlphabetAdapter, model_version="test-alphabet")
     load = Mock(return_value=adapter)
     monkeypatch.setattr(AlphabetAdapter, "load", load)
@@ -44,6 +50,11 @@ async def test_registration_and_model_cleanup_follow_app_lifespan(
 
 @pytest.mark.asyncio
 async def test_missing_artifact_keeps_health_live_and_alphabet_unready(tmp_path):
+    """Verify that missing artifacts leave readiness unavailable while liveness stays healthy and
+    response text omits private paths.
+
+    :param tmp_path: Temporary directory supplying nonexistent checkpoint paths.
+    """
     missing = tmp_path / "missing.pth"
     app = create_app(
         Settings(
@@ -74,5 +85,9 @@ async def test_missing_artifact_keeps_health_live_and_alphabet_unready(tmp_path)
     ],
 )
 def test_rejects_configuration_that_exceeds_contract(fields):
+    """Verify that invalid origin, mode, and frame settings fail validation.
+
+    :param fields: Invalid setting overrides for this parametrized case.
+    """
     with pytest.raises(ValidationError):
         Settings(_env_file=None, **fields)

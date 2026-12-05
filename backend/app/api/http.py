@@ -15,6 +15,11 @@ logger = logging.getLogger(__name__)
 
 
 def error_response(error: ApiError) -> JSONResponse:
+    """Serialize the API error envelope and attach its status and response headers.
+
+    :param error: Application error containing a safe public envelope.
+    :returns: JSON response suitable for sending to the HTTP client.
+    """
     return JSONResponse(
         error.envelope.model_dump(mode="json"),
         status_code=error.status_code,
@@ -23,12 +28,24 @@ def error_response(error: ApiError) -> JSONResponse:
 
 
 async def api_error_handler(_request: Request, exc: ApiError) -> JSONResponse:
+    """Render a known application error through FastAPI's exception handler.
+
+    :param _request: Request supplied by FastAPI, unused by this handler.
+    :param exc: Application error to serialize.
+    :returns: JSON response containing the public error envelope.
+    """
     return error_response(exc)
 
 
 async def validation_error_handler(
     _request: Request, exc: RequestValidationError
 ) -> JSONResponse:
+    """Convert validation failures into safe field paths and reasons without echoing submitted values.
+
+    :param _request: Request supplied by FastAPI, unused by this handler.
+    :param exc: FastAPI exception listing request validation failures.
+    :returns: HTTP 422 JSON error with the rejected field paths and safe reasons.
+    """
     fields = []
     for error in exc.errors():
         error_type = error["type"]
@@ -59,10 +76,22 @@ async def validation_error_handler(
 
 class ApiRequestMiddleware:
     def __init__(self, app: ASGIApp, body_limit: int):
+        """Configure middleware for the versioned HTTP API.
+
+        :param app: Downstream ASGI application.
+        :param body_limit: Maximum REST request body size in bytes.
+        """
         self.app = app
         self.body_limit = body_limit
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Enforce request rules, render safe errors, and disable caching on session responses.
+
+        :param scope: ASGI connection scope containing protocol, path, and HTTP metadata.
+        :param receive: Coroutine that reads incoming ASGI messages.
+        :param send: Coroutine that sends ASGI response messages.
+        :returns: None. Writes responses through send and forwards other traffic to the app.
+        """
         if scope["type"] != "http" or not scope["path"].startswith("/api/v1/"):
             await self.app(scope, receive, send)
             return
@@ -72,6 +101,11 @@ class ApiRequestMiddleware:
         responded = False
 
         async def output(message: Message) -> None:
+            """Track response start and add a no-store header to private session responses.
+
+            :param message: Outgoing ASGI response frame.
+            :returns: None. Forwards the response frame to the client.
+            """
             nonlocal responded
             if message["type"] == "http.response.start":
                 responded = True
@@ -97,6 +131,15 @@ class ApiRequestMiddleware:
     async def _receive_body(
         self, scope: Scope, receive: Receive
     ) -> Callable[[], Awaitable[Message]] | None:
+        """Buffer and validate supported HTTP request bodies before handing them to the router.
+
+        :param scope: HTTP scope describing the method and request headers.
+        :param receive: Original ASGI message receiver.
+        :returns: Validated receiver that replays the body, the original receiver for other methods,
+            or None after disconnect.
+        :raises ApiError: A body exceeds the limit, is forbidden for the method, or is not UTF-8
+            JSON media.
+        """
         method = scope["method"]
         if method not in {"GET", "DELETE", "POST", "PATCH"}:
             return receive
@@ -160,6 +203,10 @@ class ApiRequestMiddleware:
         pending = True
 
         async def replay() -> Message:
+            """Replay the complete buffered request body once, then delegate to the original channel.
+
+            :returns: An ASGI request frame followed by whatever the underlying receiver supplies.
+            """
             nonlocal pending
             if pending:
                 pending = False

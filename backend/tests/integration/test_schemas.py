@@ -8,6 +8,10 @@ from app.schemas.common import Candidate, Item, Session, Transcript
 
 @pytest.fixture
 def candidate_data():
+    """Supply minimal valid word candidate evidence for schema tests.
+
+    :returns: Mapping of normalized public candidate and stream fields.
+    """
     return {
         "candidate_id": "candidate-1",
         "stream_id": "stream-1",
@@ -23,6 +27,10 @@ def candidate_data():
 
 
 def test_session_and_candidate_use_shared_evidence(candidate_data):
+    """Verify that the public candidate and confirmed item share the evidence text and score.
+
+    :param candidate_data: Valid serialized word candidate fixture.
+    """
     now = datetime.now(UTC)
     item = Item(
         item_id="item-1",
@@ -67,6 +75,12 @@ def test_session_and_candidate_use_shared_evidence(candidate_data):
     ],
 )
 def test_candidate_rejects_each_invalid_field(candidate_data, field, value):
+    """Verify that a malformed candidate reports a validation error at the modified field.
+
+    :param candidate_data: Baseline valid candidate payload.
+    :param field: Name of the field to replace or add.
+    :param value: Value the candidate schema should reject.
+    """
     with pytest.raises(ValidationError) as raised:
         Candidate.model_validate({**candidate_data, field: value})
     assert {error["loc"] for error in raised.value.errors()} == {(field,)}
@@ -83,6 +97,13 @@ def test_candidate_rejects_each_invalid_field(candidate_data, field, value):
 def test_transcript_requires_integer_revision_and_utc_timestamp(
     revision, updated_at, field
 ):
+    """Verify that a malformed transcript revision or timestamp is rejected with the expected field
+    path.
+
+    :param revision: Revision supplied to the transcript.
+    :param updated_at: Timestamp supplied to the transcript.
+    :param field: Field expected to fail validation.
+    """
     with pytest.raises(ValidationError) as raised:
         Transcript(revision=revision, items=[], text="", updated_at=updated_at)
     assert {error["loc"] for error in raised.value.errors()} == {(field,)}

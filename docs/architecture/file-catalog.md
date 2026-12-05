@@ -10,16 +10,9 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 | [.github/workflows/README.md](../../.github/workflows/README.md) | Hisham with Adham/Ali/model-owner input | documentation | Directory guide for .github/workflows: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) | Hisham | implemented CI workflow | Read-only push, combined-main PR, post-merge, merge-group and manual repository checks. |
 | [.gitignore](../../.gitignore) | Hisham; Basil and model owners review content exceptions | Git safety configuration | Prevent secrets, local environments, restricted media, dataset payloads and large model artifacts entering Git. |
-| [CONTRIBUTING.md](../../CONTRIBUTING.md) | Hisham | documentation | Simple contribution process, review duties and evidence rules for all six teammates. |
 | [LICENSE](../../LICENSE) | Existing repository owner | original, unchanged | Original license preserved byte for byte; does not grant external data/model rights. |
-| [README.md](../../README.md) | Hisham | documentation | Public project overview, demo, local setup and deployment links. |
-| [START-HERE.md](../../START-HERE.md) | Hisham | documentation | Detailed contributor onboarding, repository structure and ownership. |
+| [README.md](../../README.md) | Hisham | documentation | Project overview, architecture diagrams, setup, API reference, repository structure, testing, deployment, team and contribution process. |
 | [Signova.excalidraw](../../Signova.excalidraw) | Hisham source archive | original, unchanged | Original board preserved; all text, connectors and six images reviewed as earlier planning evidence. |
-| [artifacts/README.md](../../artifacts/README.md) | Hisham and Ali coordinate; model owners own scientific releases | documentation | Directory guide for artifacts: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [artifacts/alphabet/README.md](../../artifacts/alphabet/README.md) | Osama; Ali verifies runtime acceptance | documentation | Directory guide for artifacts/alphabet: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [artifacts/alphabet/RELEASE-TEMPLATE.md](../../artifacts/alphabet/RELEASE-TEMPLATE.md) | Osama | documentation | Model-specific complete release checklist and future immutable external reference format without fake artifacts. |
-| [artifacts/words/README.md](../../artifacts/words/README.md) | Bavly; Ali verifies runtime acceptance | documentation | Directory guide for artifacts/words: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [artifacts/words/RELEASE-TEMPLATE.md](../../artifacts/words/RELEASE-TEMPLATE.md) | Bavly | documentation | Model-specific complete release checklist and future immutable external reference format without fake artifacts. |
 | [backend/.env.example](../../backend/.env.example) | Ali | configuration example | Document server settings and artifact path overrides for both modes. |
 | [backend/README.md](../../backend/README.md) | Hisham and Ali | documentation | Directory guide for backend: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [backend/app/README.md](../../backend/app/README.md) | Hisham and Ali | documentation | Directory guide for backend/app: contents, ownership, inputs, outputs, consumers and exclusions. |
@@ -74,18 +67,15 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 | [data/scripts/validate_release.py](../../data/scripts/validate_release.py) | Basil | comment-only placeholder | Reserve hard dataset release checks and receiver compatibility validation. |
 | [data/source_register/README.md](../../data/source_register/README.md) | Basil | documentation | Directory guide for data/source_register: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [docs/README.md](../../docs/README.md) | Hisham; document-specific owners named inside | documentation | Directory guide for docs: contents, ownership, inputs, outputs, consumers and exclusions. |
+| [docs/assets/signova-banner.svg](../../docs/assets/signova-banner.svg) | Hisham | documentation asset | Root README banner showing the project name and MediaPipe hand landmarks. |
 | [docs/architecture/README.md](../../docs/architecture/README.md) | Hisham | documentation | Directory guide for docs/architecture: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [docs/architecture/file-catalog.md](../../docs/architecture/file-catalog.md) | Hisham | documentation | Complete per-file owner, purpose and placeholder/original status inventory. |
 | [docs/architecture/monorepo-structure.md](../../docs/architecture/monorepo-structure.md) | Hisham | documentation | Directory dependency rules and every meaningful deviation from the requested/handbook layouts. |
 | [docs/architecture/repository-tree.md](../../docs/architecture/repository-tree.md) | Hisham | documentation | Complete project file tree including all original references and new scaffold files. |
 | [docs/architecture/runtime-data-flow.md](../../docs/architecture/runtime-data-flow.md) | Hisham with Ali and Adham | documentation | Live sampling, REST/WebSocket sequence, candidate/commit distinction and transcript lifecycle diagrams. |
 | [docs/architecture/system-overview.md](../../docs/architecture/system-overview.md) | Hisham | documentation | System context, modular monorepo components, model integration and scope boundaries with diagrams. |
-| [docs/datasets/README.md](../../docs/datasets/README.md) | Basil with Hisham review | documentation | Directory guide for docs/datasets: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [docs/datasets/data-governance.md](../../docs/datasets/data-governance.md) | Basil with Hisham, Ali, Adham and model-owner review | documentation | Separate storage domains, Git safety, authorized offline releases, live privacy and withdrawal responsibilities. |
-| [docs/datasets/source-register.md](../../docs/datasets/source-register.md) | Basil | documentation | Traceable but explicitly unverified candidate datasets from the board and the required source-audit fields. |
 | [docs/runbooks/README.md](../../docs/runbooks/README.md) | Hisham coordinates; module owners maintain their operational instructions | documentation | Directory guide for docs/runbooks: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [docs/runbooks/continuous-integration.md](../../docs/runbooks/continuous-integration.md) | Hisham | documentation | Local commands, event/revision behavior, hosted success/failure tests and main required-check setup. |
-| [docs/runbooks/integration-checklist.md](../../docs/runbooks/integration-checklist.md) | Hisham | documentation | Future cross-module acceptance matrix separating software correctness, scientific evidence and current scaffold status. |
 | [docs/team/README.md](../../docs/team/README.md) | Hisham | documentation | Directory guide for docs/team: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [docs/team/git-workflow.md](../../docs/team/git-workflow.md) | Hisham | documentation | Issue-to-branch-to-review-to-main workflow with clear contract and Git-safety responsibilities. |
 | [docs/team/handoffs.md](../../docs/team/handoffs.md) | Hisham with all module owners | documentation | Diagram and concrete producer/receiver contents, acceptance and defect-routing for all six teammates. |
@@ -134,7 +124,6 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 | [frontend/src/styles/README.md](../../frontend/src/styles/README.md) | Adham | documentation | Directory guide for frontend/src/styles: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [frontend/src/styles/global.css](../../frontend/src/styles/global.css) | Adham | comment-only placeholder | Reserve global responsive, RTL/LTR, focus and plain-text layout behavior. |
 | [frontend/src/styles/tokens.css](../../frontend/src/styles/tokens.css) | Adham | comment-only placeholder | Reserve consistent accessible visual tokens for Signova UI. |
-| [frontend/tests/README.md](../../frontend/tests/README.md) | Adham | documentation | Directory guide for frontend/tests: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [frontend/tsconfig.json](../../frontend/tsconfig.json) | Adham | empty JSON configuration placeholder | Valid empty JSON placeholder; future compiler/JSX/strictness options are documented in frontend README. |
 | [frontend/vite.config.ts](../../frontend/vite.config.ts) | Adham | comment-only placeholder | Reserve future Vite development/build and test-compatible configuration. |
 | [ml/README.md](../../ml/README.md) | Osama and Bavly; Hisham coordinates boundaries | documentation | Directory guide for ml: contents, ownership, inputs, outputs, consumers and exclusions. |
@@ -142,7 +131,7 @@ Owner: Hisham. The catalogue records the role and source status of repository fi
 | [ml/alphabet/configs/README.md](../../ml/alphabet/configs/README.md) | Osama | documentation | Directory guide for ml/alphabet/configs: contents, ownership, inputs, outputs, consumers and exclusions. |
 | [ml/alphabet/reports/MODEL_CARD.md](../../ml/alphabet/reports/MODEL_CARD.md) | Osama | documentation | Describe the AASL31 model, evaluation evidence and live integration limits. |
 | [ml/alphabet/reports/README.md](../../ml/alphabet/reports/README.md) | Osama | documentation | Directory guide for ml/alphabet/reports: contents, ownership, inputs, outputs, consumers and exclusions. |
-| [ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb](../../ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb) | Osama | experiment record | Preserve the alphabet training and hand detection experiment. |
+| [ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Alphabet.ipynb](../../ml/alphabet/reports/evidence/aasl31_full_frame_baseline_v1/Alphabet.ipynb) | Osama | experiment record | Preserve the alphabet training and hand detection experiment. |
 | [ml/alphabet/requirements.in](../../ml/alphabet/requirements.in) | Osama | comment-only placeholder | Reserve direct dependency intent for alphabet model development. |
 | [ml/alphabet/requirements.lock.txt](../../ml/alphabet/requirements.lock.txt) | Osama | comment-only placeholder | Reserve a tested dependency lock for alphabet reproducibility. |
 | [ml/alphabet/src/README.md](../../ml/alphabet/src/README.md) | Osama | documentation | Directory guide for ml/alphabet/src: contents, ownership, inputs, outputs, consumers and exclusions. |

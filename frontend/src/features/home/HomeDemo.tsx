@@ -17,8 +17,20 @@ const landmarks = [
   [256, 268], [267, 248], [277, 230], [286, 215],
 ];
 
+/**
+ * Draw one stylized hand of the homepage's illustrative recognition scene.
+ *
+ * @param props - Side determining the mirrored SVG geometry.
+ * @returns SVG group containing the arm, palm, fingers, and joint markers.
+ */
 function NeuralHand({ side }: { side: "left" | "right" }) {
   return (
+    /**
+     * Create the curved SVG stroke at one finger position for the selected side.
+     *
+     * @param finger - Zero-based finger number from zero through four.
+     * @returns SVG path with coordinates computed for that finger.
+     */
     <g className={`ai-hand ai-hand-${side}`}>
       <path className="ai-arm" d={side === "left"
         ? "M218 330 C194 302 164 286 126 274"
@@ -45,6 +57,19 @@ function NeuralHand({ side }: { side: "left" | "right" }) {
       {[
         [126, 252], [106, 202], [143, 202], [151, 258], [112, 210],
         [394, 252], [414, 202], [377, 202], [369, 258], [408, 210],
+      /**
+       * Keep only the joint coordinates belonging to the requested side.
+       *
+       * @param _ - Joint coordinate pair whose value is unused by this filter.
+       * @param index - Index in the combined left and right coordinate list.
+       * @returns True when this joint belongs to the selected hand.
+       */
+      /**
+       * Render one selected hand joint as an SVG marker.
+       *
+       * @param pair - Pair containing the marker's x and y coordinates.
+       * @returns SVG circle positioned at the joint.
+       */
       ].filter((_, index) => side === "left" ? index < 5 : index >= 5).map(([cx, cy]) => (
         <circle key={`${cx}-${cy}`} className="ai-joint" cx={cx} cy={cy} r="4" />
       ))}
@@ -52,17 +77,36 @@ function NeuralHand({ side }: { side: "left" | "right" }) {
   );
 }
 
+/**
+ * Render the homepage's illustrative recognition loop with cycling example signs and motion
+ * controls.
+ *
+ * @returns React section containing the animation, example prediction, and sample transcript.
+ */
 export default function HomeDemo() {
   const panel = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const [exampleIndex, setExampleIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  /**
+   * Cycle the demo through sample signs when animations are enabled and playback is active.
+   *
+   * @returns Effect cleanup for the timer, or undefined when paused or reduced motion is active.
+   */
   useEffect(() => {
     if (paused || reducedMotion) return;
+    /** Advance the displayed example after one playback interval. */
     const timer = window.setInterval(() => {
+      /**
+       * Select the next example and wrap back to the first after the last example.
+       *
+       * @param index - Current example index from React state.
+       * @returns Next index within the examples array.
+       */
       setExampleIndex(index => (index + 1) % recognitionExamples.length);
     }, 6000);
+    /** Clear the example cycling interval when playback stops or the demo unmounts. */
     return () => window.clearInterval(timer);
   }, [paused, reducedMotion]);
 
@@ -71,6 +115,33 @@ export default function HomeDemo() {
   const ControlIcon = paused ? Play : Pause;
 
   return (
+    /**
+     * Draw an illustrative face landmark at its configured coordinate.
+     *
+     * @param pair - Pair of x and y coordinates for one landmark.
+     * @returns SVG circle for the current landmark.
+     */
+    /**
+     * Draw a model overlay point and give the first group larger markers.
+     *
+     * @param pair - Pair of x and y coordinates for a hand landmark.
+     * @param index - Position of the landmark in the array.
+     * @returns SVG circle sized for the landmark group.
+     */
+    /**
+     * Generate a decorative SVG particle with a deterministic position and animation offset.
+     *
+     * @param _ - Unused array slot allowing this mapper to access the index.
+     * @param index - Index used to derive position, radius, and delay.
+     * @returns SVG circle for the animated particle.
+     */
+    /**
+     * Generate a waveform bar with a staggered animation delay.
+     *
+     * @param _ - Unused array slot allowing this mapper to access the index.
+     * @param index - Index of the waveform bar.
+     * @returns Decorative element with its animation delay.
+     */
     <motion.figure
       ref={panel}
       className="hero-demo"
@@ -87,6 +158,13 @@ export default function HomeDemo() {
           <button
             className="home-demo-replay"
             type="button"
+            /** Toggle whether the example playback is paused. */
+            /**
+             * Invert the current pause state using React's functional update.
+             *
+             * @param value - Whether the example is currently paused.
+             * @returns Next pause state.
+             */
             onClick={() => setPaused(value => !value)}
             aria-label={controlLabel}
             title={controlLabel}

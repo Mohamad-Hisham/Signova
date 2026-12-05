@@ -13,6 +13,6 @@ Owner: **Osama**.
 - `predict.py`: side-effect-free single-image predictor.
 - `webcam_experiment.py`: MediaPipe hand detection/cropping webcam script, explicitly unvalidated.
 
-The [alphabet release template](../../../artifacts/alphabet/RELEASE-TEMPLATE.md) describes the export and release requirements.
+The [alphabet model card](../reports/MODEL_CARD.md) describes the model scope, export and release requirements.
 
-The scripts mirror the recorded training recipe. The original notebook is evidence of the historical results, and the scripts have yet to be rerun to reproduce them. [Training notebook](../reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb)
+The scripts mirror the recorded training recipe. The original notebook is evidence of the historical results, and the scripts have yet to be rerun to reproduce them. [Training notebook](../reports/evidence/aasl31_full_frame_baseline_v1/Alphabet.ipynb)

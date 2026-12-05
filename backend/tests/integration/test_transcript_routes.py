@@ -17,17 +17,35 @@ class RecognitionAdapterStub:
     labels = ()
 
     def __init__(self, mode):
+        """Initialize a model stub for the selected transcript recognition mode.
+
+        :param mode: Mode the stub advertises.
+        """
         self.mode = mode
 
     def reset_stream(self, stream_id):
+        """Accept a stream reset without performing any work in the transcript-route stub.
+
+        :param stream_id: ID of the stream the caller requested to reset.
+        """
         pass
 
     def predict(self, frames, times_ms):
+        """Fail if a transcript route unexpectedly requests inference.
+
+        :param frames: Frame window passed to the stub.
+        :param times_ms: Capture timestamps in milliseconds.
+        :raises AssertionError: Transcript routes must not run inference.
+        """
         raise AssertionError("Transcript routes must not run inference")
 
 
 @pytest.fixture
 def transcript_app():
+    """Construct a transcript-route test app with both modes registered as stubs.
+
+    :returns: FastAPI application ready to create sessions in both modes.
+    """
     app = create_app(Settings(environment="test"), load_models=False)
     for mode in ("alphabet", "word"):
         app.state.adapter_registry.register(mode, RecognitionAdapterStub(mode))
@@ -35,6 +53,13 @@ def transcript_app():
 
 
 async def new_session(client, mode="alphabet", *, recovery_enabled=False):
+    """Create a test session and prepare its authenticated REST path.
+
+    :param client: In-process REST client.
+    :param mode: Recognition mode for the new session.
+    :param recovery_enabled: Whether recovery is enabled on the session.
+    :returns: Pair of session path and authorization headers.
+    """
     response = await client.post(
         "/api/v1/sessions",
         json={"mode": mode, "recovery_enabled": recovery_enabled},
@@ -47,16 +72,33 @@ async def new_session(client, mode="alphabet", *, recovery_enabled=False):
 
 
 def command(authorization, *, key=None):
+    """Add an idempotency key to a test command's authorization headers.
+
+    :param authorization: Bearer authorization mapping.
+    :param key: Optional key to replay a particular command.
+    :returns: Command headers including the provided or generated key.
+    """
     return {**authorization, "Idempotency-Key": str(key or uuid4())}
 
 
 def assert_error(response, status, code):
+    """Verify a response's HTTP status and public error code.
+
+    :param response: HTTP response to inspect.
+    :param status: Expected HTTP status.
+    :param code: Expected machine-readable code.
+    """
     assert response.status_code == status, response.text
     assert response.json()["error"]["code"] == code
 
 
 @pytest.mark.asyncio
 async def test_export_empty_replaced_stale_and_ended_transcript(transcript_app):
+    """Verify empty and edited TXT exports, stale revision errors, and export during ended-session
+    review.
+
+    :param transcript_app: App exposing transcript routes and stub recognition modes.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=transcript_app), base_url="http://test"
     ) as client:
@@ -129,6 +171,10 @@ async def test_export_empty_replaced_stale_and_ended_transcript(transcript_app):
 
 @pytest.mark.asyncio
 async def test_export_rejects_invalid_query_and_unauthorized_access(transcript_app):
+    """Verify export validation and capability checks for malformed queries and unauthorized requests.
+
+    :param transcript_app: App exposing the transcript export route.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=transcript_app), base_url="http://test"
     ) as client:
@@ -158,6 +204,11 @@ async def test_export_rejects_invalid_query_and_unauthorized_access(transcript_a
 
 @pytest.mark.asyncio
 async def test_replace_is_atomic_and_error_details_exclude_values(transcript_app):
+    """Verify that an invalid replacement keeps the record intact and leaves raw input values out of
+    errors.
+
+    :param transcript_app: App exposing authenticated transcript mutations.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=transcript_app), base_url="http://test"
     ) as client:
@@ -195,6 +246,10 @@ async def test_replace_is_atomic_and_error_details_exclude_values(transcript_app
 
 @pytest.mark.asyncio
 async def test_space_policy_and_shared_idempotency(transcript_app):
+    """Verify the alphabet space policy and that transcript routes share an idempotency cache.
+
+    :param transcript_app: App providing both transcript modes and the command cache.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=transcript_app), base_url="http://test"
     ) as client:
@@ -257,6 +312,12 @@ async def test_space_policy_and_shared_idempotency(transcript_app):
 async def test_active_clear_invalidates_stream_discards_pending_and_replays_once(
     transcript_app,
 ):
+    """Verify that clearing active capture invalidates its stream and pending events and that a replay
+    applies the clear once.
+
+    :param transcript_app: App with transcript routes, recognition service, and socket hub to
+        observe.
+    """
     publish = Mock(wraps=transcript_app.state.live.publish)
     invalidate = Mock(wraps=transcript_app.state.recognition_service.invalidate_stream)
     with (
@@ -322,6 +383,10 @@ async def test_active_clear_invalidates_stream_discards_pending_and_replays_once
 
 @pytest.mark.asyncio
 async def test_mixed_export_keeps_items_when_switching_modes(transcript_app):
+    """Verify that transcript items and export spacing survive recognition mode changes.
+
+    :param transcript_app: App providing both recognition modes.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=transcript_app), base_url="http://test"
     ) as client:

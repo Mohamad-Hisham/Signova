@@ -12,6 +12,11 @@ from pathlib import Path
 
 
 def read_manifest(path: Path) -> list[dict]:
+    """Load rows from one CSV manifest if it exists.
+
+    :param path: Manifest file path.
+    :returns: List of row dictionaries, or an empty list for a missing file.
+    """
     if not path.exists():
         return []
     with open(path, "r", encoding="utf-8") as f:
@@ -19,7 +24,12 @@ def read_manifest(path: Path) -> list[dict]:
 
 
 def validate_manifests(manifests_dir: Path) -> bool:
-    """Run hard integrity and anti-leakage checks across split manifests."""
+    """Require training rows, detect specified train/validation and train/test overlaps, and reject
+    absolute paths.
+
+    :param manifests_dir: Directory containing the train, validation, and test manifest CSVs.
+    :returns: True if the checks pass, otherwise False. Prints the results to standard output.
+    """
     train = read_manifest(manifests_dir / "train_manifest.csv")
     val = read_manifest(manifests_dir / "val_manifest.csv")
     test = read_manifest(manifests_dir / "test_manifest.csv")
@@ -29,6 +39,11 @@ def validate_manifests(manifests_dir: Path) -> bool:
         return False
 
     def collect_sets(rows: list[dict]) -> tuple[set[str], set[str]]:
+        """Extract distinct nonempty grouping IDs and checksums from one split.
+
+        :param rows: Rows loaded from a manifest CSV.
+        :returns: Pair of sets containing group IDs and MD5 checksums.
+        """
         groups = {r["group_id"] for r in rows if r.get("group_id")}
         hashes = {r["md5"] for r in rows if r.get("md5")}
         return groups, hashes
@@ -62,6 +77,9 @@ def validate_manifests(manifests_dir: Path) -> bool:
 
 
 def main() -> None:
+    """Read the manifest directory from the CLI and validate the release. Exit with status zero on
+    success or one when validation fails.
+    """
     parser = argparse.ArgumentParser(description="Signova Release Validation CLI")
     parser.add_argument("--manifests-dir", type=Path, required=True, help="Directory with split manifests")
     args = parser.parse_args()

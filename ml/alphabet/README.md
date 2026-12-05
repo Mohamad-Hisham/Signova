@@ -2,7 +2,7 @@
 
 Owner: **Osama**.
 
-This package contains the AASL31 full-frame image classifier and its dataset preparation, training, evaluation, threshold search, and inference code. The original Colab notebook records the executed training run. [Training notebook](reports/evidence/aasl31_full_frame_baseline_v1/Untitled13.ipynb)
+This package contains the AASL31 full-frame image classifier and its dataset preparation, training, evaluation, threshold search, and inference code. The original Colab notebook records the executed training run. [Training notebook](reports/evidence/aasl31_full_frame_baseline_v1/Alphabet.ipynb)
 
 | Area | Current contents |
 |---|---|

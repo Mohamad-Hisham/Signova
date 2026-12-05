@@ -5,14 +5,34 @@ type Reply = {
   sources: { title: string; href: string }[];
 };
 
+/**
+ * Validate the help API response fields needed by the widget.
+ *
+ * @param value - Untrusted decoded JSON response.
+ * @returns True if it contains answer text and structurally valid sources.
+ */
 function isReply(value: unknown): value is Reply {
   if (!value || typeof value !== "object") return false;
   const { answer, sources } = value as Partial<Reply>;
+  /**
+   * Validate one source record before displaying any links.
+   *
+   * @param source - Source candidate from the response.
+   * @returns True when the record has a text title and href.
+   */
   return typeof answer === "string" && Array.isArray(sources) && sources.every(source =>
     source && typeof source.title === "string" && typeof source.href === "string",
   );
 }
 
+/**
+ * Mount the Ask Signova dialog with bounded local history and request cleanup.
+ *
+ * @param host - DOM node that receives the widget.
+ * @param endpoint - URL to which help questions are posted.
+ * @returns Cleanup callback that removes the widget and aborts a pending request.
+ */
+/** Release the widget and its current request when its owner unmounts. */
 export function mountChatbot(host: HTMLElement, endpoint: string): () => void {
   const widget = document.createElement("div");
   widget.className = "signova-chat";
@@ -53,16 +73,31 @@ export function mountChatbot(host: HTMLElement, endpoint: string): () => void {
   let request: AbortController | null = null;
   let disposed = false;
 
+  /** Open the help dialog from its launcher and focus the question field. */
   launch.addEventListener("click", () => {
     panel.showModal();
     input.focus();
   });
+  /** Close the help dialog when its close button is clicked. */
   close.addEventListener("click", () => panel.close());
+  /** Restore keyboard focus to the chat launcher when the dialog closes. */
   panel.addEventListener("close", () => launch.focus());
+  /**
+   * Dismiss the help dialog when the backdrop receives a click.
+   *
+   * @param event - Dialog mouse event used to check the target.
+   */
   panel.addEventListener("click", event => {
     if (event.target === panel) panel.close();
   });
 
+  /**
+   * Append a direction-aware question or answer and scroll it into view.
+   *
+   * @param text - Message text to insert as plain text.
+   * @param kind - Role controlling the row's visual style.
+   * @returns DOM row where the caller can attach source links.
+   */
   function message(text: string, kind: "question" | "answer") {
     const row = document.createElement("div");
     row.className = `signova-chat-${kind}`;
@@ -75,10 +110,18 @@ export function mountChatbot(host: HTMLElement, endpoint: string): () => void {
     return row;
   }
 
+  /**
+   * Submit one help question, render the validated answer and source links, and keep the three
+   * most recent successful questions.
+   *
+   * @param question - Trimmed question to send with the locally held history.
+   * @returns Promise that settles after rendering the answer or updating the retry message.
+   */
   async function ask(question: string) {
     if (!question || request) return;
     const controller = new AbortController();
     request = controller;
+    /** Abort the active help request if it takes more than twelve seconds. */
     const timeout = window.setTimeout(() => controller.abort(), 12000);
     const row = message(question, "question");
     input.value = "";
@@ -130,17 +173,29 @@ export function mountChatbot(host: HTMLElement, endpoint: string): () => void {
     }
   }
 
+  /**
+   * Intercept form submission and send the trimmed question through the help API.
+   *
+   * @param event - Browser submit event whose default navigation is suppressed.
+   */
   form.addEventListener("submit", event => {
     event.preventDefault();
     void ask(input.value.trim());
   });
+  /**
+   * Bind each suggested prompt to the same question flow as the input.
+   *
+   * @param button - Suggested question button to wire up.
+   */
   prompts.querySelectorAll("button").forEach(button => {
+    /** Focus the input and submit the clicked suggestion's text. */
     button.addEventListener("click", () => {
       input.focus();
       void ask(button.textContent?.trim() ?? "");
     });
   });
 
+  /** Mark the widget inactive, abort the outstanding request, and remove its DOM. */
   return () => {
     disposed = true;
     request?.abort();

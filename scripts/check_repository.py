@@ -23,12 +23,12 @@ from urllib.parse import unquote, urlsplit
 
 
 REQUIRED_FILES = (
-    "START-HERE.md", ".gitignore", "frontend/package.json",
+    "README.md", ".gitignore", "frontend/package.json",
     ".github/workflows/ci.yml", "tests/ci/test_repository_checks.py",
 )
 MODULES = (
     "frontend", "backend", "ml", "ml/alphabet", "ml/words", "ml/common",
-    "data", "artifacts", "docs", "scripts", "tests", ".github/workflows",
+    "data", "docs", "scripts", "tests", ".github/workflows",
 )
 IGNORE_PROBES = (
     "frontend/.env.local", "backend/.env", "backend/.venv/pyvenv.cfg",
@@ -45,7 +45,13 @@ INLINE_LINK = re.compile(
 
 
 def git(root: Path, *arguments: str, input_bytes: bytes | None = None):
-    """Run Git without a shell or the machine's global excludes file."""
+    """Run Git without a shell or the machine's global excludes file.
+
+    :param root: Root directory to use as Git's working directory.
+    :param arguments: Git command and its argument strings.
+    :param input_bytes: Optional raw bytes to send to Git on standard input.
+    :returns: Completed process with captured standard output, standard error, and status.
+    """
     return subprocess.run(
         ["git", "-c", f"core.excludesFile={os.devnull}", *arguments],
         cwd=root, input=input_bytes, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -54,7 +60,12 @@ def git(root: Path, *arguments: str, input_bytes: bytes | None = None):
 
 
 def repository_files(root: Path) -> list[str]:
-    """Include staged/tracked files and unignored additions so local checks need no commit."""
+    """List tracked paths and unignored local additions for validation before commit.
+
+    :param root: Root of the Git checkout.
+    :returns: Sorted list of unique repository-relative paths.
+    :raises RuntimeError: Git cannot list the files in the checkout.
+    """
     result = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     if result.returncode:
         raise RuntimeError("Cannot list repository files; run inside a Git checkout.")
@@ -62,7 +73,13 @@ def repository_files(root: Path) -> list[str]:
 
 
 def ignored_paths(root: Path, paths: list[str] | tuple[str, ...]) -> set[str]:
-    """--no-index also detects files force-added despite the ignore policy."""
+    """Evaluate repository ignore rules for the supplied paths, including force-tracked files.
+
+    :param root: Root of the checkout used for ignore matching.
+    :param paths: Repository-relative paths to probe.
+    :returns: Set of paths matched by Git's ignore rules.
+    :raises RuntimeError: Git cannot evaluate the ignore rules.
+    """
     if not paths:
         return set()
     payload = b"".join(os.fsencode(p) + b"\0" for p in paths)
@@ -73,10 +90,21 @@ def ignored_paths(root: Path, paths: list[str] | tuple[str, ...]) -> set[str]:
 
 
 def reject_constant(value: str):
+    """Reject nonfinite constants during strict JSON validation.
+
+    :param value: Token representing NaN or infinity.
+    :raises ValueError: The token is outside strict JSON.
+    """
     raise ValueError("JSON contains a nonfinite number")
 
 
 def unique_keys(pairs):
+    """Construct a JSON object from distinct keys.
+
+    :param pairs: Ordered decoded key-value pairs.
+    :returns: Dictionary containing the decoded values.
+    :raises ValueError: The object contains a repeated key.
+    """
     result = {}
     for key, value in pairs:
         if key in result:
@@ -86,7 +114,13 @@ def unique_keys(pairs):
 
 
 def visible_markdown(text: str):
-    """Yield real prose lines, excluding fenced examples, inline code and HTML comments."""
+    """Iterate over Markdown text eligible for relative-link matching, omitting code and comments.
+
+    :param text: Full Markdown file text.
+    :returns: Yields one-based line numbers and visible text with inline code removed.
+    """
+    # Replace each matched HTML comment with equal newline count to preserve diagnostic line
+    # numbers.
     text = re.sub(r"<!--[\s\S]*?-->", lambda match: "\n" * match[0].count("\n"), text)
     fence = None
     for number, line in enumerate(text.splitlines(), 1):
@@ -103,7 +137,12 @@ def visible_markdown(text: str):
 
 
 def check_file(root: Path, relative: str) -> list[str]:
-    """Inspect supported text types; never print private input values or execute Python."""
+    """Inspect supported files for Python, JSON, or local Markdown link errors.
+
+    :param root: Absolute checkout root used to constrain file and link access.
+    :param relative: Repository-relative path to inspect.
+    :returns: List of safe file and line diagnostics. An empty list means no checked rule failed.
+    """
     path = root / relative
     if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
         return [f"{relative}: symbolic links/outside-checkout paths are not checked in CI"]
@@ -139,6 +178,11 @@ def check_file(root: Path, relative: str) -> list[str]:
 
 
 def check_repository(root: Path) -> tuple[list[str], int]:
+    """Validate required structure, ignore rules, and all supported repository files.
+
+    :param root: Git checkout root.
+    :returns: Pair of diagnostics and the total number of paths inspected.
+    """
     files = repository_files(root)
     failures = []
     for name in REQUIRED_FILES:
@@ -158,6 +202,10 @@ def check_repository(root: Path) -> tuple[list[str], int]:
 
 
 def main() -> int:
+    """Run the repository checker from the script's checkout and print its result.
+
+    :returns: Exit status zero on success and one on validation or Git failure.
+    """
     root = Path(__file__).resolve().parents[1]
     try:
         failures, count = check_repository(root)

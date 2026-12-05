@@ -8,7 +8,7 @@ Alphabet and word model source, training evidence and shared detector assets.
 |---|---|
 | Receives | Basil approved data releases and exact owner task requirements. |
 | Produces | Independent inference releases and evaluation evidence. |
-| Consumers and dependencies | backend/ dedicated adapters and artifacts/ release descriptions. |
+| Consumers and dependencies | backend/ dedicated adapters. |
 | Never store here | API route handlers, transcript persistence, frontend imports or a combined classifier. |
 
 ## Directory contents

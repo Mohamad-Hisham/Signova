@@ -40,6 +40,12 @@ ConfirmationType = Literal["auto", "manual", "edit"]
 
 
 def validate_utc_datetime(value: datetime) -> datetime:
+    """Require a timezone-aware timestamp at UTC offset zero.
+
+    :param value: Parsed datetime from the wire schema.
+    :returns: Datetime normalized to the standard UTC timezone.
+    :raises ValueError: The timestamp is naive or has a nonzero offset.
+    """
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("datetime must include a UTC timezone")
 
@@ -50,6 +56,13 @@ def validate_utc_datetime(value: datetime) -> datetime:
 
 
 def validate_score(value: object) -> float:
+    """Require a finite confidence score between zero and one inclusive.
+
+    :param value: Unvalidated value from a request or response.
+    :returns: Normalized float score.
+    :raises PydanticCustomError: The input is boolean or nonnumeric.
+    :raises ValueError: The score is nonfinite or outside the allowed range.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise PydanticCustomError("score_type", "score must be a number")
 
@@ -65,6 +78,11 @@ def validate_score(value: object) -> float:
 
 
 def normalize_text(value: str) -> str:
+    """Normalize wire text to Unicode NFC for consistent composed characters.
+
+    :param value: String from the wire model.
+    :returns: NFC-normalized string.
+    """
     return unicodedata.normalize("NFC", value)
 
 

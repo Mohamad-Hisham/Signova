@@ -12,6 +12,14 @@ import {
 import { API_BASE } from "./endpoints";
 
 export class ApiError extends Error {
+  /**
+   * Construct an HTTP API error with public diagnostics.
+   *
+   * @param status - HTTP response status.
+   * @param code - Machine-readable code from the API or a status fallback.
+   * @param message - Public error message, defaulting to the error code.
+   * @param requestId - Optional server correlation identifier.
+   */
   constructor(
     readonly status: number,
     readonly code: string,
@@ -23,10 +31,25 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Generate a browser UUID for a single mutation command.
+ *
+ * @returns Fresh idempotency key.
+ */
 function commandId(): string {
   return crypto.randomUUID();
 }
 
+/**
+ * Send an API request with optional bearer credentials and a deadline, and decode failed replies
+ * into public errors.
+ *
+ * @param path - Path relative to the configured API base.
+ * @param token - Optional session bearer capability.
+ * @param init - Fetch options, including an optional cancellation signal.
+ * @returns Successful Fetch response.
+ * @throws ApiError when the HTTP response reports a failure.
+ */
 async function request(
   path: string,
   token?: string,
@@ -35,6 +58,7 @@ async function request(
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const abort = new AbortController();
+  /** Abort the request when the ten-second response deadline elapses. */
   const timer = window.setTimeout(() => abort.abort(), 10_000);
 
   try {
@@ -76,8 +100,24 @@ async function request(
   }
 }
 
+/**
+ * Request JSON and verify it with the supplied schema parser.
+ *
+ * @param path - Path relative to the configured API base.
+ * @param schema - Parser for the expected JSON response type.
+ * @param token - Optional session bearer capability.
+ * @param init - Optional fetch options.
+ * @returns Promise for the parsed and validated response data.
+ * @throws ApiError when the server returns an empty response where JSON is required.
+ */
 async function json<T>(
   path: string,
+  /**
+   * Validate an untrusted JSON value against the requested response type.
+   *
+   * @param value - Decoded data to validate.
+   * @returns Parsed value of the schema's response type.
+   */
   schema: { parse(value: unknown): T },
   token?: string,
   init?: RequestInit,
@@ -89,6 +129,16 @@ async function json<T>(
   return schema.parse(await response.json());
 }
 
+/**
+ * Submit an authenticated JSON mutation with a fresh idempotency key and parse the resulting
+ * session.
+ *
+ * @param path - Mutation endpoint relative to the API base.
+ * @param token - Session bearer capability.
+ * @param body - Request data to serialize to JSON.
+ * @param method - POST or PATCH method for the operation.
+ * @returns Promise for the validated session snapshot after mutation.
+ */
 async function mutate(
   path: string,
   token: string,
@@ -98,6 +148,12 @@ async function mutate(
   const response = await json(
     path,
     {
+      /**
+       * Validate the session-bearing envelope for a mutation response.
+       *
+       * @param value - Untrusted decoded mutation response.
+       * @returns Validated session snapshot.
+       */
       parse(value: unknown) {
         if (
           typeof value !== "object" ||
@@ -123,14 +179,33 @@ async function mutate(
 }
 
 export const api = {
+  /**
+   * Load model availability and browser capture limits.
+   *
+   * @param signal - Optional abort signal for the request.
+   * @returns Promise for the validated model catalogue.
+   */
   getModels(signal?: AbortSignal): Promise<ModelCatalogue> {
     return json("/models", ModelCatalogueSchema, undefined, { signal });
   },
 
+  /**
+   * Load the supported recognition labels for the requested mode.
+   *
+   * @param mode - Requested recognition mode.
+   * @param signal - Optional abort signal.
+   * @returns Promise for the validated mode and model-version label catalogue.
+   */
   getVocabulary(mode: Mode, signal?: AbortSignal): Promise<Vocabulary> {
     return json(`/vocabulary?mode=${encodeURIComponent(mode)}`, VocabularySchema, undefined, { signal });
   },
 
+  /**
+   * Load and validate the educational sign catalogue with normal browser caching.
+   *
+   * @param signal - Optional abort signal.
+   * @returns Promise for the validated catalogue of teaching entries.
+   */
   getSignLibrary(signal?: AbortSignal): Promise<SignLibraryCatalogue> {
     return json("/sign-library", SignLibrarySchema, undefined, {
       signal,
@@ -138,10 +213,22 @@ export const api = {
     });
   },
 
+  /**
+   * Create a new session for the selected mode with recovery disabled.
+   *
+   * @param mode - Recognition mode chosen by the user.
+   * @returns Promise for the initial session snapshot and separate bearer capability.
+   */
   createSession(mode: Mode): Promise<{ session: Session; token: string }> {
     return json(
       "/sessions",
       {
+        /**
+         * Check the creation envelope and extract its validated session and token.
+         *
+         * @param value - Decoded session creation response.
+         * @returns Object containing a validated session and its bearer token.
+         */
         parse(value: unknown) {
           if (typeof value !== "object" || value === null) {
             throw new Error("INVALID_CREATE_SESSION_RESPONSE");
@@ -165,10 +252,23 @@ export const api = {
     );
   },
 
+  /**
+   * Fetch the latest authorized snapshot of a session.
+   *
+   * @param sessionId - ID of the session to read.
+   * @param token - Session bearer capability.
+   * @returns Promise for the validated current session.
+   */
   readSession(sessionId: string, token: string): Promise<Session> {
     return json(
       `/sessions/${encodeURIComponent(sessionId)}`,
       {
+        /**
+         * Parse a snapshot returned by the session read route.
+         *
+         * @param value - Decoded JSON from the server.
+         * @returns Validated session extracted from the envelope.
+         */
         parse(value: unknown) {
           if (typeof value !== "object" || value === null || !("session" in value)) {
             throw new Error("INVALID_SESSION_RESPONSE");
@@ -180,6 +280,14 @@ export const api = {
     );
   },
 
+  /**
+   * Start or pause capture using the supplied session's state and transcript versions.
+   *
+   * @param session - Latest session snapshot used to build revision guards.
+   * @param token - Session bearer capability.
+   * @param action - Capture action to send.
+   * @returns Promise for the authoritative updated session snapshot.
+   */
   capture(session: Session, token: string, action: "start" | "pause") {
     return mutate(`/sessions/${session.session_id}/capture`, token, {
       expected_revision: session.transcript.revision,
@@ -188,6 +296,14 @@ export const api = {
     });
   },
 
+  /**
+   * Switch the recognition mode using both versions from the current session.
+   *
+   * @param session - Latest session snapshot.
+   * @param token - Session bearer capability.
+   * @param mode - Target recognition mode.
+   * @returns Promise for the updated session including the selected model and stream.
+   */
   switchMode(session: Session, token: string, mode: Mode) {
     return mutate(`/sessions/${session.session_id}/mode`, token, {
       mode,
@@ -196,6 +312,16 @@ export const api = {
     });
   },
 
+  /**
+   * Request manual confirmation of the referenced candidate against the current transcript
+   * revision.
+   *
+   * @param session - Session snapshot containing the expected revision.
+   * @param token - Session bearer capability.
+   * @param candidateId - ID of the candidate selected for confirmation.
+   * @param streamId - ID of the active capture stream that owns the candidate.
+   * @returns Promise for the updated session containing the committed transcript.
+   */
   confirm(session: Session, token: string, candidateId: string, streamId: string) {
     return mutate(`/sessions/${session.session_id}/confirm`, token, {
       expected_revision: session.transcript.revision,
@@ -204,12 +330,27 @@ export const api = {
     });
   },
 
+  /**
+   * Request an explicit alphabet space at the current transcript revision.
+   *
+   * @param session - Latest session snapshot.
+   * @param token - Session bearer capability.
+   * @returns Promise for the updated session containing the amended transcript.
+   */
   addSpace(session: Session, token: string) {
     return mutate(`/sessions/${session.session_id}/space`, token, {
       expected_revision: session.transcript.revision,
     });
   },
 
+  /**
+   * Replace the confirmed transcript with one editable item or an empty list.
+   *
+   * @param session - Session snapshot containing the expected revision.
+   * @param token - Session bearer capability.
+   * @param text - Replacement text, or an empty string to remove all items.
+   * @returns Promise for the session containing the server-validated replacement.
+   */
   replaceTranscript(session: Session, token: string, text: string) {
     return mutate(
       `/sessions/${session.session_id}/transcript`,
@@ -222,24 +363,52 @@ export const api = {
     );
   },
 
+  /**
+   * Clear the transcript at the current revision through the server's clear command.
+   *
+   * @param session - Latest session snapshot.
+   * @param token - Session bearer capability.
+   * @returns Promise for the cleared session snapshot.
+   */
   clearTranscript(session: Session, token: string) {
     return mutate(`/sessions/${session.session_id}/transcript/clear`, token, {
       expected_revision: session.transcript.revision,
     });
   },
 
+  /**
+   * End capture and begin review at the current transcript revision.
+   *
+   * @param session - Latest session snapshot.
+   * @param token - Session bearer capability.
+   * @returns Promise for the ended session snapshot.
+   */
   endSession(session: Session, token: string) {
     return mutate(`/sessions/${session.session_id}/end`, token, {
       expected_revision: session.transcript.revision,
     });
   },
 
+  /**
+   * Delete the session using its authorized resource path.
+   *
+   * @param sessionId - Session ID to delete.
+   * @param token - Session bearer capability.
+   * @returns Promise that resolves after successful deletion.
+   */
   async deleteSession(sessionId: string, token: string): Promise<void> {
     await request(`/sessions/${encodeURIComponent(sessionId)}`, token, {
       method: "DELETE",
     });
   },
 
+  /**
+   * Fetch the confirmed TXT export for the exact displayed transcript revision.
+   *
+   * @param session - Latest session snapshot containing the requested revision.
+   * @param token - Session bearer capability.
+   * @returns Promise resolving to a Blob, or null if the transcript is empty.
+   */
   async exportTranscript(
     session: Session,
     token: string,
@@ -253,6 +422,12 @@ export const api = {
   },
 };
 
+/**
+ * Resolve a packaged Sign Library media URL against the configured API base.
+ *
+ * @param url - URL from a validated educational catalogue entry.
+ * @returns API-adjusted URL for packaged photos, or the original external URL.
+ */
 export function signLibraryMediaUrl(url: string): string {
   const prefix = "/api/v1/sign-library/media/";
   return url.startsWith(prefix)
@@ -260,6 +435,11 @@ export function signLibraryMediaUrl(url: string): string {
     : url;
 }
 
+/**
+ * Download nonempty transcript text as UTF-8 with a byte order mark.
+ *
+ * @param text - Confirmed transcript text to save.
+ */
 export function downloadText(text: string): void {
   if (!text) return;
   downloadBlob(new Blob(["\uFEFF", text], {
@@ -267,6 +447,11 @@ export function downloadText(text: string): void {
   }));
 }
 
+/**
+ * Ask the browser to download a transcript blob and schedule cleanup of its object URL.
+ *
+ * @param blob - File contents for signova-transcript.txt.
+ */
 export function downloadBlob(blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -275,5 +460,6 @@ export function downloadBlob(blob: Blob): void {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
+  /** Revoke the temporary object URL after the download has been triggered. */
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

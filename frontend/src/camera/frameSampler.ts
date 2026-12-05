@@ -4,6 +4,11 @@ import type { LiveSocket } from "../api/liveSocket";
 type PendingAck = {
   streamId: string;
   frameSeq: number;
+  /**
+   * Complete the pending acknowledgment check.
+   *
+   * @param matched - True for the matching stream and sequence, false on timeout or stop.
+   */
   resolve: (matched: boolean) => void;
   timer: number;
 };
@@ -22,8 +27,27 @@ export class FrameSampler {
   private pendingAck: PendingAck | null = null;
   private canvas = document.createElement("canvas");
 
+  /**
+   * Initialize a frame sampler with a callback for current-stream failures.
+   *
+   * @param onFailure - Callback receiving the reason when capture or socket sampling fails.
+   */
+  /**
+   * Handle a failure from the active frame sampler generation.
+   *
+   * @param reason - Public sampling failure reason code.
+   */
   constructor(private readonly onFailure: (reason: string) => void) {}
 
+  /**
+   * Replace existing sampling with a rate-limited loop for the new stream.
+   *
+   * @param video - Video element displaying the local camera.
+   * @param socket - Open authenticated live socket.
+   * @param streamId - Current server-issued capture stream ID.
+   * @param limits - Server-advertised image, payload, and sample rate limits.
+   * @throws Error when the required frame rate exceeds the configured maximum.
+   */
   start(
     video: HTMLVideoElement,
     socket: LiveSocket,
@@ -40,6 +64,12 @@ export class FrameSampler {
     void this.sampleLoop(video, socket, streamId, limits, sampleFps, generation);
   }
 
+  /**
+   * Release the waiting sampler when the acknowledgment matches its pending frame.
+   *
+   * @param streamId - Stream ID from the acknowledgment.
+   * @param frameSeq - Frame sequence number from the acknowledgment.
+   */
   acknowledge(streamId: string, frameSeq: number): void {
     const pending = this.pendingAck;
     if (
@@ -54,6 +84,7 @@ export class FrameSampler {
     pending.resolve(true);
   }
 
+  /** Invalidate the current sampling generation and release any pending acknowledgment wait. */
   stop(): void {
     this.generation += 1;
     this.active = false;
@@ -64,6 +95,17 @@ export class FrameSampler {
     }
   }
 
+  /**
+   * Encode and send one sample at a time, awaiting acknowledgments before pacing the next sample.
+   *
+   * @param video - Ready camera video element.
+   * @param socket - Live socket used to send frames.
+   * @param streamId - Server capture stream ID included in the messages.
+   * @param limits - Current model input limits.
+   * @param sampleFps - Target samples per second.
+   * @param generation - Generation identifying the active loop.
+   * @returns Promise that resolves when the loop stops or reports a failure.
+   */
   private async sampleLoop(
     video: HTMLVideoElement,
     socket: LiveSocket,
@@ -135,6 +177,14 @@ export class FrameSampler {
     }
   }
 
+  /**
+   * Draw the unmirrored camera frame to a bounded canvas and retry JPEG compression when needed.
+   *
+   * @param video - Video element supplying the current frame and dimensions.
+   * @param limits - Maximum frame dimensions and encoded byte count.
+   * @returns Promise for the JPEG blob, capture timestamp in milliseconds, and actual dimensions.
+   * @throws Error if the canvas, encoder, or byte budget cannot produce a valid frame.
+   */
   private async encode(
     video: HTMLVideoElement,
     limits: InputLimits,
@@ -155,8 +205,19 @@ export class FrameSampler {
       const captureMs = performance.now();
       context.drawImage(video, 0, 0, width, height);
       const quality = attempt < 3 ? [0.82, 0.7, 0.58][attempt] : 0.52;
+      /**
+       * Convert the canvas encoder callback into a promise for a JPEG blob.
+       *
+       * @param resolve - Callback receiving the encoded blob on success.
+       * @param reject - Callback receiving the encoding failure.
+       */
       const blob = await new Promise<Blob>((resolve, reject) => {
         this.canvas.toBlob(
+          /**
+           * Resolve or reject the sample encoding operation when the browser responds.
+           *
+           * @param result - JPEG result from canvas.toBlob, or null on failure.
+           */
           result => {
             if (result) resolve(result);
             else reject(new Error("JPEG_ENCODING_FAILED"));
@@ -174,6 +235,12 @@ export class FrameSampler {
     throw new Error("FRAME_TOO_LARGE");
   }
 
+  /**
+   * Convert a binary sample to plain base64 in bounded string chunks.
+   *
+   * @param blob - Encoded JPEG blob for this sample.
+   * @returns Promise for the base64 payload without a data URL prefix.
+   */
   private async toBase64(blob: Blob): Promise<string> {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let binary = "";
@@ -184,8 +251,21 @@ export class FrameSampler {
     return btoa(binary);
   }
 
+  /**
+   * Wait for the server to acknowledge the specified frame, with one bounded pending slot.
+   *
+   * @param streamId - Stream ID expected in the acknowledgment.
+   * @param frameSeq - Frame sequence number to match.
+   * @returns Promise resolving to true for a match or false for timeout or stop.
+   */
   private waitForAck(streamId: string, frameSeq: number): Promise<boolean> {
+    /**
+     * Store the frame identity and timer so acknowledge or stop can resolve the wait.
+     *
+     * @param resolve - Promise callback receiving true or false when the wait completes.
+     */
     return new Promise(resolve => {
+      /** Expire the acknowledgment only if the pending slot still refers to the same frame. */
       const timer = window.setTimeout(() => {
         if (
           this.pendingAck?.streamId === streamId &&
@@ -199,7 +279,20 @@ export class FrameSampler {
     });
   }
 
+  /**
+   * Wait for the next sampling interval while avoiding a delay for a superseded loop.
+   *
+   * @param duration - Milliseconds to wait.
+   * @param generation - Sampler generation that requested the delay.
+   * @returns Promise that resolves after the interval or immediately if already superseded.
+   */
   private delay(duration: number, generation: number): Promise<void> {
+    /**
+     * Start a delay timer and clear it immediately if the generation is already inactive.
+     *
+     * @param resolve - Promise resolution callback invoked on timer expiry or immediate
+     *   cancellation.
+     */
     return new Promise(resolve => {
       const timer = window.setTimeout(resolve, duration);
       if (!this.isCurrent(generation)) {
@@ -209,6 +302,12 @@ export class FrameSampler {
     });
   }
 
+  /**
+   * Check whether an async operation still belongs to active sampling.
+   *
+   * @param generation - Generation captured when the sampling loop began.
+   * @returns True when the sampler is active with that same generation.
+   */
   private isCurrent(generation: number): boolean {
     return this.active && this.generation === generation;
   }

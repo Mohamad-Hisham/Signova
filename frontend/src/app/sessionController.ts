@@ -17,6 +17,12 @@ import {
   type Notice,
 } from "./sessionReducer";
 
+/**
+ * Translate transport and API failures into notices appropriate for the translator UI.
+ *
+ * @param error - Caught value from a command, request, or browser operation.
+ * @returns Display text for a known failure or a generic connection message.
+ */
 function messageForError(error: unknown): string {
   if (error instanceof ApiError) {
     switch (error.code) {
@@ -49,6 +55,13 @@ function messageForError(error: unknown): string {
   return "Could not communicate with Signova. Check the backend connection and try again.";
 }
 
+/**
+ * Build a translator notice payload for the reducer.
+ *
+ * @param tone - Severity and presentation tone.
+ * @param text - User-facing notice text.
+ * @returns Object holding the tone and text.
+ */
 function safeNotice(tone: Notice["tone"], text: string): Notice {
   return { tone, text };
 }
@@ -56,6 +69,14 @@ function safeNotice(tone: Notice["tone"], text: string): Notice {
 // The editor saves a single correction item through PATCH /transcript.
 const MAX_CORRECTION_CHARACTERS = 2000;
 
+/**
+ * Coordinate recognition, camera ownership, socket recovery, and authoritative transcript
+ * operations for one translator page.
+ *
+ * @param initialMode - Mode used before a session snapshot supplies the active mode.
+ * @returns Current translator state, camera and model data, candidate, limits, and action
+ *   callbacks.
+ */
 export function useSessionController(initialMode: Mode) {
   const [state, dispatch] = useReducer(
     sessionReducer,
@@ -76,9 +97,35 @@ export function useSessionController(initialMode: Mode) {
   const retryAttempt = useRef(0);
   const reconnectDeadline = useRef<number | null>(null);
   const pauseRequested = useRef(false);
+  /**
+   * Represent the latest asynchronous pause handler for socket callbacks and deferred actions.
+   *
+   * @returns Promise for completion of the pause attempt.
+   */
+  /**
+   * Supply an initial resolved pause callback before the real handler is assigned.
+   *
+   * @returns An already fulfilled promise with no value.
+   */
   const pauseCaptureRef = useRef<() => Promise<void>>(async () => undefined);
   const draftRevision = useRef<number | null>(null);
+  /** Represent the reconnect scheduler used by failure callbacks and pending retries. */
+  /**
+   * Supply an initial idle scheduler callback before the reconnect handler is assigned.
+   *
+   * @returns Undefined.
+   */
   const scheduleReconnectRef = useRef<() => void>(() => undefined);
+  /**
+   * Represent the socket loss callback accessible to timers and sampler handlers.
+   *
+   * @param reason - Public reason code for the connection loss.
+   */
+  /**
+   * Provide an inert initial socket loss handler before the real callback is assigned.
+   *
+   * @returns Undefined.
+   */
   const loseSocketRef = useRef<(reason: string) => void>(() => undefined);
   const lastTrafficAt = useRef(performance.now());
   const pingNonce = useRef<string | null>(null);
@@ -86,10 +133,17 @@ export function useSessionController(initialMode: Mode) {
   stateRef.current = state;
   sessionRef.current = state.session;
 
+  /**
+   * Show a notice in the translator reducer state.
+   *
+   * @param tone - Visual severity of the notice.
+   * @param text - Text to display.
+   */
   const setNotice = useCallback((tone: Notice["tone"], text: string) => {
     dispatch({ type: "NOTICE", notice: safeNotice(tone, text) });
   }, []);
 
+  /** Clear the command lock and run a deferred capture pause when one was requested. */
   const finishCommand = useCallback(() => {
     busyRef.current = false;
     dispatch({ type: "PENDING", value: null });
@@ -99,6 +153,13 @@ export function useSessionController(initialMode: Mode) {
     }
   }, []);
 
+  /**
+   * Merge a server snapshot only for the active session and notify the reducer of the accepted
+   * versions.
+   *
+   * @param incoming - Server session received from a REST command or live event.
+   * @returns Accepted snapshot, or the existing snapshot if the incoming session is different.
+   */
   const applySnapshot = useCallback((incoming: Session) => {
     if (sessionRef.current && incoming.session_id !== sessionRef.current.session_id) {
       return sessionRef.current;
@@ -109,6 +170,7 @@ export function useSessionController(initialMode: Mode) {
     return accepted;
   }, []);
 
+  /** Stop outgoing sampling and release the local camera before marking the preview off. */
   const stopLocalCapture = useCallback(() => {
     samplerRef.current?.stop();
     camera.stop();
@@ -116,6 +178,12 @@ export function useSessionController(initialMode: Mode) {
   }, [camera.stop]);
 
   const handleEvent = useCallback(
+    /**
+     * Apply server snapshots and candidate updates, route acknowledgments, and handle live
+     * warnings and terminal events.
+     *
+     * @param event - Validated event from the current session socket.
+     */
     (event: LiveEvent) => {
       lastTrafficAt.current = performance.now();
       switch (event.type) {
@@ -218,6 +286,10 @@ export function useSessionController(initialMode: Mode) {
     [applySnapshot, stopLocalCapture],
   );
 
+  /**
+   * Schedule one bounded reconnect attempt using jittered backoff within the server's reconnect
+   * window.
+   */
   const scheduleReconnect = useCallback(() => {
     if (
       retryTimer.current !== null ||
@@ -244,6 +316,12 @@ export function useSessionController(initialMode: Mode) {
       Math.min(15_000, 1000 * 2 ** attempt) * (0.8 + Math.random() * 0.4),
     );
     const generation = controllerGeneration.current;
+    /**
+     * Read the latest session and reopen its socket for the same controller generation, retrying
+     * recoverable connection failures.
+     *
+     * @returns Promise for completion of the scheduled reconnect attempt.
+     */
     retryTimer.current = window.setTimeout(async () => {
       retryTimer.current = null;
       const current = sessionRef.current;
@@ -261,6 +339,12 @@ export function useSessionController(initialMode: Mode) {
           current.session_id,
           token,
           handleEvent,
+          /**
+           * Handle a replacement socket failure only if the reconnect attempt still belongs to
+           * the current controller.
+           *
+           * @param reason - Failure reason emitted by the newly opened socket.
+           */
           reason => {
             if (generation === controllerGeneration.current) loseSocketRef.current(reason);
           },
@@ -293,6 +377,12 @@ export function useSessionController(initialMode: Mode) {
   scheduleReconnectRef.current = scheduleReconnect;
 
   const loseSocket = useCallback(
+    /**
+     * Close a failed socket, stop the camera, clear pending preview, and schedule reconnect for
+     * an active session.
+     *
+     * @param reason - Public reason code included in the connection notice.
+     */
     (reason: string) => {
       const current = sessionRef.current;
       const socket = socketRef.current;
@@ -316,10 +406,24 @@ export function useSessionController(initialMode: Mode) {
   loseSocketRef.current = loseSocket;
 
   const openSocket = useCallback(
+    /**
+     * Replace the session's live socket and await authenticated readiness for the current
+     * controller generation.
+     *
+     * @param sessionId - ID of the session to attach.
+     * @param token - Session bearer capability.
+     * @returns Promise that resolves after socket authentication.
+     * @throws Error if the socket fails or the controller has been replaced.
+     */
     async (sessionId: string, token: string): Promise<void> => {
       socketRef.current?.close(1000, "Opening session connection");
       const generation = controllerGeneration.current;
       dispatch({ type: "CONNECTION", status: "connecting" });
+      /**
+       * Report a socket failure only while the socket's controller generation is current.
+       *
+       * @param reason - Reason emitted by the opened socket.
+       */
       const socket = connectLive(sessionId, token, handleEvent, reason => {
         if (generation === controllerGeneration.current) {
           loseSocketRef.current(reason);
@@ -336,6 +440,12 @@ export function useSessionController(initialMode: Mode) {
     [handleEvent],
   );
 
+  /**
+   * Start the local camera preview without advancing server capture state, and report its
+   * readiness.
+   *
+   * @returns Promise for completion of the camera start attempt.
+   */
   const startCamera = useCallback(async () => {
     const stream = await camera.start();
     dispatch({ type: "CAMERA", status: stream ? "ready" : camera.status });
@@ -344,6 +454,12 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [camera, setNotice]);
 
+  /**
+   * Stop local camera and sampling immediately, then pause the server stream or defer the command
+   * until a mutation finishes.
+   *
+   * @returns Promise for completion or deferral of the pause attempt.
+   */
   const pauseCapture = useCallback(async () => {
     stopLocalCapture();
     dispatch({ type: "CANDIDATE", candidate: null });
@@ -373,6 +489,13 @@ export function useSessionController(initialMode: Mode) {
   }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
   pauseCaptureRef.current = pauseCapture;
 
+  /**
+   * Bind camera sampling to the server-issued stream and enforce its model input limits.
+   *
+   * @param session - Capturing session snapshot with its stream ID.
+   * @param limits - Frame size, format, and rate limits advertised for the active model.
+   * @throws Error if the camera, socket, stream, or sampler needed for capture is missing.
+   */
   const startSampling = useCallback((session: Session, limits: InputLimits) => {
     if (pauseRequested.current) return;
     const video = camera.videoRef.current;
@@ -384,6 +507,12 @@ export function useSessionController(initialMode: Mode) {
     sampler.start(video, socket, session.stream_id, limits);
   }, [camera.videoRef]);
 
+  /**
+   * Create or resume an authorized session, authenticate the socket, start capture, and bind the
+   * frame sampler.
+   *
+   * @returns Promise for completion of the start attempt.
+   */
   const startRecognition = useCallback(async () => {
     if (busyRef.current || reconnectDeadline.current !== null || stateRef.current.terminal || stateRef.current.editing) return;
     if (camera.status !== "ready" || !camera.stream) {
@@ -444,6 +573,13 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, camera, finishCommand, mode, openSocket, setNotice, startSampling]);
 
+  /**
+   * Select an available model and update the session's recognition mode, replacing the frame
+   * stream during active capture.
+   *
+   * @param targetMode - Target alphabet or word recognition mode.
+   * @returns Promise for completion of the mode change attempt.
+   */
   const switchMode = useCallback(async (targetMode: Mode) => {
     const currentState = stateRef.current;
     if (busyRef.current || reconnectDeadline.current !== null || currentState.editing || currentState.terminal || targetMode === currentState.mode) return;
@@ -461,6 +597,13 @@ export function useSessionController(initialMode: Mode) {
     }
     if (!token || current.status === "ended" || current.status === "disconnected") return;
 
+    /**
+     * Merge the mode-change snapshot and restart frame sampling if it establishes a new active
+     * stream.
+     *
+     * @param snapshot - Server snapshot returned by mutation or readback.
+     * @returns Accepted session snapshot from the merge.
+     */
     const updateCapture = (snapshot: Session) => {
       const updated = applySnapshot(snapshot);
       if (updated.mode === targetMode && updated.stream_id !== current.stream_id && updated.status === "capturing") {
@@ -491,6 +634,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, finishCommand, setNotice, startSampling]);
 
+  /**
+   * Confirm a fresh stable candidate and update the transcript from the authoritative reply.
+   *
+   * @returns Promise for completion of the confirmation attempt.
+   */
   const confirmCandidate = useCallback(async () => {
     if (busyRef.current) return;
     const current = sessionRef.current;
@@ -537,6 +685,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, finishCommand, setNotice]);
 
+  /**
+   * Request an explicit alphabet space while capture is paused and merge the confirmed result.
+   *
+   * @returns Promise for completion of the space request.
+   */
   const addSpace = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
@@ -556,6 +709,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, finishCommand, setNotice]);
 
+  /**
+   * Pause capture if needed, then open a correction draft at the current transcript revision.
+   *
+   * @returns Promise for completion of the editor-opening attempt.
+   */
   const openEditor = useCallback(async () => {
     if (busyRef.current) return;
     const current = sessionRef.current;
@@ -567,15 +725,27 @@ export function useSessionController(initialMode: Mode) {
     dispatch({ type: "EDITOR_OPEN", text: latest.transcript.text });
   }, [pauseCapture]);
 
+  /**
+   * Update the correction draft in local reducer state.
+   *
+   * @param text - New draft text from the transcript editor.
+   */
   const changeDraft = useCallback((text: string) => {
     dispatch({ type: "EDITOR_DRAFT", text });
   }, []);
 
+  /** Discard the correction draft and clear its revision guard. */
   const closeEditor = useCallback(() => {
     draftRevision.current = null;
     dispatch({ type: "EDITOR_CLOSE" });
   }, []);
 
+  /**
+   * Validate a correction against the original revision and character limit, then save it through
+   * the session API.
+   *
+   * @returns Promise for completion of the save attempt.
+   */
   const saveEditor = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
@@ -609,6 +779,12 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, closeEditor, finishCommand, setNotice]);
 
+  /**
+   * Stop the camera and hide local text while requesting a server clear, then verify ambiguous
+   * outcomes by reading the session.
+   *
+   * @returns Promise for completion of the clear attempt and any readback.
+   */
   const clearTranscript = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
@@ -644,6 +820,13 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
 
+  /**
+   * Stop capture and request an ended, read-only review state, closing the live socket on
+   * success.
+   *
+   * @returns Promise resolving to true if the server confirmed the end, or false if it could not
+   *   be completed.
+   */
   const endSession = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
@@ -667,6 +850,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [applySnapshot, finishCommand, setNotice, stopLocalCapture]);
 
+  /**
+   * Hide the transcript, stop video, and request deletion of the temporary server session.
+   *
+   * @returns Promise for completion of the delete attempt.
+   */
   const deleteSession = useCallback(async () => {
     const current = sessionRef.current;
     const token = tokenRef.current;
@@ -694,6 +882,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [finishCommand, setNotice, stopLocalCapture]);
 
+  /**
+   * Copy visible confirmed transcript text to the clipboard and report the result.
+   *
+   * @returns Promise for completion of the copy attempt.
+   */
   const copyTranscript = useCallback(async () => {
     const text = stateRef.current.hiddenTranscript
       ? ""
@@ -710,6 +903,12 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [setNotice]);
 
+  /**
+   * Download the current confirmed revision, falling back to the visible snapshot when
+   * appropriate.
+   *
+   * @returns Promise for completion of the export attempt.
+   */
   const downloadTranscript = useCallback(async () => {
     if (busyRef.current) return;
     const current = sessionRef.current;
@@ -753,6 +952,11 @@ export function useSessionController(initialMode: Mode) {
     }
   }, [finishCommand, setNotice]);
 
+  /**
+   * Reload model readiness and input limits and update the backend status in reducer state.
+   *
+   * @returns Promise for completion of catalogue loading.
+   */
   const refreshModels = useCallback(async () => {
     dispatch({ type: "CATALOGUE_LOADING" });
     try {
@@ -766,26 +970,49 @@ export function useSessionController(initialMode: Mode) {
     }
   }, []);
 
+  /** Request the model catalogue when the controller mounts or its refresh callback changes. */
   useEffect(() => {
     void refreshModels();
   }, [refreshModels]);
 
+  /** Mirror the camera hook's current status into the translator reducer. */
   useEffect(() => {
     dispatch({ type: "CAMERA", status: camera.status });
   }, [camera.status]);
 
+  /**
+   * Watch page visibility so capture pauses when the tab is hidden.
+   *
+   * @returns Cleanup callback that removes the visibility listener.
+   */
   useEffect(() => {
+    /** Pause capture when a visibility change leaves the document hidden. */
     const pauseWhenHidden = () => {
       if (document.visibilityState === "hidden") void pauseCapture();
     };
     document.addEventListener("visibilitychange", pauseWhenHidden);
+    /** Remove the page visibility listener on effect cleanup. */
     return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
   }, [pauseCapture]);
 
+  /**
+   * Create the frame sampler for this controller and install its teardown.
+   *
+   * @returns Cleanup callback that ends local transport work as the controller unmounts.
+   */
   useEffect(() => {
+    /**
+     * Treat frame sampling and transport failures as connection loss.
+     *
+     * @param reason - Reason reported by the frame sampler.
+     */
     samplerRef.current = new FrameSampler(reason => {
       loseSocketRef.current(reason);
     });
+    /**
+     * Invalidate pending callbacks and retries, stop frame sampling, request a best-effort pause,
+     * and release the socket and token.
+     */
     return () => {
       controllerGeneration.current += 1;
       if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
@@ -797,6 +1024,7 @@ export function useSessionController(initialMode: Mode) {
         token &&
         socketReadyRef.current
       ) {
+        /** Log an unconfirmed pause during navigation without blocking teardown. */
         void api.capture(session, token, "pause").catch(() => {
           console.warn("Signova could not confirm capture pause on navigation.");
         });
@@ -808,8 +1036,17 @@ export function useSessionController(initialMode: Mode) {
     };
   }, []);
 
+  /**
+   * Maintain a socket heartbeat while the translator is connected.
+   *
+   * @returns Timer cleanup callback when connected, otherwise undefined.
+   */
   useEffect(() => {
     if (state.connection !== "connected") return;
+    /**
+     * Send a periodic ping or treat the connection as lost after an inactivity timeout or send
+     * failure.
+     */
     const heartbeat = window.setInterval(() => {
       const socket = socketRef.current;
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -825,13 +1062,20 @@ export function useSessionController(initialMode: Mode) {
         loseSocketRef.current("PING_SEND_FAILED");
       }
     }, 15_000);
+    /** Stop the heartbeat interval when leaving the connected state or unmounting. */
     return () => window.clearInterval(heartbeat);
   }, [state.connection]);
 
+  /** Dismiss the current translator notice. */
   const clearNotice = useCallback(() => {
     dispatch({ type: "NOTICE", notice: null });
   }, []);
 
+  /**
+   * Clear a preview by ID so a stale expiration cannot discard a newer candidate.
+   *
+   * @param candidateId - ID of the candidate whose timer expired.
+   */
   const expireCandidate = useCallback((candidateId: string) => {
     dispatch({ type: "CANDIDATE_CLEARED", candidateId });
   }, []);

@@ -11,23 +11,38 @@ import "./translator.css";
 
 type Props = {
   mode: Mode;
+  /** Return to the homepage once the translator has finished its leave flow. */
   onHome: () => void;
 };
 
+/**
+ * Render the translator workspace and connect its panels to session, camera, candidate, and
+ * transcript controls.
+ *
+ * @param props - Initial recognition mode and callback used to return home.
+ * @returns React element containing model readiness, live controls, transcript, and signing help.
+ */
 export default function RecognitionWorkspace({ mode: initialMode, onHome }: Props) {
   const controller = useSessionController(initialMode);
   const { state, candidate } = controller;
   const { mode, session } = state;
   const alternateMode = mode === "alphabet" ? "word" : "alphabet";
 
+  /**
+   * Schedule expiry for the currently displayed candidate using its monotonic deadline.
+   *
+   * @returns Timer cleanup callback if a candidate is active, otherwise undefined.
+   */
   useEffect(() => {
     if (!state.candidate || state.candidateDeadline === null) return;
     const candidateId = state.candidate.candidate_id;
     const remaining = Math.max(0, state.candidateDeadline - performance.now());
     const timer = window.setTimeout(
+      /** Clear the candidate associated with this timer when its deadline is reached. */
       () => controller.expireCandidate(candidateId),
       remaining,
     );
+    /** Cancel the pending expiry timer when the preview changes or the workspace unmounts. */
     return () => window.clearTimeout(timer);
   }, [
     controller.expireCandidate,
@@ -35,6 +50,11 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
     state.candidateDeadline,
   ]);
 
+  /**
+   * Ask to end an open session before leaving and go home after a successful end.
+   *
+   * @returns Promise for completion of the leave attempt.
+   */
   const handleHome = async () => {
     if (session && session.status !== "ended" && !state.terminal) {
       const shouldEnd = window.confirm(
@@ -70,8 +90,11 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
             session?.status === "ended" ||
             session?.status === "disconnected"
           }
+          /** Start the workspace's guarded return to the homepage. */
           onHome={() => void handleHome()}
+          /** Refresh backend status and recognition model readiness from the translator header. */
           onRefresh={() => void controller.refreshModels()}
+          /** Switch to the other recognition mode through the session controller. */
           onSwitchMode={() => void controller.switchMode(alternateMode)}
         />
 
@@ -119,9 +142,13 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
               sessionClosed={state.terminal !== null || session?.status === "ended"}
               reconnecting={state.connection === "reconnecting"}
               pending={state.pending}
+              /** Request the local camera preview from the camera panel. */
               onStartCamera={() => void controller.startCamera()}
+              /** Stop the camera and pause recognition through the controller. */
               onStopCamera={() => void controller.stopCamera()}
+              /** Start recognition using the current local camera and active model. */
               onStartRecognition={() => void controller.startRecognition()}
+              /** Pause recognition through the capture controls. */
               onPause={() => void controller.pauseCapture()}
             />
             <RecognitionPanel
@@ -130,11 +157,16 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
               candidate={candidate}
               capturing={!state.terminal && session?.status === "capturing"}
               pending={state.pending}
+              /** Confirm the current stable candidate through the controller. */
               onConfirm={() => void controller.confirmCandidate()}
             />
           </div>
 
           {!modelReady && state.backendStatus === "online" && (
+            /**
+             * Recheck the model catalogue when the backend is online but the active model is
+             * unavailable.
+             */
             <div className="readiness-explanation">
               <span className="readiness-mark">!</span>
               <div>
@@ -155,6 +187,7 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
           )}
 
           {state.backendStatus === "offline" && (
+            /** Retry loading the model catalogue after the backend connection fails. */
             <div className="readiness-explanation readiness-offline" role="alert">
               <span className="readiness-mark">!</span>
               <div>
@@ -180,15 +213,29 @@ export default function RecognitionWorkspace({ mode: initialMode, onHome }: Prop
             maxCharacters={controller.maxCorrectionCharacters}
             pending={state.pending}
             notice={state.notice}
+            /** Copy the confirmed transcript displayed by the workspace. */
             onCopy={() => void controller.copyTranscript()}
+            /** Request a TXT download of the confirmed transcript. */
             onDownload={() => void controller.downloadTranscript()}
+            /** Open the transcript editor, pausing capture if the controller requires it. */
             onEdit={() => void controller.openEditor()}
             onDraftChange={controller.changeDraft}
+            /** Submit the current transcript correction draft to the controller. */
             onSave={() => void controller.saveEditor()}
             onCancelEdit={controller.closeEditor}
+            /** Ask the controller to insert an explicit alphabet space. */
             onAddSpace={() => void controller.addSpace()}
+            /**
+             * Clear confirmed items and active recognition after the transcript panel confirms
+             * the request.
+             */
             onClear={() => void controller.clearTranscript()}
+            /** End the live session and enter read-only transcript review. */
             onEnd={() => void controller.endSession()}
+            /**
+             * Delete the temporary server session after the transcript panel confirms the
+             * request.
+             */
             onDelete={() => void controller.deleteSession()}
           />
         </motion.main>

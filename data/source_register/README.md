@@ -20,4 +20,4 @@ Reviewed public-safe source/rights reference specifications.
 
 ## Safe source references
 
-The human candidate index is `../../docs/datasets/source-register.md`. A future source row records exact pinned source/version, acquisition/custodian, permitted uses, restrictions, approval, checksum and a safe reference to controlled rights/consent evidence. The current candidate links do not establish approved licenses, data quantities, signer diversity or usable model inputs. Never include personal consent/identity documents in tracked records.
+A future source row records exact pinned source/version, acquisition/custodian, permitted uses, restrictions, approval, checksum and a safe reference to controlled rights/consent evidence. The current candidate links do not establish approved licenses, data quantities, signer diversity or usable model inputs. Never include personal consent/identity documents in tracked records.

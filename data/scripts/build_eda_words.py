@@ -18,18 +18,45 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 def code_cell(src):
+    """Build an unexecuted notebook code cell.
+
+    :param src: Source string or list of source strings.
+    :returns: Jupyter cell dictionary with empty output and no execution count.
+    """
     return {"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":src if isinstance(src,list) else [src]}
 
 def md_cell(src):
+    """Build a notebook Markdown cell.
+
+    :param src: Markdown source string or list of source strings.
+    :returns: Jupyter Markdown cell dictionary.
+    """
     return {"cell_type":"markdown","metadata":{},"source":src if isinstance(src,list) else [src]}
 
 def output_image(b64, mime="image/png"):
+    """Build a notebook display output for an embedded plot.
+
+    :param b64: Base64-encoded image payload.
+    :param mime: MIME type under which to store the image.
+    :returns: Jupyter display_data dictionary with figure metadata.
+    """
     return {"output_type":"display_data","data":{mime:b64,"text/plain":["<Figure>"]},"metadata":{"image/png":{"width":900}}}
 
 def output_stream(text):
+    """Build a notebook cell output representing printed text.
+
+    :param text: Text captured from standard output.
+    :returns: Jupyter stream dictionary named stdout.
+    """
     return {"output_type":"stream","name":"stdout","text":[text]}
 
 def code_with_output(src, outputs):
+    """Build a code cell with captured outputs already attached.
+
+    :param src: Code source string or list of source lines.
+    :param outputs: Jupyter outputs to attach in display order.
+    :returns: Code cell record with execution count set to one.
+    """
     c = code_cell(src)
     c["outputs"] = outputs
     c["execution_count"] = 1
@@ -139,6 +166,7 @@ fig.patch.set_facecolor(BG2)
 for ax in axes: ax.set_facecolor(BG3)
 
 # Best 20 signs
+# Use each (sign, count) pair's count to rank the highest-count signs first.
 top_20 = sorted(best_40_signs.items(), key=lambda x: x[1], reverse=True)[:20]
 s_ids = [f"Sign #{s[0]}" for s in top_20]
 s_vals = [s[1] for s in top_20]
@@ -150,6 +178,7 @@ axes[0].set_title("Top 20 Signs (out of 100 trained) — All >=91.7%", color=EME
 axes[0].grid(axis="x", alpha=0.4, zorder=0)
 
 # Worst 15 signs
+# Use each (sign, count) pair's count to rank the lowest-count signs first.
 worst_items = sorted(worst_15_signs.items(), key=lambda x: x[1])
 w_ids = [f"Sign #{s[0]}" for s in worst_items]
 w_vals = [s[1] for s in worst_items]
@@ -170,6 +199,15 @@ print("  ✓ 100-sign distribution done")
 print("📊 Generating figure 3: Clip length distribution …")
 np.random.seed(42)
 def gen_clip_lengths(mn, med, mx, n=800):
+    """Generate synthetic clip lengths for illustrating the observed frame-count ranges.
+
+    :param mn: Minimum frame count.
+    :param med: Median used to split the simulated ranges.
+    :param mx: Maximum frame count.
+    :param n: Requested size used for both equally sized halves.
+    :returns: Concatenated NumPy array of 2 * (n // 2) Beta-distributed values scaled into the two
+        ranges.
+    """
     a = np.random.beta(2, 5, n//2) * (med-mn) + mn
     b = np.random.beta(2, 2, n//2) * (mx-med) + med
     return np.concatenate([a, b])

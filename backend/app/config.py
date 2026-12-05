@@ -80,6 +80,13 @@ class Settings(BaseSettings):
     @field_validator("cors_origins")
     @classmethod
     def exact_origins(cls, origins: tuple[str, ...]) -> tuple[str, ...]:
+        """Validate exact HTTP or HTTPS origins for the CORS allowlist.
+
+        :param origins: Tuple of configured origin strings.
+        :returns: Validated tuple of origin strings.
+        :raises ValueError: An origin has an invalid scheme, host, or port, or contains credentials,
+            a wildcard, whitespace, or extra URL components.
+        """
         for origin in origins:
             parts = urlsplit(origin)
             if (
@@ -98,10 +105,20 @@ class Settings(BaseSettings):
     @field_validator("required_modes")
     @classmethod
     def distinct_modes(cls, modes: tuple[ModelMode, ...]) -> tuple[ModelMode, ...]:
+        """Require each readiness mode to appear once.
+
+        :param modes: Tuple of configured recognition modes.
+        :returns: Validated tuple of modes.
+        :raises ValueError: A required mode is repeated.
+        """
         if len(modes) != len(set(modes)):
             raise ValueError("Required recognition modes must be unique")
         return modes
 
 
 def get_settings() -> Settings:
+    """Load backend settings from defaults, environment, and the configured .env file.
+
+    :returns: Validated Settings instance.
+    """
     return Settings()

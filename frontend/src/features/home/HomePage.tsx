@@ -15,7 +15,13 @@ import "./HomePage.css";
 import SiteNavbar from "../shared/SiteNavbar";
 
 type Props = {
+  /**
+   * Open a translator after the user selects a mode.
+   *
+   * @param mode - Requested recognition mode.
+   */
   onOpenMode: (mode: Mode) => void;
+  /** Navigate from the homepage to the Sign Library. */
   onOpenLibrary: () => void;
 };
 
@@ -37,38 +43,78 @@ const workflow = [
   },
 ];
 
+/**
+ * Render the homepage, live model availability, and entry points to both translators and the Sign
+ * Library.
+ *
+ * @param props - Callbacks to open a selected recognition mode and the educational library.
+ * @returns React homepage element with demo, mode cards, and workflow sections.
+ */
 export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
   const [catalogue, setCatalogue] = useState<ModelCatalogue | null>();
 
+  /**
+   * Fetch current backend model availability when the homepage mounts.
+   *
+   * @returns Cleanup callback that aborts the catalogue request when leaving.
+   */
   useEffect(() => {
     const controller = new AbortController();
     void api.getModels(controller.signal).then(
+      /**
+       * Apply the loaded model catalogue if the homepage request is still active.
+       *
+       * @param models - Validated response with both recognition modes.
+       */
       models => {
         if (!controller.signal.aborted) setCatalogue(models);
       },
+      /** Mark model availability as unavailable if the active catalogue request fails. */
       () => {
         if (!controller.signal.aborted) setCatalogue(null);
       },
     );
+    /** Abort catalogue fetching when the homepage is unmounted. */
     return () => controller.abort();
   }, []);
 
+  /**
+   * Choose the homepage status label for one recognition mode.
+   *
+   * @param mode - Mode for the model tile being rendered.
+   * @returns Status text for loading, offline, ready, or unavailable.
+   */
   const modeStatus = (mode: Mode) => {
     if (catalogue === undefined) return "Checking model";
     if (catalogue === null) return "Backend offline";
+    /**
+     * Check whether a catalogue entry represents the requested ready model.
+     *
+     * @param model - Model catalogue entry.
+     * @returns True when the entry's mode matches and the model is ready.
+     */
     return catalogue.models.some(model => model.mode === mode && model.ready)
       ? "Model ready"
       : "Model unavailable";
   };
 
+  /** Scroll the homepage to the translator mode cards when that section exists. */
   const scrollToModes = () => {
     document.getElementById("modes")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
+    /**
+     * Render one step of the recognition workflow with its explanatory copy.
+     *
+     * @param step - Step with number, title, and description.
+     * @param index - Index used for display timing.
+     * @returns React element for the workflow step.
+     */
     <div className="home-shell">
       <SiteNavbar
         activePage="home"
+        /** Scroll to the top of the homepage when the site's brand link is used. */
         onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         onOpenLibrary={onOpenLibrary}
         onGetStarted={scrollToModes}
@@ -144,6 +190,7 @@ export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
                 <button
                   className="mode-card-button"
                   type="button"
+                  /** Open the word translator from its homepage mode card. */
                   onClick={() => onOpenMode("word")}
                 >
                   <div className="mode-icon mode-icon-word">
@@ -168,6 +215,7 @@ export default function HomePage({ onOpenMode, onOpenLibrary }: Props) {
                 <button
                   className="mode-card-button"
                   type="button"
+                  /** Open the alphabet translator from its homepage mode card. */
                   onClick={() => onOpenMode("alphabet")}
                 >
                   <div className="mode-icon mode-icon-letter">

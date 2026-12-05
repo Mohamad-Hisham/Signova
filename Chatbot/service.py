@@ -50,6 +50,11 @@ class Answer(BaseModel):
 
 
 def _terms(text: str) -> set[str]:
+    """Normalize and tokenize help text using English and Arabic stop words and simple stemming rules.
+
+    :param text: User question or configured keywords.
+    :returns: Unique meaningful terms with case and diacritics normalized.
+    """
     normalized = "".join(
         char
         for char in unicodedata.normalize("NFKD", text.casefold())
@@ -69,6 +74,10 @@ def _terms(text: str) -> set[str]:
 
 
 def _build_retriever():
+    """Load the bundled knowledge articles and weight rarer keywords above common terms.
+
+    :returns: A retrieval runnable that maps question text to at most two matching documents.
+    """
     rows = json.loads(KNOWLEDGE.read_text(encoding="utf-8"))
     entries = [
         (
@@ -86,11 +95,17 @@ def _build_retriever():
     }
 
     def retrieve(query: str) -> list[Document]:
+        """Rank articles by the total weight of matching terms and keep the strongest matches.
+
+        :param query: Question or follow-up context to search for.
+        :returns: Up to two documents whose positive scores reach 76 percent of the highest score.
+        """
         terms = _terms(query)
         scored = [
             (sum(weights[term] for term in terms & keywords), doc)
             for keywords, doc in entries
         ]
+        # Use the score from each (score, document) pair as the descending sort key.
         ranked = sorted(scored, key=lambda pair: pair[0], reverse=True)
         best = ranked[0][0]
         return [doc for score, doc in ranked[:2] if score > 0 and score >= best * 0.76]
@@ -101,6 +116,15 @@ def _build_retriever():
 def _build_generator(
     model: str | None, base_url: str | None, api_key: SecretStr | None
 ):
+    """Build the optional provider chain with a grounded prompt, bounded generation, and text parsing.
+
+    :param model: Provider model name, if configured.
+    :param base_url: Optional base URL for an OpenAI-compatible endpoint.
+    :param api_key: Optional secret API key. A local placeholder is used when only an endpoint is
+        configured.
+    :returns: Runnable mapping context, history, and question to text, or None when generation is
+        disabled.
+    """
     if not model or not (base_url or api_key):
         return None
     from langchain_openai import ChatOpenAI
@@ -136,10 +160,23 @@ def build_chatbot(
     base_url: str | None = None,
     api_key: SecretStr | None = None,
 ):
+    """Compose local help retrieval with optional provider generation.
+
+    :param model: Optional provider model name.
+    :param base_url: Optional provider base URL.
+    :param api_key: Optional provider API key.
+    :returns: Runnable accepting AskRequest and producing Answer, with local facts as a fallback.
+    """
     retriever = _build_retriever()
     generator = _build_generator(model, base_url, api_key)
 
     def respond(request: AskRequest) -> Answer:
+        """Retrieve matching help, resolve supported follow-ups, and use local facts if generation is
+        unavailable or empty.
+
+        :param request: Validated question and its recent user-supplied question history.
+        :returns: Localized answer with an answered flag and article source links.
+        """
         arabic = bool(ARABIC.search(request.question))
         documents = retriever.invoke(request.question)
         if (

@@ -22,6 +22,11 @@ class WordSegmenter:
     """Per-stream segmentation. A release ends a sign without emitting neutral evidence."""
 
     def __init__(self, *, rest_y: float = REST_Y, pad: int = PAD):
+        """Initialize a segmenter with bounded preroll and empty capture evidence.
+
+        :param rest_y: Relative wrist height used to detect rest.
+        :param pad: Number of context frames to retain around active evidence.
+        """
         self._rest_y = rest_y
         self._pad = pad
         self._preroll: deque[TimedLandmarks] = deque(maxlen=pad + MIN_ACTIVE)
@@ -30,7 +35,9 @@ class WordSegmenter:
         self.reset()
 
     def reset(self) -> None:
-        """Discard pending observations before starting a fresh capture stream."""
+        """Discard pending observations, timing, and release state before starting a fresh capture
+        stream.
+        """
         self._preroll.clear()
         self._segment.clear()
         self._active_frames = 0
@@ -40,7 +47,16 @@ class WordSegmenter:
         self._waiting_for_release = False
 
     def observe(self, sample: Landmarks | None, capture_ms: float) -> Landmarks | None:
-        """Return the completed, padded landmarks once enough release time passes."""
+        """Track pose and hand activity and emit a padded clip after release or when the segment
+        reaches its limit.
+
+        :param sample: Joint and presence arrays for the current frame, or None when no pose is
+            available.
+        :param capture_ms: Nonnegative, strictly increasing capture time in milliseconds.
+        :returns: Stacked joint and presence arrays for a completed sign of sufficient duration,
+            otherwise None.
+        :raises ValueError: The capture time is invalid or does not increase.
+        """
         if not math.isfinite(capture_ms) or capture_ms < 0 or (
             self._last_timestamp is not None and capture_ms <= self._last_timestamp
         ):

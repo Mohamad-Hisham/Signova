@@ -9,6 +9,13 @@ type Props = {
   playing?: boolean;
 };
 
+/**
+ * Show the entry's video or reference image with loading and failure fallback appropriate to its
+ * display size.
+ *
+ * @param props - Sign entry, optional card or detail sizing, and whether video should be playing.
+ * @returns React element for active media, a poster, or the unavailable placeholder.
+ */
 export default function SignMediaViewer({ entry, size = "card", playing = false }: Props) {
   const [failedVideoUrl, setFailedVideoUrl] = useState<string>();
   const [failedImageUrl, setFailedImageUrl] = useState<string>();
@@ -18,6 +25,7 @@ export default function SignMediaViewer({ entry, size = "card", playing = false 
   const media = entry.media;
   const videoUrl = media?.type === "video" ? signLibraryMediaUrl(media.url) : undefined;
 
+  /** Synchronize the active video URL and playback state when the entry or its visibility changes. */
   useEffect(() => {
     const video = player.current;
     if (!video || !videoUrl || videoUrl === failedVideoUrl) return;
@@ -26,6 +34,10 @@ export default function SignMediaViewer({ entry, size = "card", playing = false 
       return;
     }
     if (video.getAttribute("src") !== videoUrl) video.src = videoUrl;
+    /**
+     * Ignore an autoplay promise rejection and let the media element report load errors
+     * separately.
+     */
     void video.play().catch(() => {});
   }, [playing, size, videoUrl, failedVideoUrl]);
 
@@ -43,6 +55,10 @@ export default function SignMediaViewer({ entry, size = "card", playing = false 
           preload="none"
           aria-hidden={size === "card"}
           aria-label={size === "detail" ? alt : undefined}
+          /**
+           * Mark the current video source as failed so the component can fall back to a poster or
+           * placeholder.
+           */
           onError={() => setFailedVideoUrl(videoUrl)}
         />
       </div>
@@ -57,6 +73,7 @@ export default function SignMediaViewer({ entry, size = "card", playing = false 
           src={signLibraryMediaUrl(imageUrl)}
           alt={size === "detail" ? alt : ""}
           loading={size === "card" ? "lazy" : "eager"}
+          /** Mark the current image as failed so the placeholder can be shown. */
           onError={() => setFailedImageUrl(imageUrl)}
         />
       </div>

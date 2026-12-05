@@ -14,7 +14,18 @@ from .preprocessing import build_eval_transform
 
 
 def search_validation_thresholds(probabilities, targets, target_precision=0.98, minimum_accepted=50):
-    """Mirror the notebook's grid search, maximizing accepted validation count."""
+    """Search score and margin thresholds for the highest accepted validation count subject to
+    precision and support.
+
+    :param probabilities: Finite probability matrix shaped [samples, classes] with at least two
+        classes.
+    :param targets: True class index for each sample.
+    :param target_precision: Minimum desired precision on accepted validation samples.
+    :param minimum_accepted: Minimum count required to consider a threshold pair.
+    :returns: Exploratory policy with thresholds, precision, and coverage, or a disabled policy and
+        reason.
+    :raises ValueError: Probability shape, class count, sample count, or finiteness is invalid.
+    """
     probabilities = np.asarray(probabilities)
     targets = np.asarray(targets)
     if probabilities.ndim != 2 or len(targets) != probabilities.shape[0]:
@@ -60,10 +71,21 @@ def search_validation_thresholds(probabilities, targets, target_precision=0.98, 
 
 def tune_from_validation(manifest_path, checkpoint_path, data_root=None,
                          target_precision=0.98, minimum_accepted=50):
-    """Run the notebook threshold grid on the validation partition only."""
+    """Run alphabet inference on the manifest's validation partition and tune the score and margin
+    policy.
+
+    :param manifest_path: CSV manifest containing a validation split.
+    :param checkpoint_path: Trained checkpoint with class ordering and model weights.
+    :param data_root: Optional root to rebase manifest images.
+    :param target_precision: Minimum accepted prediction precision.
+    :param minimum_accepted: Minimum number of accepted validation images.
+    :returns: Dictionary describing the exploratory validation policy.
+    :raises ValueError: The validation split is empty or inputs fail validation.
+    """
     frame = load_manifest(manifest_path, data_root=data_root)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     class_to_idx = checkpoint["class_to_idx"]
+    # Use the checkpoint class index from each (name, index) pair to restore classifier order.
     classes = [name for name, _ in sorted(class_to_idx.items(), key=lambda pair: pair[1])]
     val_frame = frame[frame["split"] == "val"].reset_index(drop=True)
     if val_frame.empty:
@@ -89,6 +111,9 @@ def tune_from_validation(manifest_path, checkpoint_path, data_root=None,
 
 
 def main():
+    """Read manifest, checkpoint, output, and tuning options from the CLI, then print and save the
+    validation policy as JSON.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--checkpoint", required=True)
