@@ -1536,8 +1536,25 @@ Track 2 (Words KArSL-100):
         let charts = {};
 
         // --- 2. TAB SWITCHING ---
+        /**
+         * Show the selected dashboard section, activate its button, and redraw the explorer when
+         * opened.
+         *
+         * @param tabId - Unprefixed ID of the tab pane to show.
+         * @param btnEl - Optional tab button to mark active.
+         */
         function switchTab(tabId, btnEl) {
+            /**
+             * Clear the active class from each dashboard pane before selecting one.
+             *
+             * @param el - Dashboard pane element.
+             */
             document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            /**
+             * Clear the active class from each tab button before selecting one.
+             *
+             * @param el - Dashboard tab button element.
+             */
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             
             const target = document.getElementById('tab-' + tabId);
@@ -1550,13 +1567,23 @@ Track 2 (Words KArSL-100):
         }
 
         // --- 3. POPULATE LETTER GRID & TABLE ---
+        /**
+         * Rebuild the letter chip grid using the active language and selection, then refresh the
+         * selected-sign header.
+         */
         function initLetterGrid() {
             const container = document.getElementById('letterGridContainer');
             container.innerHTML = '';
 
+            /**
+             * Create and append one letter chip with a localized label and selection handler.
+             *
+             * @param l - Alphabet dataset record for the chip.
+             */
             ARABIC_LETTERS.forEach((l) => {
                 const chip = document.createElement('div');
                 chip.className = 'letter-chip' + (l.code === selectedSign.code ? ' active' : '');
+                /** Select the captured letter and mark its chip active when clicked. */
                 chip.onclick = () => selectLetter(l, chip);
                 const labelName = currentLang === 'ar' ? l.name_ar : l.name_en;
                 chip.innerHTML = `
@@ -1568,7 +1595,18 @@ Track 2 (Words KArSL-100):
             updateSelectedSignHeader();
         }
 
+        /**
+         * Select a letter, update the highlighted chip, and redraw its header and simulated hand.
+         *
+         * @param letter - Alphabet dataset record to select.
+         * @param chipElement - Optional chip element representing the selected letter.
+         */
         function selectLetter(letter, chipElement) {
+            /**
+             * Clear the selected styling from an existing letter chip.
+             *
+             * @param c - Letter chip element.
+             */
             document.querySelectorAll('.letter-chip').forEach(c => c.classList.remove('active'));
             if (chipElement) chipElement.classList.add('active');
             selectedSign = letter;
@@ -1576,6 +1614,7 @@ Track 2 (Words KArSL-100):
             renderHandSign(letter);
         }
 
+        /** Render the current sign title, class index, and sample count in the active language. */
         function updateSelectedSignHeader() {
             const l = selectedSign;
             if (currentLang === 'ar') {
@@ -1588,6 +1627,13 @@ Track 2 (Words KArSL-100):
         }
 
         // --- 4. CANVAS MEDIAPIPE SIMULATION ---
+        /**
+         * Generate the illustrative hand coordinates used by the canvas, varying finger positions
+         * by class code.
+         *
+         * @param letter - Alphabet record containing the numeric class code.
+         * @returns Array of 21 simulated x and y points in canvas pixels, ordered from the wrist.
+         */
         function generateHandPoints(letter) {
             const baseWrist = { x: 350, y: 340 };
             const points = [baseWrist];
@@ -1602,6 +1648,12 @@ Track 2 (Words KArSL-100):
             return points;
         }
 
+        /**
+         * Redraw the explorer grid and simulated hand, including enabled overlays and normalized
+         * telemetry.
+         *
+         * @param letter - Selected alphabet record supplying the simulated hand pose.
+         */
         function renderHandSign(letter) {
             const canvas = document.getElementById('handCanvas');
             if (!canvas) return;
@@ -1618,9 +1670,33 @@ Track 2 (Words KArSL-100):
             const points = generateHandPoints(letter);
 
             if (canvasSettings.bbox) {
+                /**
+                 * Read each simulated point's x coordinate for the lower horizontal bound.
+                 *
+                 * @param p - Simulated landmark point.
+                 * @returns Horizontal canvas coordinate in pixels.
+                 */
                 let minX = Math.min(...points.map(p => p.x)) - 30;
+                /**
+                 * Read each simulated point's x coordinate for the upper horizontal bound.
+                 *
+                 * @param p - Simulated landmark point.
+                 * @returns Horizontal canvas coordinate in pixels.
+                 */
                 let maxX = Math.max(...points.map(p => p.x)) + 30;
+                /**
+                 * Read each simulated point's y coordinate for the lower vertical bound.
+                 *
+                 * @param p - Simulated landmark point.
+                 * @returns Vertical canvas coordinate in pixels.
+                 */
                 let minY = Math.min(...points.map(p => p.y)) - 30;
+                /**
+                 * Read each simulated point's y coordinate for the upper vertical bound.
+                 *
+                 * @param p - Simulated landmark point.
+                 * @returns Vertical canvas coordinate in pixels.
+                 */
                 let maxY = Math.max(...points.map(p => p.y)) + 30;
 
                 ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
@@ -1639,12 +1715,23 @@ Track 2 (Words KArSL-100):
                 ctx.lineWidth = 4;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
+                /**
+                 * Draw the line segment for one hand connection on the prepared canvas context.
+                 *
+                 * @param pair - Pair of point indices to connect.
+                 */
                 HAND_LANDMARK_CONNECTIONS.forEach(([i, j]) => {
                     ctx.beginPath(); ctx.moveTo(points[i].x, points[i].y); ctx.lineTo(points[j].x, points[j].y); ctx.stroke();
                 });
             }
 
             if (canvasSettings.landmarks) {
+                /**
+                 * Paint one landmark, using its index to select size, color, and numbering.
+                 *
+                 * @param pt - Point with canvas x and y coordinates.
+                 * @param i - Zero-based landmark index.
+                 */
                 points.forEach((pt, i) => {
                     ctx.beginPath();
                     ctx.arc(pt.x, pt.y, i === 0 ? 8 : (i % 4 === 0 ? 6 : 4), 0, Math.PI * 2);
@@ -1667,6 +1754,11 @@ Track 2 (Words KArSL-100):
             document.getElementById('coordsTelemetry').innerText = `Wrist (0): [x: ${wristNormX}, y: ${wristNormY}, z: 0.000] | Fingertip (8): [x: ${(points[8].x/w).toFixed(3)}, y: ${(points[8].y/h).toFixed(3)}]`;
         }
 
+        /**
+         * Toggle a canvas option, update its button state, and redraw the selected sign.
+         *
+         * @param feature - Canvas setting key, such as landmarks, bones, bbox, or normalize.
+         */
         function toggleCanvasFeature(feature) {
             canvasSettings[feature] = !canvasSettings[feature];
             const btnMap = { landmarks: 'btnLandmarks', bones: 'btnBones', bbox: 'btnBbox', normalize: 'btnNormalize' };
@@ -1710,6 +1802,11 @@ Track 2 (Words KArSL-100):
         ];
 
         let dictMode = 'alpha';
+        /**
+         * Switch the data dictionary view and rebuild its table.
+         *
+         * @param mode - Dictionary selector, alpha or karsl.
+         */
         function switchDictMode(mode) {
             dictMode = mode;
             document.getElementById('btnShowAlphaDict').classList.toggle('active', mode === 'alpha');
@@ -1718,11 +1815,21 @@ Track 2 (Words KArSL-100):
         }
 
         // --- 5. CLASS TABLE ---
+        /**
+         * Populate the class table with localized alphabet counts or KArSL vocabulary rows for
+         * the current dictionary mode.
+         */
         function initClassTable() {
             const tbody = document.getElementById('classTableBody');
             tbody.innerHTML = '';
 
             if (dictMode === 'karsl') {
+                /**
+                 * Append the table row for a KArSL word and show its evaluation split and sample
+                 * count.
+                 *
+                 * @param w - KArSL word record with ID, translations, and count.
+                 */
                 KARSL_WORDS.forEach(w => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
@@ -1740,6 +1847,12 @@ Track 2 (Words KArSL-100):
 
             const total = 54049;
 
+            /**
+             * Append one letter row showing its localized label, sample count, and share of the
+             * dataset.
+             *
+             * @param l - Alphabet record with label, class code, and sample count.
+             */
             ARABIC_LETTERS.forEach(l => {
                 const pct = ((l.count / total) * 100).toFixed(2);
                 const labelName = currentLang === 'ar' ? l.name_ar : l.name_en;
@@ -1760,15 +1873,30 @@ Track 2 (Words KArSL-100):
             });
         }
 
+        /** Filter visible class rows using the text from the table search field. */
         function filterClassTable() {
             const query = document.getElementById('classSearchInput').value.toLowerCase();
+            /**
+             * Show a row only if its visible text contains the current lowercase query.
+             *
+             * @param row - Class table row to show or hide.
+             */
             document.querySelectorAll('#classTableBody tr').forEach(row => {
                 row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
             });
         }
 
         // --- 6. CHARTS ---
+        /**
+         * Rebuild the dashboard charts for the active language, disposing of charts already
+         * mounted.
+         */
         function initCharts() {
+            /**
+             * Dispose of one existing chart before its replacement is mounted.
+             *
+             * @param c - Chart.js instance to destroy.
+             */
             Object.values(charts).forEach(c => c.destroy());
 
             const ctxClass = document.getElementById('classBalanceChart');
@@ -1776,9 +1904,21 @@ Track 2 (Words KArSL-100):
                 charts.classChart = new Chart(ctxClass, {
                     type: 'bar',
                     data: {
+                        /**
+                         * Convert one alphabet record to a bar chart axis label.
+                         *
+                         * @param l - Alphabet record for this bar.
+                         * @returns Arabic character displayed for the class.
+                         */
                         labels: ARABIC_LETTERS.map(l => l.char),
                         datasets: [{
                             label: currentLang === 'ar' ? 'عدد الصور للفئة (ArASL)' : 'Sample Count (ArASL)',
+                            /**
+                             * Convert one alphabet record to the numeric bar height.
+                             *
+                             * @param l - Alphabet record for this bar.
+                             * @returns Number of images for the class.
+                             */
                             data: ARABIC_LETTERS.map(l => l.count),
                             backgroundColor: 'rgba(229, 169, 60, 0.75)',
                             borderColor: '#E5A93C',
@@ -1856,6 +1996,10 @@ Track 2 (Words KArSL-100):
         }
 
         // --- 7. COMPLETE LANGUAGE TOGGLER ---
+        /**
+         * Switch between Arabic and English and refresh text, direction, and language-dependent
+         * views.
+         */
         function toggleLanguage() {
             currentLang = (currentLang === 'ar') ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
@@ -1863,11 +2007,22 @@ Track 2 (Words KArSL-100):
             document.getElementById('langToggleBtn').innerText = (currentLang === 'ar') ? 'English' : 'العربية';
 
             const dict = I18N[currentLang];
+            /**
+             * Replace the text of an element when the current language has a translation key for
+             * it.
+             *
+             * @param el - Element carrying a data-i18n key.
+             */
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (dict[key]) el.innerText = dict[key];
             });
 
+            /**
+             * Replace the placeholder when the current language has a translation key for it.
+             *
+             * @param el - Input carrying a data-i18n-placeholder key.
+             */
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-i18n-placeholder');
                 if (dict[key]) el.placeholder = dict[key];
@@ -1878,11 +2033,17 @@ Track 2 (Words KArSL-100):
             initCharts();
         }
 
+        /**
+         * Request a copy to the clipboard and display a localized notification.
+         *
+         * @param text - Text to copy and show in the notification.
+         */
         function copyText(text) {
             navigator.clipboard.writeText(text);
             alert((currentLang === 'ar' ? 'تم النسخ: ' : 'Copied: ') + text);
         }
 
+        /** Download the dashboard's alphabet metadata as a formatted JSON label mapping. */
         function downloadLabelsJson() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(ARABIC_LETTERS, null, 2));
             const a = document.createElement('a');
@@ -1893,6 +2054,10 @@ Track 2 (Words KArSL-100):
             a.remove();
         }
 
+        /**
+         * Initialize the letter grid, class table, and hand diagram on page load, then schedule
+         * chart creation.
+         */
         window.onload = function() {
             initLetterGrid();
             initClassTable();

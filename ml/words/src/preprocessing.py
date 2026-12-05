@@ -25,6 +25,11 @@ HAND_MODEL = _ML_ROOT / "common" / "assets" / "hand_landmarker.task"
 
 
 def signer_id(path):
+    """Parse leading digits from a clip file or directory name as its signer ID.
+
+    :param path: Path whose basename contains the ID prefix.
+    :returns: Integer signer ID or -1 if there is no numeric prefix.
+    """
     match = re.match(r"(\d+)", Path(path).name)
     return int(match.group(1)) if match else -1
 
@@ -33,12 +38,26 @@ class Detector:
     """Stateful MediaPipe Tasks for one ordered stream of frames."""
 
     def __init__(self, model_dir=None, *, pose_model_path=None, hand_model_path=None):
-        """Accept task paths or already loaded bytes for immutable runtime assets."""
+        """Open stateful MediaPipe pose and hand detectors for one ordered video stream.
+
+        :param model_dir: Optional directory overriding the defaults for both task filenames.
+        :param pose_model_path: Pose task file path or loaded bytes, defaulting to the bundled pose
+            task.
+        :param hand_model_path: Hand task file path or loaded bytes, defaulting to the bundled hand
+            task.
+        """
         import mediapipe as mp
         from mediapipe.tasks import python as mpp
         from mediapipe.tasks.python import vision
 
         def base_options(asset, default):
+            """Build MediaPipe task options from in-memory bytes or a resolved asset path.
+
+            :param asset: Task bytes or explicit path, or None to select the default.
+            :param default: Default task path supplying the fallback path and filename.
+            :returns: MediaPipe BaseOptions identifying the model asset.
+            :raises FileNotFoundError: The resolved file path does not exist.
+            """
             if isinstance(asset, bytes):
                 return mpp.BaseOptions(model_asset_buffer=asset)
             if asset is None:
@@ -74,6 +93,13 @@ class Detector:
         self._timestamp_ms = 0
 
     def process(self, rgb, ts_ms=None):
+        """Advance the detector timestamp and run pose and hand tracking on one RGB frame.
+
+        :param rgb: Contiguous or convertible RGB image array.
+        :param ts_ms: Optional capture time in milliseconds. The internal timestamp always
+            increases.
+        :returns: Pair of first-pose landmarks and detected hand landmarks, or None without a pose.
+        """
         self._timestamp_ms = (
             max(self._timestamp_ms + 1, int(ts_ms))
             if ts_ms is not None
@@ -90,7 +116,14 @@ class Detector:
         return pose_result.pose_landmarks[0], hand_result.hand_landmarks
 
     def extract_bgr(self, frame, ts_ms=None, *, max_side=MAX_SIDE):
-        """Extract `(joints, present)` or None if the pose is unavailable."""
+        """Resize the BGR image if necessary, convert to RGB, and extract pose and hand joints.
+
+        :param frame: OpenCV BGR image array.
+        :param ts_ms: Optional sample timestamp in milliseconds.
+        :param max_side: Maximum length of the resized image's largest side.
+        :returns: Pair of [59, 2] pixel coordinates and two Boolean hand flags, or None without a
+            pose.
+        """
         import cv2
 
         height, width = frame.shape[:2]
@@ -106,7 +139,13 @@ class Detector:
         return frame_to_joints(*result, width, height)
 
     def extract_jpeg(self, frame: bytes, capture_ms: float):
-        """Decode an unmirrored capture frame and retain its stream timestamp."""
+        """Decode an unmirrored JPEG while ignoring orientation metadata and pass it to the detector.
+
+        :param frame: JPEG bytes from the capture stream.
+        :param capture_ms: Capture timestamp in milliseconds.
+        :returns: Pair of joint coordinates and hand presence flags, or None without a pose.
+        :raises ValueError: The image does not have a JPEG signature or cannot be decoded.
+        """
         import cv2
 
         if not frame.startswith(b"\xff\xd8"):
@@ -119,6 +158,7 @@ class Detector:
         return self.extract_bgr(image, ts_ms=capture_ms)
 
     def reset(self):
+        """Flush pose and hand tracking by observing two blank frames at increasing timestamps."""
         image = self._mp.Image(
             image_format=self._mp.ImageFormat.SRGB,
             data=np.zeros((128, 128, 3), np.uint8),
@@ -129,6 +169,7 @@ class Detector:
             self.hands.detect_for_video(image, self._timestamp_ms)
 
     def close(self):
+        """Close both native detector objects, attempting hand cleanup even if pose cleanup fails."""
         try:
             self.pose.close()
         finally:
@@ -136,6 +177,15 @@ class Detector:
 
 
 def frame_to_joints(pose_landmarks, hand_landmarks, width, height):
+    """Project landmarks into pixels and assign up to two detected hands to left and right slots using
+    pose wrist distances.
+
+    :param pose_landmarks: Normalized coordinates for the detected pose.
+    :param hand_landmarks: Hand landmark sequences, possibly empty.
+    :param width: Image width in pixels.
+    :param height: Image height in pixels.
+    :returns: Pair of float32 [59, 2] joints and Boolean [2] hand flags.
+    """
     joints = np.zeros((N_JOINTS, 2), np.float32)
     present = np.zeros(2, bool)
     for index in range(N_POSE):
@@ -175,6 +225,15 @@ def frame_to_joints(pose_landmarks, hand_landmarks, width, height):
 
 
 def extract_video(path, max_side=MAX_SIDE, frame_skip=2, detector=None):
+    """Sample a video and gather frames with detected poses, releasing resources owned by this call.
+
+    :param path: Path to the local clip.
+    :param max_side: Maximum side length when resizing sampled frames.
+    :param frame_skip: Sampling factor applied to a stride based on the source FPS.
+    :param detector: Optional existing detector to reset and reuse.
+    :returns: Stacked joint and presence arrays, or None if the video cannot be opened or fewer than
+        five frames yield landmarks.
+    """
     import cv2
 
     capture = cv2.VideoCapture(str(path))
@@ -217,6 +276,11 @@ def extract_video(path, max_side=MAX_SIDE, frame_skip=2, detector=None):
 
 
 def wrist_rel_y(joints):
+    """Measure how high the higher wrist is relative to the shoulder midpoint and width.
+
+    :param joints: Landmarks shaped [frames, 59, 2] in pixel coordinates.
+    :returns: Array of signed shoulder-width-normalized vertical wrist positions.
+    """
     middle_y = (joints[:, LS, 1] + joints[:, RS, 1]) / 2
     shoulder_width = np.maximum(
         np.linalg.norm(joints[:, LS] - joints[:, RS], axis=1),
@@ -226,10 +290,23 @@ def wrist_rel_y(joints):
 
 
 def raised_signal(joints, present, rest_y=REST_Y):
+    """Mark frames with a raised wrist and at least one detected hand.
+
+    :param joints: Per-frame joint positions.
+    :param present: Aligned left and right hand presence mask.
+    :param rest_y: Relative wrist threshold for distinguishing activity from rest.
+    :returns: Boolean active mask per frame.
+    """
     return (wrist_rel_y(joints) < rest_y) & present.any(axis=1)
 
 
 def segment_bounds(active, pad=PAD):
+    """Locate the padded range of active frames, falling back to the full clip when evidence is sparse.
+
+    :param active: One-dimensional Boolean activity mask.
+    :param pad: Number of frames of padding on either side.
+    :returns: Start index, exclusive stop index, and a flag indicating sufficient active frames.
+    """
     indices = np.flatnonzero(active)
     if len(indices) < MIN_ACTIVE:
         return 0, len(active), False
@@ -241,6 +318,12 @@ def segment_bounds(active, pad=PAD):
 
 
 def zero_absent(joints, present):
+    """Zero the landmark slots of undetected hands without mutating the input array.
+
+    :param joints: Joint array containing pose and hand coordinates.
+    :param present: Boolean left and right hand presence per frame.
+    :returns: Joint array copy with missing-hand positions set to zero.
+    """
     result = joints.copy()
     result[~present[:, 0], L_HAND] = 0.0
     result[~present[:, 1], R_HAND] = 0.0
@@ -248,6 +331,13 @@ def zero_absent(joints, present):
 
 
 def normalize(joints, present):
+    """Center each frame on its shoulder midpoint, scale using the clip's median shoulder width, and
+    zero absent hands.
+
+    :param joints: Pixel-space joint sequence.
+    :param present: Aligned per-frame hand presence mask.
+    :returns: Normalized float32 joint array.
+    """
     joints = joints.astype(np.float32).copy()
     midpoint = (joints[:, LS] + joints[:, RS]) / 2
     scale = max(
@@ -259,6 +349,14 @@ def normalize(joints, present):
 
 
 def resample_idx(length, count=SEQ_LEN, rng=None, jitter=0.0):
+    """Select evenly spaced frame indices, optionally jittering positions before rounding and clipping.
+
+    :param length: Number of source frames.
+    :param count: Number of indices to produce.
+    :param rng: Optional NumPy random generator for jitter.
+    :param jitter: Maximum random offset of a sample position in frames.
+    :returns: Integer array of clipped sample indices.
+    """
     positions = np.linspace(0, length - 1, count)
     if rng is not None and jitter > 0:
         positions = np.sort(positions + rng.uniform(-jitter, jitter, count))
@@ -266,6 +364,12 @@ def resample_idx(length, count=SEQ_LEN, rng=None, jitter=0.0):
 
 
 def _hand_shape(hand, present):
+    """Represent hand shape in wrist-relative coordinates scaled to the wrist-to-middle-finger span.
+
+    :param hand: One hand's normalized landmarks shaped [frames, 21, 2].
+    :param present: Boolean presence mask for this hand.
+    :returns: Flattened [frames, 42] shape features, zero for absent frames.
+    """
     relative = hand - hand[:, :1]
     span = np.maximum(np.linalg.norm(relative[:, 9], axis=1), 1e-3)
     result = relative / span[:, None, None]
@@ -274,6 +378,13 @@ def _hand_shape(hand, present):
 
 
 def build_features(normalized_joints, present):
+    """Combine joint positions, frame-to-frame motion, wrist-relative hand shapes, and hand presence
+    flags.
+
+    :param normalized_joints: Normalized [frames, 59, 2] joint positions.
+    :param present: Aligned Boolean [frames, 2] hand flags.
+    :returns: Float32 [frames, 322] features, with missing hand transitions masked from velocity.
+    """
     velocity = np.diff(normalized_joints, axis=0, prepend=normalized_joints[:1])
     previous = np.vstack([present[:1], present[:-1]])
     continuous = present & previous
@@ -293,6 +404,13 @@ def build_features(normalized_joints, present):
 
 
 def prepare_features(joints, present):
+    """Normalize a landmark segment, resample it to a fixed length, and build deterministic inference
+    features.
+
+    :param joints: Nonempty segment of raw joint positions.
+    :param present: Aligned hand presence mask.
+    :returns: Float feature array shaped [32, 322].
+    """
     normalized = normalize(joints, present)
     indices = resample_idx(len(normalized))
     return build_features(normalized[indices], present[indices])
@@ -310,13 +428,25 @@ _ARM = np.arange(13, N_JOINTS)
 
 
 def flip(normalized, present):
+    """Mirror horizontally and swap left and right pose and hand slots.
+
+    :param normalized: Normalized joint positions in feature order.
+    :param present: Per-frame left and right hand presence flags.
+    :returns: Mirrored joint and presence arrays.
+    """
     normalized = normalized[:, _PERM].copy()
     normalized[..., 0] *= -1
     return normalized, present[:, ::-1].copy()
 
 
 def augment(normalized, present, rng):
-    """Apply the notebook's stronger training-only landmark augmentation."""
+    """Apply training-only mirroring, spatial distortion, noise, and random hand dropout.
+
+    :param normalized: Normalized clip joints.
+    :param present: Per-frame hand presence flags.
+    :param rng: NumPy random generator for sampling the transformations.
+    :returns: Augmented joint and presence arrays with absent hands zeroed.
+    """
     normalized, present = normalized.copy(), present.copy()
     if rng.random() < 0.5:
         normalized, present = flip(normalized, present)

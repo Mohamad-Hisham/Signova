@@ -23,9 +23,9 @@ class ReadinessResponse(BaseModel):
 
 @router.get("/live", response_model=LivenessResponse)
 async def live():
-    """
-    Liveness endpoint to check if the application is running.
-    Returns 200 OK if the application is alive.
+    """Report that the process is serving HTTP requests.
+
+    :returns: A status mapping with "alive", serialized with HTTP 200.
     """
     return {"status": "alive"}
 
@@ -41,7 +41,12 @@ async def live():
     },
 )
 async def ready(request: Request):
-    """Report whether every required recognition mode is available."""
+    """Report whether every required recognition mode is available.
+
+    :param request: Request carrying required modes and the adapter registry.
+    :returns: JSON with readiness per mode and required modes, using HTTP 200 when ready or 503
+        otherwise.
+    """
     required_modes = request.app.state.settings.required_modes
     modes = request.app.state.adapter_registry.readiness()
     is_ready = all(modes[mode] for mode in required_modes)

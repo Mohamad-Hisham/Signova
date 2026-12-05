@@ -16,7 +16,9 @@ import {
 import "./sign-library.css";
 
 type Props = {
+  /** Navigate from the educational collection to the homepage. */
   onHome: () => void;
+  /** Open or reselect the Sign Library via the navigation component. */
   onOpenLibrary: () => void;
 };
 
@@ -30,6 +32,13 @@ type CatalogueState =
   | { status: "loading" | "error" }
   | { status: "ready"; entries: SignEntry[] };
 
+/**
+ * Render the educational catalogue with loading and retry states, type and category filters, and
+ * Arabic and English search.
+ *
+ * @param props - Home and library navigation callbacks used by the shared header.
+ * @returns React page with catalogue count, filters, and sign results.
+ */
 export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
   const [catalogue, setCatalogue] = useState<CatalogueState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -37,24 +46,50 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
   const [kind, setKind] = useState<SignKind | "all">("all");
   const [category, setCategory] = useState<string | null>(null);
   const signEntries = catalogue.status === "ready" ? catalogue.entries : [];
+  /**
+   * Keep entries of the currently selected sign type before generating categories and search
+   * results.
+   *
+   * @param entry - Educational sign record to check.
+   * @returns True when the entry belongs to the selected letter or word type.
+   */
   const scoped = kind === "all" ? signEntries : signEntries.filter(entry => entry.kind === kind);
   const categories = getSignCategories(scoped);
   const results = filterSigns(scoped, query, category);
 
+  /**
+   * Load the validated catalogue on mount or after a user retry.
+   *
+   * @returns Cleanup callback that abandons the current request.
+   */
   useEffect(() => {
     const controller = new AbortController();
     api.getSignLibrary(controller.signal).then(
+      /**
+       * Replace the placeholder with validated catalogue entries after the active request
+       * succeeds.
+       *
+       * @param catalogue - Validated response containing the collection's entries.
+       */
       ({ entries }) => {
         if (!controller.signal.aborted) setCatalogue({ status: "ready", entries });
       },
+      /** Show the retryable catalogue error after an active request fails. */
       () => {
         if (!controller.signal.aborted) setCatalogue({ status: "error" });
       },
     );
+    /** Cancel the current catalogue request when retrying or leaving the page. */
     return () => controller.abort();
   }, [attempt]);
 
   return (
+    /**
+     * Render one option for narrowing the collection by sign type.
+     *
+     * @param option - Option with filter value and display label.
+     * @returns React button showing whether the type is selected.
+     */
     <div className="sign-library-shell">
       <section className="sign-library-hero">
         <div className="sign-library-hero-orb sign-library-hero-orb-one" />
@@ -108,6 +143,7 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
                 type="button"
                 className={`sign-category-chip${kind === option.value ? " is-active" : ""}`}
                 aria-pressed={kind === option.value}
+                /** Set the sign type and reset any category filter tied to the previous type. */
                 onClick={() => {
                   setKind(option.value);
                   setCategory(null);
@@ -137,16 +173,24 @@ export default function SignLibrary({ onHome, onOpenLibrary }: Props) {
           {catalogue.status === "loading" ? (
             <div className="sign-empty-state" role="status">Loading signs…</div>
           ) : catalogue.status === "error" ? (
+            /** Show the loading state and trigger a fresh catalogue request after an error. */
             <div className="sign-empty-state">
               <p role="alert">The Sign Library couldn’t reach the catalogue.</p>
               <button className="sign-empty-clear" type="button" onClick={() => {
                 setCatalogue({ status: "loading" });
+                /**
+                 * Increment the attempt counter so the catalogue loading effect reruns.
+                 *
+                 * @param current - Current fetch attempt counter.
+                 * @returns Counter incremented by one.
+                 */
                 setAttempt(current => current + 1);
               }}>Try again</button>
             </div>
           ) : results.length ? (
             <SignEntryGrid entries={kind === "word" ? sortWordsByAccuracy(results) : results} />
           ) : (
+            /** Reset query, sign type, and category to restore the full catalogue. */
             <EmptySearchState query={query} onClear={() => {
               setQuery("");
               setKind("all");

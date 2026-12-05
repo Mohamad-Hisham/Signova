@@ -10,6 +10,14 @@ from .preprocessing import FEATURE_DIM, SEQ_LEN
 
 class ArSLNet(nn.Module):
     def __init__(self, in_dim=FEATURE_DIM, n_cls=20, hid=128, p=0.3):
+        """Build the word classifier with input normalization, temporal convolution, recurrent
+        processing, and attention pooling.
+
+        :param in_dim: Number of input features per timestep.
+        :param n_cls: Number of output classes.
+        :param hid: Hidden layer width.
+        :param p: Dropout probability for training.
+        """
         super().__init__()
         self.register_buffer("mu", torch.zeros(in_dim))
         self.register_buffer("sd", torch.ones(in_dim))
@@ -39,6 +47,11 @@ class ArSLNet(nn.Module):
         )
 
     def forward(self, features):
+        """Normalize a batch and pool the temporal sequence with attention before classifying it.
+
+        :param features: Float tensor shaped [batch, timesteps, input features].
+        :returns: Raw class logits shaped [batch, classes].
+        """
         hidden = self.input((features - self.mu) / self.sd)
         hidden = hidden + self.conv(hidden.transpose(1, 2)).transpose(1, 2)
         sequence, _ = self.lstm(hidden)
@@ -47,6 +60,13 @@ class ArSLNet(nn.Module):
 
 
 def load_model(path, device="cpu"):
+    """Load a weights-only Version 1 checkpoint, validate metadata and weights, and rebuild the
+    evaluation model.
+
+    :param path: Path or seekable open file containing a word checkpoint.
+    :param device: PyTorch destination device.
+    :returns: Pair of the loaded model in evaluation mode and the checkpoint metadata.
+    """
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(checkpoint, dict):
         raise TypeError("Expected a Version 1 word checkpoint dictionary")

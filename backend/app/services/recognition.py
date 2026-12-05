@@ -88,11 +88,15 @@ class StreamState:
     preview_deadline: float = 0.0
 
     def clear_preview(self) -> None:
+        """Clear the current prediction, candidate ID, and preview expiry time."""
         self.preview = None
         self.candidate_id = None
         self.preview_deadline = 0.0
 
     def break_continuity(self) -> None:
+        """Clear buffered samples, pending work, and preview evidence, then require the model to reset
+        for the next generation.
+        """
         self.frames.clear()
         self.times_ms.clear()
         self.pending_frame = None
@@ -119,6 +123,21 @@ class RecognitionService:
         inference_timeout_seconds: float = 2.0,
         max_inferences: int = 1,
     ):
+        """Configure stream sampling, candidate stability, and the process-wide inference budget.
+
+        :param clock: Monotonic clock for deadlines and rate limits.
+        :param adapters: Adapter registry or mapping by recognition mode.
+        :param max_window_samples: Maximum samples permitted in one model window.
+        :param candidate_ttl_seconds: Seconds a preview remains valid after its last update.
+        :param continuity_gap_ms: Maximum capture or arrival gap in milliseconds.
+        :param entry_score: Minimum score to begin tracking a label.
+        :param exit_score: Minimum score to retain an eligible label.
+        :param stability_seconds: Seconds a label must be stable before confirmation.
+        :param neutral_dwell_seconds: Seconds of neutral evidence required to release a lock.
+        :param minimum_observations: Minimum consecutive eligible observations.
+        :param inference_timeout_seconds: Maximum seconds to wait for inference.
+        :param max_inferences: Maximum worker jobs in flight across streams.
+        """
         self.clock = clock
         self.adapters = adapters
         self.max_window_samples = max_window_samples
@@ -136,6 +155,14 @@ class RecognitionService:
         self._stream_closures: set[asyncio.Task] = set()
 
     def start_stream(self, mode: str) -> StreamState:
+        """Create and register stream state using the selected adapter's sampling and segmentation
+        mode.
+
+        :param mode: Recognition mode for the new stream.
+        :returns: Registered state with a unique stream ID and a new confirmation gate.
+        :raises KeyError: The mode is not registered.
+        :raises ValueError: The adapter's window is outside server bounds.
+        """
         if isinstance(self.adapters, AdapterRegistry):
             adapter = self.adapters.get(mode)
         else:
@@ -173,6 +200,10 @@ class RecognitionService:
         return state
 
     def invalidate_stream(self, stream_id: str) -> None:
+        """Remove a stream, clear its evidence, and schedule closure of any native segment stream.
+
+        :param stream_id: ID of the stream being invalidated. An unknown ID is ignored.
+        """
         state = self.streams.pop(stream_id, None)
         if state is not None:
             state.break_continuity()
@@ -184,11 +215,16 @@ class RecognitionService:
                 task.add_done_callback(self._stream_closed)
 
     def break_continuity(self, stream_id: str) -> None:
+        """Discard a stream's current evidence and mark it for reset without removing the stream.
+
+        :param stream_id: ID of the stream whose frame sequence lost continuity.
+        """
         state = self.streams.get(stream_id)
         if state is not None:
             state.break_continuity()
 
     async def shutdown(self) -> None:
+        """Invalidate every active stream and wait for pending inference and resource cleanup tasks."""
         for stream_id in list(self.streams):
             self.invalidate_stream(stream_id)
         await asyncio.gather(
@@ -204,6 +240,20 @@ class RecognitionService:
         *,
         max_fps: int,
     ) -> None:
+        """Check frame order, timing, and rate before queuing one frame for later decoding and
+        inference.
+
+        :param stream_id: ID of the active capture stream.
+        :param frame_seq: Expected increasing frame sequence number.
+        :param capture_ms: Nonnegative capture timestamp in milliseconds.
+        :param load_jpeg: Zero-argument callable to decode or read JPEG bytes on demand.
+        :param max_fps: Maximum admitted frame arrivals per second.
+        :raises StaleStreamError: The stream is no longer registered.
+        :raises StaleFrameError: The capture time or frame sequence is invalid.
+        :raises FrameGapError: Capture or arrival continuity was lost.
+        :raises OverloadedError: A frame is already pending or being processed.
+        :raises RateLimitError: The stream's arrival rate exceeds its allowance.
+        """
         state = self.streams.get(stream_id)
         if state is None:
             raise StaleStreamError
@@ -246,6 +296,17 @@ class RecognitionService:
     async def process_admitted_frame(
         self, stream_id: str, *, on_admitted: Callable[[], None] | None = None
     ) -> None:
+        """Run an admitted frame in a worker, then apply its evidence only if the stream generation is
+        still current.
+
+        :param stream_id: ID of the stream with a pending frame.
+        :param on_admitted: Optional callback run after inference and stream checks, before applying
+            results.
+        :raises OverloadedError: No pending frame can be processed or the worker budget is full.
+        :raises InferenceTimeoutError: Inference exceeded its time limit.
+        :raises StaleStreamError: The stream was removed.
+        :raises FrameGapError: Continuity changed while inference was running.
+        """
         state = self.streams.get(stream_id)
         if state is None:
             raise StaleStreamError
@@ -300,6 +361,18 @@ class RecognitionService:
         times_ms: list[float],
         reset_adapter: bool,
     ) -> tuple[list[bytes], Prediction | None]:
+        """Decode a pending sample and evaluate the segment stream or complete frame window, then
+        validate prediction metadata.
+
+        :param state: Stream state carrying the model and sample limits.
+        :param pending: Admitted sample containing capture time and a lazy JPEG loader.
+        :param frames: Previously retained JPEG frames in capture order.
+        :param times_ms: Capture timestamps for the current bounded sample window.
+        :param reset_adapter: Whether to reset model-specific history before inference.
+        :returns: Updated JPEG window and any resulting prediction.
+        :raises InsufficientRateError: A full window falls below the adapter's minimum sample rate.
+        :raises ValueError: The prediction fails validation or has a different model version.
+        """
         jpeg = pending.load_jpeg()
         if state.segment_stream is not None:
             prediction = state.segment_stream.predict(
@@ -327,11 +400,19 @@ class RecognitionService:
         return frames, prediction
 
     def _inference_finished(self, task: asyncio.Task) -> None:
+        """Release an inference slot and retrieve any unhandled task exception.
+
+        :param task: Completed worker task to discard from the active set.
+        """
         self._inferences.discard(task)
         if not task.cancelled():
             task.exception()
 
     def _stream_closed(self, task: asyncio.Task) -> None:
+        """Remove a finished cleanup task and log any failure type.
+
+        :param task: Completed stream closure task.
+        """
         self._stream_closures.discard(task)
         if not task.cancelled() and (error := task.exception()) is not None:
             logger.warning(
@@ -341,6 +422,11 @@ class RecognitionService:
     def _update_preview(
         self, state: StreamState, prediction: Prediction | None
     ) -> None:
+        """Refresh the preview and its deadline from segment or stability-gated evidence.
+
+        :param state: Current stream state to mutate.
+        :param prediction: New model evidence, or None when no prediction was produced.
+        """
         if state.segment_stream is not None:
             if prediction is None:
                 return
@@ -368,11 +454,22 @@ class RecognitionService:
         state.preview_deadline = self.clock.deadline(self.candidate_ttl_seconds)
 
     def _current_preview(self, state: StreamState) -> Prediction | None:
+        """Read the current preview and clear it if its deadline has passed.
+
+        :param state: State holding the stream's preview and deadline.
+        :returns: Fresh prediction or None if absent or expired.
+        """
         if self.clock.expired(state.preview_deadline):
             state.clear_preview()
         return state.preview
 
     def candidate_view(self, stream_id: str) -> dict | None:
+        """Project fresh stream evidence into the public preview fields.
+
+        :param stream_id: Stream ID to look up.
+        :returns: Candidate mapping with labels, eligibility, model version, and remaining lifetime,
+            or None.
+        """
         state = self.streams.get(stream_id)
         if state is None:
             return None
@@ -401,6 +498,11 @@ class RecognitionService:
         }
 
     def current_candidate(self, stream_id: str) -> tuple[str, Prediction] | None:
+        """Find the current fresh candidate that can be manually confirmed.
+
+        :param stream_id: ID of the capture stream.
+        :returns: Pair of candidate ID and prediction, or None when unavailable.
+        """
         state = self.streams.get(stream_id)
         if state is None:
             return None
@@ -422,6 +524,16 @@ class RecognitionService:
         candidate_id: str,
         operation: Callable[[Prediction], Result],
     ) -> Result:
+        """Apply a mutation to a fresh matching candidate and consume its preview only after success.
+
+        :param stream_id: ID of the active stream.
+        :param candidate_id: ID of the eligible prediction to commit.
+        :param operation: Callable that accepts the validated prediction and returns its mutation
+            result.
+        :returns: Result returned by the mutation callback.
+        :raises StaleStreamError: The stream no longer exists.
+        :raises CandidateUnavailableError: The candidate no longer matches eligible stream evidence.
+        """
         state = self.streams.get(stream_id)
         if state is None:
             raise StaleStreamError
@@ -435,6 +547,13 @@ class RecognitionService:
         return result
 
     def consume_candidate(self, stream_id: str, candidate_id: str) -> Prediction:
+        """Consume a matching candidate for a caller that only needs its prediction.
+
+        :param stream_id: ID of the active stream.
+        :param candidate_id: ID of the candidate to consume.
+        :returns: Prediction that was removed from the preview.
+        """
         return self.commit_candidate(
+            # Return the eligible Prediction unchanged after commit validates it.
             stream_id, candidate_id, lambda prediction: prediction
         )

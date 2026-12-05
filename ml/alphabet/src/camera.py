@@ -20,7 +20,13 @@ class Landmark(Protocol):
 
 
 def build_hand_landmarker(model_path: Path, *, video: bool = False):
-    """Create the camera detector in image mode or single-camera video mode."""
+    """Create the MediaPipe hand detector for up to two hands using camera confidence thresholds.
+
+    :param model_path: Path to the hand landmarker task file.
+    :param video: Select timestamped video tracking when true or independent image detection
+        otherwise.
+    :returns: Initialized hand landmarker that the caller must close.
+    """
     import mediapipe as mp
 
     modes = mp.tasks.vision.RunningMode
@@ -39,7 +45,14 @@ def build_hand_landmarker(model_path: Path, *, video: bool = False):
 def largest_hand_box(
     hands: Sequence[Sequence[Landmark]], width: int, height: int
 ) -> HandBox | None:
-    """Find the largest padded hand box within the camera image."""
+    """Find the largest padded hand box after projecting normalized landmarks to pixels and clipping to
+    the image.
+
+    :param hands: Landmark sequences for the detected hands.
+    :param width: Image width in pixels.
+    :param height: Image height in pixels.
+    :returns: Pixel bounds (left, top, right, bottom) or None if no valid hand box exists.
+    """
     boxes = []
     for hand in hands:
         if not hand or not all(

@@ -9,6 +9,11 @@ from ml.words.src.segmentation import WordSegmenter
 
 
 def landmarks(active):
+    """Create one synthetic pose and hand sample with a controlled wrist position.
+
+    :param active: Whether both wrist positions should represent an active sign.
+    :returns: Pair of an array of joint coordinates and a mask marking the left hand present.
+    """
     joints = np.zeros((N_JOINTS, 2), dtype=np.float32)
     joints[LS] = (10, 10)
     joints[RS] = (20, 10)
@@ -17,6 +22,11 @@ def landmarks(active):
 
 
 def test_predictor_matches_notebook_checkpoint_weights(tmp_path):
+    """Verify loading legacy checkpoint field names, preserving metadata, and matching classifier
+    probabilities.
+
+    :param tmp_path: Temporary directory in which to write the synthetic checkpoint.
+    """
     model = ArSLNet(n_cls=2, hid=8).eval()
     legacy_state = {
         name.replace("input.", "inp.").replace("attention.", "attn."): value
@@ -48,6 +58,9 @@ def test_predictor_matches_notebook_checkpoint_weights(tmp_path):
 
 
 def test_segment_completes_once_with_checkpoint_padding_at_browser_rate():
+    """Verify that a browser-rate sign completes once with the configured padding and that reset allows
+    fresh timestamps.
+    """
     raised, lowered = landmarks(True), landmarks(False)
     segmenter = WordSegmenter(pad=1)
     samples = [lowered, raised, raised, raised, lowered, lowered, lowered, lowered]
@@ -65,6 +78,9 @@ def test_segment_completes_once_with_checkpoint_padding_at_browser_rate():
 
 
 def test_held_sign_has_one_completion_until_release():
+    """Verify that a continuously held sign completes once and a new sign can complete only after
+    release.
+    """
     raised, lowered = landmarks(True), landmarks(False)
     segmenter = WordSegmenter(pad=1)
     held_results = [segmenter.observe(raised, capture_ms) for capture_ms in range(0, 12_000, 100)]

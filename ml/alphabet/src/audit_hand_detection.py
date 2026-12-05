@@ -14,7 +14,15 @@ from .dataset import IMAGE_EXTENSIONS
 
 
 def audit_hand_detection(data_root, task_path, samples_per_class=10, seed=None):
-    """Sample images per class and report whether MediaPipe found a hand."""
+    """Sample images from each class folder and count the ones where MediaPipe finds a hand.
+
+    :param data_root: Root directory containing one folder per class.
+    :param task_path: Path to the MediaPipe hand landmarker task file.
+    :param samples_per_class: Maximum number of images to sample from each class.
+    :param seed: Optional seed for repeatable sampling.
+    :returns: Mapping from sampled class labels to detected and sampled counts.
+    :raises FileNotFoundError: The task file is missing.
+    """
     data_root = Path(data_root)
     task_path = Path(task_path)
     if not task_path.is_file():
@@ -45,6 +53,9 @@ def audit_hand_detection(data_root, task_path, samples_per_class=10, seed=None):
 
 
 def main():
+    """Read dataset and detector paths, sample count, and optional seed from the CLI and print
+    per-class and total detection counts.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", required=True)
     parser.add_argument("--task", type=Path, default=HAND_MODEL_PATH)

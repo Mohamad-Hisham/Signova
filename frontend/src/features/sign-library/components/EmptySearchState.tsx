@@ -2,9 +2,16 @@ import { SearchX } from "lucide-react";
 
 type Props = {
   query: string;
+  /** Reset the current search through the library's supplied clear action. */
   onClear: () => void;
 };
 
+/**
+ * Show guidance when the current library search or filter matches no signs.
+ *
+ * @param props - Current search text and callback to clear the search.
+ * @returns React empty-state section with query-specific guidance.
+ */
 export default function EmptySearchState({ query, onClear }: Props) {
   return (
     <section className="sign-empty-state">

@@ -63,6 +63,12 @@ class SignLibrary(CatalogueRecord):
 
     @model_validator(mode="after")
     def validate_entries(self) -> "SignLibrary":
+        """Require unique IDs, packaged photos for alphabet entries, and external HTTPS videos with
+        source samples for words.
+
+        :returns: The validated catalogue instance.
+        :raises ValueError: An entry, asset, or ID violates the catalogue's rules.
+        """
         ids = {entry.id for entry in self.entries}
         if not ids or len(ids) != len(self.entries):
             raise ValueError("Sign Library entries require unique IDs")
@@ -93,13 +99,20 @@ class SignLibrary(CatalogueRecord):
 
 @cache
 def _catalogue_body() -> bytes:
+    """Read and validate the bundled catalogue once, then encode it without null fields.
+
+    :returns: Cached UTF-8 JSON bytes for the educational catalogue.
+    """
     catalogue = SignLibrary.model_validate_json(CATALOGUE_FILE.read_bytes())
     return catalogue.model_dump_json(exclude_none=True).encode("utf-8")
 
 
 @router.get(SIGN_LIBRARY_PREFIX, response_model=SignLibrary)
 def get_sign_library() -> Response:
-    """Return the educational catalogue independently of model readiness."""
+    """Return the educational catalogue independently of model readiness.
+
+    :returns: JSON response with the validated catalogue and a five-minute public cache lifetime.
+    """
     return Response(
         _catalogue_body(),
         media_type="application/json",

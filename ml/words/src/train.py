@@ -11,6 +11,14 @@ from .model import ArSLNet
 
 @torch.no_grad()
 def predict(model, dataset, device=None, batch_size=128):
+    """Run evaluation batches without gradients and collect softmax output in dataset order.
+
+    :param model: Trained word classifier.
+    :param dataset: Dataset yielding feature sequences and labels.
+    :param device: Optional device. Defaults to the model's device.
+    :param batch_size: Maximum examples per inference batch.
+    :returns: NumPy array with one probability row per dataset item.
+    """
     model.eval()
     device = device or next(model.parameters()).device
     probabilities = []
@@ -33,6 +41,20 @@ def train_fold(
     dropout=0.4,
     evaluation=None,
 ):
+    """Compute training feature statistics and fit a word model with augmentation, optionally reporting
+    held-out accuracy.
+
+    :param clips: Sequence of cached landmark clips.
+    :param train_indices: Indices of clips to train on.
+    :param train_labels: Class targets aligned with train_indices.
+    :param class_count: Number of output classes.
+    :param epochs: Training epochs.
+    :param device: Optional PyTorch device.
+    :param hidden: Hidden width of the word classifier.
+    :param dropout: Dropout probability.
+    :param evaluation: Optional pair of held-out indices and targets for reporting every ten epochs.
+    :returns: Trained PyTorch word model with feature normalization statistics.
+    """
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(0)
     np.random.seed(0)

@@ -10,14 +10,6 @@ Signova/
 │   │   └── ci.yml
 │   ├── CI-GUIDE.md
 │   └── PULL_REQUEST_TEMPLATE.md
-├── artifacts/
-│   ├── alphabet/
-│   │   ├── README.md
-│   │   └── RELEASE-TEMPLATE.md
-│   ├── words/
-│   │   ├── README.md
-│   │   └── RELEASE-TEMPLATE.md
-│   └── README.md
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -97,14 +89,12 @@ Signova/
 │   │   ├── repository-tree.md
 │   │   ├── runtime-data-flow.md
 │   │   └── system-overview.md
-│   ├── datasets/
-│   │   ├── README.md
-│   │   ├── data-governance.md
-│   │   └── source-register.md
+│   ├── assets/
+│   │   └── signova-banner.svg
 │   ├── runbooks/
 │   │   ├── README.md
-│   │   ├── continuous-integration.md
-│   │   └── integration-checklist.md
+│   │   ├── azure-deployment.md
+│   │   └── continuous-integration.md
 │   ├── team/
 │   │   ├── README.md
 │   │   ├── git-workflow.md
@@ -167,8 +157,6 @@ Signova/
 │   │   │   └── tokens.css
 │   │   ├── README.md
 │   │   └── main.tsx
-│   ├── tests/
-│   │   └── README.md
 │   ├── .env.example
 │   ├── README.md
 │   ├── index.html
@@ -185,7 +173,7 @@ Signova/
 │   │   │   │   └── aasl31_full_frame_baseline_v1/
 │   │   │   │       ├── PROVENANCE.json
 │   │   │   │       ├── README.md
-│   │   │   │       ├── Untitled13.ipynb
+│   │   │   │       ├── Alphabet.ipynb
 │   │   │   │       ├── manifest.csv
 │   │   │   │       ├── test_classification_report.csv
 │   │   │   │       ├── test_confusion_matrix_counts.csv
@@ -254,9 +242,7 @@ Signova/
 │   └── README.md
 ├── .editorconfig
 ├── .gitignore
-├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-├── START-HERE.md
 └── Signova.excalidraw
 ```

@@ -8,7 +8,7 @@ Comment-only application, network, camera, features, shared UI, style and mock p
 |---|---|
 | Receives | Public contracts and screen/retention requirements. |
 | Produces | Future browser-only UI and one session controller; currently no runnable code. |
-| Consumers and dependencies | frontend/tests/, frontend/e2e/ and backend integration acceptance. |
+| Consumers and dependencies | frontend/src/tests/, frontend/e2e/ and backend integration acceptance. |
 | Never store here | Model runtimes, data archives, hidden transcript stores or credentials in source. |
 
 ## Directory contents

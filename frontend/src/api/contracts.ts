@@ -139,6 +139,14 @@ export const ServerEnvelopeSchema = z.object({
 
 const SnapshotData = z.object({ session: SessionSchema });
 
+/**
+ * Validate the live envelope and its event-specific payload and enforce session ownership.
+ *
+ * @param value - Decoded untrusted WebSocket JSON.
+ * @param expectedSessionId - ID of the current session.
+ * @returns Typed live event prepared for the translator controller.
+ * @throws Validation error for malformed data or a session-mismatch error.
+ */
 export function parseLiveEvent(value: unknown, expectedSessionId: string) {
   const envelope = ServerEnvelopeSchema.parse(value);
   if (envelope.session_id !== expectedSessionId) {
@@ -290,6 +298,13 @@ export type LiveEvent = Omit<LiveBase, "type" | "data"> &
     | { type: "session.deleted"; data: { reason: "user" } }
   );
 
+/**
+ * Merge the session state and transcript independently using their version counters.
+ *
+ * @param current - Current snapshot, or null before the first snapshot.
+ * @param next - Incoming snapshot from HTTP or the socket.
+ * @returns Merged snapshot. A different session ID keeps the current snapshot if one exists.
+ */
 export function mergeSnapshot(current: Session | null, next: Session): Session {
   if (!current || current.session_id !== next.session_id) {
     return current ?? next;

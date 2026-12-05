@@ -56,6 +56,12 @@ export type SessionAction =
   | { type: "TERMINAL"; value: "expired" | "deleted" }
   | { type: "NOTICE"; notice: Notice | null };
 
+/**
+ * Create the translator's initial reducer state before the catalogue or session is loaded.
+ *
+ * @param mode - Initial recognition mode chosen by the route.
+ * @returns State with empty models, no camera or session, and pending readiness checks.
+ */
 export function initialTranslatorState(mode: Mode): TranslatorState {
   return {
     mode,
@@ -76,6 +82,14 @@ export function initialTranslatorState(mode: Mode): TranslatorState {
   };
 }
 
+/**
+ * Apply catalogue, connection, camera, session, candidate, and editor changes to the translator
+ * state.
+ *
+ * @param state - Current immutable translator state.
+ * @param action - Discriminated action describing the state change.
+ * @returns Updated state, or the same state when the action does not apply.
+ */
 export function sessionReducer(
   state: TranslatorState,
   action: SessionAction,
@@ -88,6 +102,12 @@ export function sessionReducer(
         ...state,
         catalogueLoading: false,
         backendStatus: "online",
+        /**
+         * Index each model catalogue entry by recognition mode.
+         *
+         * @param model - Available or unavailable model entry.
+         * @returns Key-value pair of the mode and its full model entry.
+         */
         models: Object.fromEntries(action.models.map(model => [model.mode, model])),
         notice: null,
       };

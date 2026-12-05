@@ -16,6 +16,11 @@ from app.schemas.common import ModelMode, Session
 
 
 def normalize_rest_text(value: object) -> object:
+    """Normalize REST text to Unicode NFC and use LF for line breaks before validating it.
+
+    :param value: Raw field value from the request.
+    :returns: Normalized string or the original non-string input for the schema to validate.
+    """
     if isinstance(value, str):
         return normalize("NFC", value.replace("\r\n", "\n").replace("\r", "\n"))
     return value

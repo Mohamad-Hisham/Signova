@@ -17,20 +17,40 @@ class AlphabetCatalogueStub:
     )
 
     def predict(self, frames, times_ms):
+        """Fail the test if a catalogue request calls model inference.
+
+        :param frames: JPEG frames handed to the stub.
+        :param times_ms: Associated capture times in milliseconds.
+        :raises AssertionError: Catalogue routes must not run inference.
+        """
         raise AssertionError("Catalogue routes must not run inference")
 
     def reset_stream(self, stream_id):
+        """Fail the test if a catalogue request attempts to initialize recognition.
+
+        :param stream_id: Stream ID handed to the stub.
+        :raises AssertionError: Catalogue routes must not reset recognition streams.
+        """
         raise AssertionError("Catalogue routes must not start recognition streams")
 
 
 @pytest.fixture
 def catalogue_app():
+    """Construct a test app with narrower capture limits and no startup-loaded recognition models.
+
+    :returns: FastAPI app ready for in-process catalogue requests.
+    """
     settings = Settings(environment="test", max_jpeg_width=320, max_fps=8)
     return create_app(settings, load_models=False)
 
 
 @pytest.mark.asyncio
 async def test_models_reports_unavailable_and_available_modes(catalogue_app):
+    """Verify that model discovery reports unavailable modes and then exposes the registered adapter's
+    input limits.
+
+    :param catalogue_app: Test application with an initially empty adapter registry.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=catalogue_app), base_url="http://test"
     ) as client:
@@ -75,6 +95,11 @@ async def test_models_reports_unavailable_and_available_modes(catalogue_app):
 async def test_vocabulary_returns_versioned_public_labels_in_stable_order(
     catalogue_app,
 ):
+    """Verify that vocabulary exposes versioned labels sorted by ID and that an unavailable mode
+    returns HTTP 503.
+
+    :param catalogue_app: Test application in which the alphabet stub is registered.
+    """
     adapter = AlphabetCatalogueStub()
     catalogue_app.state.adapter_registry.register("alphabet", adapter)
     async with AsyncClient(
@@ -99,6 +124,10 @@ async def test_vocabulary_returns_versioned_public_labels_in_stable_order(
 
 @pytest.mark.asyncio
 async def test_vocabulary_rejects_invalid_query(catalogue_app):
+    """Verify that missing modes, unsupported modes, and extra query fields return HTTP 422.
+
+    :param catalogue_app: Test application serving the vocabulary route.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=catalogue_app), base_url="http://test"
     ) as client:

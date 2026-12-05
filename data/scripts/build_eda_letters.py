@@ -19,25 +19,63 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 def img_to_b64(img_bytes: bytes, fmt="PNG") -> str:
+    """Encode image bytes for including a figure in a notebook output.
+
+    :param img_bytes: Raw image bytes.
+    :param fmt: Optional format label accepted by callers. The bytes are encoded as supplied.
+    :returns: Base64 string for the embedded image.
+    """
     return base64.b64encode(img_bytes).decode()
 
 def read_csv_dicts(path):
+    """Read a UTF-8 CSV with column names into row mappings.
+
+    :param path: Path to the input CSV.
+    :returns: List of dictionaries with field values as strings.
+    """
     with open(path, encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 def code_cell(src):
+    """Build an unexecuted notebook code cell.
+
+    :param src: Source string or list of source strings.
+    :returns: Jupyter cell dictionary with empty output and no execution count.
+    """
     return {"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":src if isinstance(src,list) else [src]}
 
 def md_cell(src):
+    """Build a notebook Markdown cell.
+
+    :param src: Markdown source string or list of source strings.
+    :returns: Jupyter Markdown cell dictionary.
+    """
     return {"cell_type":"markdown","metadata":{},"source":src if isinstance(src,list) else [src]}
 
 def output_image(b64, mime="image/png"):
+    """Build a notebook display output for an embedded plot.
+
+    :param b64: Base64-encoded image payload.
+    :param mime: MIME type under which to store the image.
+    :returns: Jupyter display_data dictionary with figure metadata.
+    """
     return {"output_type":"display_data","data":{mime:b64,"text/plain":["<Figure>"]},"metadata":{"image/png":{"width":900}}}
 
 def output_stream(text):
+    """Build a notebook cell output representing printed text.
+
+    :param text: Text captured from standard output.
+    :returns: Jupyter stream dictionary named stdout.
+    """
     return {"output_type":"stream","name":"stdout","text":[text]}
 
 def code_with_output(src, outputs):
+    """Build a code cell with captured outputs already attached.
+
+    :param src: Code source string or list of source lines.
+    :param outputs: Jupyter outputs to attach in display order.
+    :returns: Code cell record with execution count set to one.
+    """
     c = code_cell(src)
     c["outputs"] = outputs
     c["execution_count"] = 1
@@ -104,6 +142,7 @@ plt.rcParams.update({
 
 # Fig 1 — F1 per class sorted ascending
 classes_31 = [k for k in classes_data.keys() if k not in ("accuracy","macro avg","weighted avg")]
+# Use each class label's F1 score as the ascending sort key.
 f1_sorted  = sorted(classes_31, key=lambda c: classes_data[c]["f1"])
 f1_vals    = [classes_data[c]["f1"] for c in f1_sorted]
 colors_f1  = [TERRA if v < 0.88 else AMBER if v < 0.93 else EMERALD for v in f1_vals]
@@ -283,6 +322,7 @@ for r in manifest_rows:
     lbl = r.get("label","?")
     cls_counts_manifest[lbl] = cls_counts_manifest.get(lbl,0)+1
 
+# Use the count from each (class, count) pair as the ascending sort key.
 sorted_cls = sorted(cls_counts_manifest.items(), key=lambda x: x[1])
 fig, ax = plt.subplots(figsize=(14,6))
 names_sorted = [c[0] for c in sorted_cls]
@@ -374,6 +414,7 @@ cells.append(code_with_output(
     'Max: {df_manifest[\"label\"].value_counts().max()}  '
     'Mean: {df_manifest[\"label\"].value_counts().mean():.1f}")',
     [output_stream(
+        # Negate each pair's class count so sorting selects the most common classes first.
         "\n".join([f"{k:<20} {v}" for k,v in sorted(cls_counts_manifest.items(), key=lambda x:-x[1])[:10]])
         + f"\n... (31 classes total)\n\nMin: {min(cls_counts_manifest.values())}  Max: {max(cls_counts_manifest.values())}  Mean: {np.mean(list(cls_counts_manifest.values())):.1f}"
     ), output_image(BALANCE_B64)]
@@ -486,6 +527,7 @@ cells.append(md_cell(["## 🎯 7. Model Feedback Loop — Error-Driven Data Need
     "|------|-------|--------|----|-----------|--------|---------|\n",
 ]))
 
+# Use each class label's F1 score to select the lowest-scoring classes first.
 bottom5 = sorted(classes_31, key=lambda c: classes_data[c]["f1"])[:5]
 cell_8_md = [
     "## 🎯 7. Model Feedback Loop — Error-Driven Data Needs\n\n",

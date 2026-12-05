@@ -30,6 +30,12 @@ logger = logging.getLogger(__name__)
 
 
 def _ordered_labels(sign_ids: Sequence[int] | None) -> tuple[dict[str, str], ...]:
+    """Resolve the checkpoint's ordered sign IDs against the bundled focused KArSL vocabulary.
+
+    :param sign_ids: Sign IDs in classifier index order, or None if the checkpoint has no mapping.
+    :returns: Tuple of public label records in classifier index order.
+    :raises ValueError: No sign mapping exists or an ID is outside the focused vocabulary.
+    """
     if sign_ids is None:
         raise ValueError("The word checkpoint must include its ordered KArSL sign IDs")
     vocabulary = json.loads(VOCABULARY_PATH.read_text(encoding="utf-8"))
@@ -59,6 +65,13 @@ class WordAdapter:
         labels: tuple[dict[str, str], ...],
         model_version: str,
     ):
+        """Create a word adapter sharing one predictor and managing a standby detector pair.
+
+        :param predictor: Loaded word predictor.
+        :param create_detector: Factory creating an independent landmark detector pair.
+        :param labels: Public label records in classifier index order.
+        :param model_version: Public version identifier for the model, detectors, and label mapping.
+        """
         self._predictor = predictor
         self._create_detector = create_detector
         self._standby_detector: Detector | None = None
@@ -78,6 +91,17 @@ class WordAdapter:
         pose_model_sha256: str | None = None,
         hand_model_sha256: str | None = None,
     ) -> WordAdapter:
+        """Verify and warm up the word model, landmark detectors, and JPEG path before opening live
+        streams.
+
+        :param checkpoint_path: File path to the word checkpoint.
+        :param pose_model_path: File path to the pose landmarker model.
+        :param hand_model_path: File path to the hand landmarker model.
+        :param checkpoint_sha256: Optional expected SHA-256 of the checkpoint.
+        :param pose_model_sha256: Optional expected SHA-256 of the pose model.
+        :param hand_model_sha256: Optional expected SHA-256 of the hand model.
+        :returns: Ready word adapter with versioned labels and a detector factory.
+        """
         checkpoint = checkpoint_path.read_bytes()
         checkpoint_digest = artifact_sha256(checkpoint, checkpoint_sha256)
         pose_model = pose_model_path.read_bytes()
@@ -116,10 +140,16 @@ class WordAdapter:
         return adapter
 
     def open_stream(self) -> _WordStream:
+        """Start an isolated segment stream sharing this adapter's classifier.
+
+        :returns: Word stream with its own segmenter and a lazily acquired detector.
+        """
         return _WordStream(self)
 
     def _prepare_standby(self) -> None:
-        """Keep one untouched detector pair available before the next capture."""
+        """Keep one untouched detector pair available before the next capture. A creation failure
+        leaves it to be loaded on demand.
+        """
         with self._standby_lock:
             if self._closed or self._standby_detector is not None:
                 return
@@ -131,6 +161,11 @@ class WordAdapter:
                 )
 
     def _take_detector(self) -> Detector:
+        """Transfer the standby detector to a stream or allocate one on demand.
+
+        :returns: Detector reserved for the caller's stream.
+        :raises RuntimeError: The adapter is closed.
+        """
         with self._standby_lock:
             if self._closed:
                 raise RuntimeError("Word adapter is closed")
@@ -138,6 +173,7 @@ class WordAdapter:
         return detector if detector is not None else self._create_detector()
 
     def close(self) -> None:
+        """Mark the adapter closed and release the standby detector if one is available."""
         with self._standby_lock:
             self._closed = True
             detector, self._standby_detector = self._standby_detector, None
@@ -145,6 +181,13 @@ class WordAdapter:
             detector.close()
 
     def classify(self, joints, presence) -> Prediction:
+        """Classify a completed sign segment against the ordered word labels.
+
+        :param joints: Sequence of pose and hand landmarks for the segment.
+        :param presence: Per-frame joint presence mask aligned with the landmarks.
+        :returns: Word prediction when confidence meets the threshold, otherwise unusable uncertain
+            evidence.
+        """
         probabilities = self._predictor.probabilities(joints, presence)
         label, _, score = decide(probabilities, self.labels)
         if score is None or score < MIN_CONFIDENCE:
@@ -163,6 +206,10 @@ class WordAdapter:
 
 class _WordStream:
     def __init__(self, adapter: WordAdapter):
+        """Initialize an isolated stream with the predictor's segmentation settings.
+
+        :param adapter: Word adapter supplying the shared predictor and detector factory.
+        """
         self._adapter = adapter
         self._segmenter = WordSegmenter(
             rest_y=adapter._predictor.rest_y,
@@ -175,6 +222,16 @@ class _WordStream:
     def predict(
         self, jpeg: bytes, capture_ms: float, *, reset: bool = False
     ) -> Prediction | None:
+        """Extract landmarks from one sample and feed them to the segmenter, optionally resetting it
+        first.
+
+        :param jpeg: Encoded camera JPEG bytes.
+        :param capture_ms: Capture timestamp in milliseconds.
+        :param reset: Whether to discard earlier segmentation and detector state first.
+        :returns: A prediction when the segmenter completes a clip, or None while waiting for a
+            complete clip.
+        :raises RuntimeError: The stream is closed.
+        """
         with self._lock:
             if self._closed:
                 raise RuntimeError("Word recognition stream is closed")
@@ -188,6 +245,9 @@ class _WordStream:
             return self._adapter.classify(*segment) if segment is not None else None
 
     def close(self) -> None:
+        """Close the stream, reset its segmenter, and release its detector. Replenish the standby
+        detector after a used stream.
+        """
         with self._lock:
             used_detector = self._detector is not None
             self._closed = True
@@ -198,6 +258,7 @@ class _WordStream:
             self._adapter._prepare_standby()
 
     def _close_detector(self) -> None:
+        """Detach the detector reference and release its resources if present."""
         detector, self._detector = self._detector, None
         if detector is not None:
             detector.close()

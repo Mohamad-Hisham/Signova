@@ -17,15 +17,32 @@ type Props = {
   connection: ConnectionStatus;
   cameraStatus: CameraStatus;
   switchModeDisabled: boolean;
+  /** Ask the workspace to navigate home. */
   onHome: () => void;
+  /** Reload backend and recognition model availability. */
   onRefresh: () => void;
+  /** Request a switch to the other recognition mode. */
   onSwitchMode: () => void;
 };
 
+/**
+ * Render one compact status indicator with the provided appearance and content.
+ *
+ * @param props - CSS class and React children for the indicator.
+ * @returns React status span.
+ */
 function StatusPill({ className, children }: { className: string; children: ReactNode }) {
   return <span className={`translator-status ${className}`}>{children}</span>;
 }
 
+/**
+ * Render mode, model, backend, connection, and camera status with translator navigation and
+ * refresh controls.
+ *
+ * @param props - Translator mode, model readiness and status values, switch guard, and callbacks
+ *   for navigation and refresh.
+ * @returns React header for the live translator.
+ */
 export default function TranslatorHeader({
   mode,
   model,

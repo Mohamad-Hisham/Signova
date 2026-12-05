@@ -12,6 +12,7 @@ from app.schemas.events import (
 
 
 def test_valid_auth_message():
+    """Verify that a protocol version 1 authentication message accepts the session bearer token."""
     message = AuthMessage(
         protocol_version=1,
         type="auth",
@@ -58,11 +59,18 @@ def test_valid_auth_message():
     ],
 )
 def test_invalid_auth_message(data):
+    """Verify that malformed authentication messages fail strict validation.
+
+    :param data: Dictionary of client auth fields that violate the schema.
+    """
     with pytest.raises(ValidationError):
         AuthMessage(**data)
 
 
 def test_valid_frame_message():
+    """Verify that a valid frame includes stream, sequence, timestamp, dimensions, and unmirrored JPEG
+    data.
+    """
     message = FrameMessage(
         protocol_version=1,
         type="frame",
@@ -175,11 +183,16 @@ def test_valid_frame_message():
     ],
 )
 def test_invalid_frame_message(data):
+    """Verify that the frame schema rejects invalid fields or sample metadata.
+
+    :param data: Invalid frame message fields supplied by the parametrized test.
+    """
     with pytest.raises(ValidationError):
         FrameMessage(**data)
 
 
 def test_valid_ping_message():
+    """Verify that a valid ping carries a nonce under protocol version 1."""
     message = PingMessage(
         protocol_version=1,
         type="ping",
@@ -197,6 +210,10 @@ def test_valid_ping_message():
     ],
 )
 def test_invalid_ping_nonce(nonce):
+    """Verify that ping messages reject invalid nonce values.
+
+    :param nonce: Malformed nonce supplied by the parametrized case.
+    """
     with pytest.raises(ValidationError):
         PingMessage(
             protocol_version=1,
@@ -206,6 +223,7 @@ def test_invalid_ping_nonce(nonce):
 
 
 def test_valid_server_envelope():
+    """Verify that a correctly sequenced server envelope preserves its event fields and payload."""
     message = ServerEnvelope(
         protocol_version=1,
         type="pong",
@@ -290,5 +308,9 @@ def test_valid_server_envelope():
     ],
 )
 def test_invalid_server_envelope(data):
+    """Verify that the live server envelope schema rejects malformed event metadata or payloads.
+
+    :param data: Invalid envelope fields supplied by the parametrized case.
+    """
     with pytest.raises(ValidationError):
         ServerEnvelope(**data)

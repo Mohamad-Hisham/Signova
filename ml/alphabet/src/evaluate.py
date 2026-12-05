@@ -19,9 +19,20 @@ from .preprocessing import build_eval_transform
 
 
 def evaluate(manifest_path, checkpoint_path, output_dir, data_root=None):
+    """Evaluate the alphabet classifier on the held-out test split and save metrics and plots.
+
+    :param manifest_path: CSV manifest with an independent test split.
+    :param checkpoint_path: Checkpoint supplying weights and class indices.
+    :param output_dir: Directory for aggregate metrics, per-class report, confusion matrix, and
+        optional training curves.
+    :param data_root: Optional root for rebasing image paths.
+    :returns: Mapping of test metrics computed from the checkpoint predictions.
+    :raises ValueError: The manifest has no test images.
+    """
     frame = load_manifest(manifest_path, data_root=data_root)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     class_to_idx = checkpoint["class_to_idx"]
+    # Sort each (label, index) mapping entry by its checkpoint class index.
     classes = [name for name, _ in sorted(class_to_idx.items(), key=lambda pair: pair[1])]
     test_frame = frame[frame["split"] == "test"].reset_index(drop=True)
     if test_frame.empty:
@@ -116,6 +127,9 @@ def evaluate(manifest_path, checkpoint_path, output_dir, data_root=None):
 
 
 def main():
+    """Read the manifest, checkpoint, optional data root, and output directory from the CLI and write
+    test evidence.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--checkpoint", required=True)

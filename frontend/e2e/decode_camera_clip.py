@@ -8,6 +8,14 @@ import cv2
 
 
 def camera_frames(path: str) -> list[str]:
+    """Decode up to 300 source frames, sample at about 10 fps, and resize oversized frames for the
+    browser test.
+
+    :param path: Local path to an authorized video fixture.
+    :returns: List of base64 PNG data URLs in playback order.
+    :raises ValueError: The clip cannot be opened, a frame cannot be encoded, or fewer than three
+        sampled frames are available.
+    """
     capture = cv2.VideoCapture(path)
     try:
         if not capture.isOpened():

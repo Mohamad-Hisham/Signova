@@ -9,13 +9,29 @@ import SignMediaViewer from "./SignMediaViewer";
 type Props = {
   entry: SignEntry;
   selectedId: string | null;
+  /**
+   * Change which card is enlarged in the grid.
+   *
+   * @param id - ID of the card to open, or null to close the active card.
+   */
   onSelect: (id: string | null) => void;
 };
 
+/**
+ * Render a sign preview and reuse its video player across card and enlarged views.
+ *
+ * @param props - Sign entry, currently selected card ID, and selection callback.
+ * @returns React card with optional details dialog and media portal.
+ */
 export default function SignEntryCard({ entry, selectedId, onSelect }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const previewSlot = useRef<HTMLDivElement>(null);
   const enlargedSlot = useRef<HTMLDivElement>(null);
+  /**
+   * Allocate a persistent portal container only for video entries.
+   *
+   * @returns DOM div for the video portal, or null for an image entry.
+   */
   const [videoHost] = useState(() => entry.media?.type === "video"
     ? document.createElement("div")
     : null);
@@ -24,6 +40,10 @@ export default function SignEntryCard({ entry, selectedId, onSelect }: Props) {
   const destination = expanded ? enlargedSlot : previewSlot;
   const action = videoHost ? "Enlarge video" : "View details";
 
+  /**
+   * Move the existing video portal to the preview or detail slot while retaining its playback
+   * state.
+   */
   useLayoutEffect(() => {
     // Moving the portal container preserves the same video element and its playback position.
     if (videoHost) destination.current?.appendChild(videoHost);
@@ -36,6 +56,7 @@ export default function SignEntryCard({ entry, selectedId, onSelect }: Props) {
           ref={trigger}
           className="sign-word-card-open"
           type="button"
+          /** Select this sign to open its enlarged video or details dialog. */
           onClick={() => onSelect(entry.id)}
           aria-haspopup="dialog"
           aria-label={`${action} for ${entry.arabic}${entry.english ? `, ${entry.english}` : ""}`}
@@ -71,6 +92,7 @@ export default function SignEntryCard({ entry, selectedId, onSelect }: Props) {
         <SignEntryDetails
           entry={entry}
           videoSlot={videoHost ? enlargedSlot : undefined}
+          /** Close the selected details view and return keyboard focus to this card's trigger. */
           onClose={() => {
             onSelect(null);
             trigger.current?.focus();

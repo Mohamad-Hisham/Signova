@@ -11,7 +11,14 @@ from pathlib import Path
 
 
 def assign_group_split(group_id: str, seed: int, train_r: float, val_r: float) -> str:
-    """Deterministically assign a group to train, val, or test using stable hashing."""
+    """Assign a group to a split deterministically using a seeded SHA-256 bucket.
+
+    :param group_id: Signer, session, or other grouping key.
+    :param seed: Seed mixed into the hash input.
+    :param train_r: Fraction of the bucket range assigned to train.
+    :param val_r: Next fraction of the range assigned to validation.
+    :returns: Split name, one of train, val, or test.
+    """
     digest = hashlib.sha256(f"{seed}:{group_id}".encode("utf-8")).hexdigest()
     bucket = int(digest[:8], 16) / 0xFFFFFFFF
     if bucket < train_r:
@@ -29,7 +36,17 @@ def run_split(
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
 ) -> None:
-    """Assign splits to all 'keep' records without splitting any signer group."""
+    """Assign kept media records to consistent group splits and write the assignments when records
+    exist.
+
+    :param audit_csv: Quality audit CSV containing relative paths and keep decisions.
+    :param output_csv: Destination CSV for the rows with group_id and split.
+    :param group_col: Preferred grouping column. Falls back to the first filename token when it is
+        absent or empty.
+    :param seed: Deterministic assignment seed.
+    :param train_ratio: Train ratio for hash buckets.
+    :param val_ratio: Validation ratio for hash buckets.
+    """
     rows = []
     split_counts = {"train": 0, "val": 0, "test": 0}
 
@@ -54,6 +71,9 @@ def run_split(
 
 
 def main() -> None:
+    """Read audit and output paths, group column, and optional seed from the CLI and write the kept
+    rows with split assignments.
+    """
     parser = argparse.ArgumentParser(description="Signova Zero-Leakage Group Split CLI")
     parser.add_argument("--audit", type=Path, required=True, help="Input cleaning audit CSV")
     parser.add_argument("--output", type=Path, required=True, help="Output split CSV")

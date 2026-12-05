@@ -11,7 +11,11 @@ from pathlib import Path
 
 
 def load_alias_map(labels_json: Path) -> dict[str, dict]:
-    """Build case-insensitive alias -> canonical class info dictionary."""
+    """Index canonical alphabet records by normalized alias, semantic ID, and Arabic character.
+
+    :param labels_json: Path to the canonical label JSON.
+    :returns: Dictionary mapping stripped lowercase labels to class records.
+    """
     with open(labels_json, "r", encoding="utf-8") as f:
         data = json.load(f)
     alias_map = {}
@@ -22,7 +26,13 @@ def load_alias_map(labels_json: Path) -> dict[str, dict]:
 
 
 def run_build_manifests(split_csv: Path, labels_json: Path, out_dir: Path) -> None:
-    """Create train_manifest.csv, val_manifest.csv, and test_manifest.csv."""
+    """Resolve raw labels to canonical classes, group rows by split, and write manifest CSVs for
+    nonempty splits.
+
+    :param split_csv: Input CSV containing paths, raw labels, groups, split names, and hashes.
+    :param labels_json: Canonical label JSON including aliases and indices.
+    :param out_dir: Directory in which to save the train, validation, and test manifests.
+    """
     alias_map = load_alias_map(labels_json)
     buckets: dict[str, list[dict]] = {"train": [], "val": [], "test": []}
     unmapped = 0
@@ -61,6 +71,9 @@ def run_build_manifests(split_csv: Path, labels_json: Path, out_dir: Path) -> No
 
 
 def main() -> None:
+    """Read split CSV, labels JSON, and output directory from the CLI, then build canonical split
+    manifests.
+    """
     parser = argparse.ArgumentParser(description="Signova Manifest Builder CLI")
     parser.add_argument("--split-csv", type=Path, required=True, help="Input split CSV")
     parser.add_argument("--labels", type=Path, required=True, help="Canonical labels JSON")

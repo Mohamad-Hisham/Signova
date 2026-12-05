@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.asyncio
 async def test_native_model_vocabularies_match_sign_library():
+    """Verify that native alphabet and word releases match the advertised API labels and the
+    educational catalogue. Skip when either trained checkpoint is absent.
+    """
     settings = Settings(_env_file=None, required_modes=("alphabet", "word"))
     if (
         not settings.alphabet_checkpoint.is_file()

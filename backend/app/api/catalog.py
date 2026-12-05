@@ -58,6 +58,12 @@ class Vocabulary(BaseModel):
 
 
 def _adapter(request: Request, mode: ModelMode) -> ModelAdapter | None:
+    """Look up a recognition mode without requiring it to be ready.
+
+    :param request: Request carrying the application's adapter registry.
+    :param mode: Recognition mode to look up.
+    :returns: Registered adapter or None if the mode is unavailable.
+    """
     try:
         return request.app.state.adapter_registry.get(mode)
     except KeyError:
@@ -67,6 +73,13 @@ def _adapter(request: Request, mode: ModelMode) -> ModelAdapter | None:
 def _model_entry(
     mode: ModelMode, adapter: ModelAdapter | None, settings: Settings
 ) -> ModelEntry:
+    """Describe readiness, confirmation policy, and limits for one recognition mode.
+
+    :param mode: Public mode identifier.
+    :param adapter: Loaded adapter, or None for an unavailable mode.
+    :param settings: Server settings for frame and message limits.
+    :returns: Public model entry with capture limits present only for an available adapter.
+    """
     if adapter is None:
         return ModelEntry(
             mode=mode,
@@ -96,7 +109,11 @@ def _model_entry(
 
 @router.get("/models", response_model=ModelCatalogue)
 async def list_models(request: Request) -> ModelCatalogue:
-    """Report available modes, public versions, and capture limits."""
+    """Report available modes, public versions, and capture limits.
+
+    :param request: Request carrying server settings and the adapter registry.
+    :returns: Alphabet and word model entries, including unavailable modes and transcript limits.
+    """
     settings = request.app.state.settings
     modes: tuple[ModelMode, ...] = ("alphabet", "word")
     return ModelCatalogue(
@@ -118,7 +135,13 @@ async def list_models(request: Request) -> ModelCatalogue:
 async def list_vocabulary(
     request: Request, query: Annotated[VocabularyQuery, Query()]
 ) -> Vocabulary:
-    """List the public Arabic label mapping for the requested mode."""
+    """List the public Arabic label mapping for the requested mode.
+
+    :param request: Request carrying the adapter registry.
+    :param query: Validated query selecting a recognition mode.
+    :returns: Mode and model version with public labels ordered by label ID.
+    :raises ApiError: The requested mode has no usable label mapping.
+    """
     adapter = _adapter(request, query.mode)
     if adapter is None or not adapter.labels:
         raise ApiError(
@@ -127,6 +150,7 @@ async def list_vocabulary(
             "The label mapping for this recognition mode is unavailable.",
             retryable=True,
         )
+    # Use the public label ID of each mapping as its alphabetic sort key.
     labels = sorted(adapter.labels, key=lambda label: label["label_id"])
     return Vocabulary(
         mode=query.mode,

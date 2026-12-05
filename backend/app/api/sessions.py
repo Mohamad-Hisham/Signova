@@ -68,6 +68,12 @@ MODEL_RESPONSE = {
 
 
 def snapshot(record: SessionRecord, store: SessionStore) -> dict:
+    """Build the public session snapshot and translate monotonic deadlines to UTC timestamps.
+
+    :param record: Session record with current status, model, stream and transcript data.
+    :param store: Session store providing deadlines, clock, and timeout settings.
+    :returns: Session mapping with timing, recovery settings, and the current public transcript.
+    """
     deadline, _ = store.deadline(record)
     monotonic_now = store.clock.now_monotonic()
     now = utc_now()
@@ -97,6 +103,13 @@ def snapshot(record: SessionRecord, store: SessionStore) -> dict:
 
 
 def _adapter(request: Request, mode: str):
+    """Require a loaded adapter for a session or capture command.
+
+    :param request: Request carrying the registry.
+    :param mode: Requested recognition mode.
+    :returns: Registered model adapter.
+    :raises ApiError: The requested mode is unavailable.
+    """
     try:
         return request.app.state.adapter_registry.get(mode)
     except KeyError as exc:
@@ -109,6 +122,13 @@ def _adapter(request: Request, mode: str):
 
 
 def _state_response(request: Request, record: SessionRecord, reason: str) -> dict:
+    """Publish a live state change and prepare the same snapshot for the REST caller.
+
+    :param request: Request carrying the session store and socket hub.
+    :param record: Session record after the state change.
+    :param reason: Public reason for the event and its pending-event policy.
+    :returns: Response mapping with the updated session snapshot.
+    """
     state = request.app.state
     result = {"session": snapshot(record, state.session_store)}
     state.live.publish(
@@ -121,6 +141,12 @@ def _state_response(request: Request, record: SessionRecord, reason: str) -> dic
 
 
 def _pause(request: Request, record: SessionRecord) -> None:
+    """Invalidate the active recognition stream, put the session into paused state, and increment its
+    state version.
+
+    :param request: Request carrying the recognition service.
+    :param record: Session record to update in place.
+    """
     if record.stream_id is not None:
         request.app.state.recognition_service.invalidate_stream(record.stream_id)
     record.stream_id = None
@@ -139,7 +165,13 @@ def _pause(request: Request, record: SessionRecord) -> None:
     },
 )
 async def create_session(request: Request, body: SessionCreateRequest):
-    """Create a paused session for a ready recognition mode."""
+    """Create a paused session for a ready recognition mode.
+
+    :param request: Request providing client identity, rate limiter, registry, and store.
+    :param body: Requested mode and tab-recovery preference.
+    :returns: New session snapshot and bearer capability, returned with HTTP 201.
+    :raises ApiError: The mode is unavailable, or a rate or capacity limit is reached.
+    """
     state = request.app.state
     source = request.client.host if request.client else "unknown"
     retry_after = state.creation_rate.take(source)
@@ -173,6 +205,13 @@ async def create_session(request: Request, body: SessionCreateRequest):
 async def read_session(
     request: Request, session_id: str, authorization: Authorization = None
 ):
+    """Read the latest session snapshot under its lock after authenticating the request.
+
+    :param request: Request carrying the session store.
+    :param session_id: Public ID of the session to read.
+    :param authorization: Optional bearer capability supplied by the client.
+    :returns: Response mapping containing the current session snapshot.
+    """
     record = require_session(request, session_id, authorization)
     async with record.lock:
         check_session_current(request, record)
@@ -191,11 +230,26 @@ async def capture_session(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
+    """Start or pause capture using an authenticated, idempotent command.
+
+    :param request: Request carrying recognition and session services.
+    :param session_id: ID of the session to change.
+    :param body: Capture action and expected transcript and state versions.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated or replayed session snapshot.
+    """
     record = require_session(request, session_id, authorization)
     command_id = require_command_id(idempotency_key)
     state = request.app.state
 
     def operation() -> dict:
+        """Check both versions and start a fresh stream on the attached socket or pause current
+        capture.
+
+        :returns: Session response for the captured command. A redundant pause returns the current
+            snapshot.
+        """
         check_revision(record, body.expected_revision)
         check_state_version(record, body.expected_state_version)
         if body.action == "start":
@@ -235,12 +289,25 @@ async def change_session_mode(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
-    """Change the active recognition mode while retaining the session and transcript."""
+    """Change the active recognition mode while retaining the session and transcript.
+
+    :param request: Request carrying session, recognition, and socket services.
+    :param session_id: ID of the session to change.
+    :param body: Requested mode and expected transcript and state versions.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated or replayed session snapshot.
+    """
     record = require_session(request, session_id, authorization)
     command_id = require_command_id(idempotency_key)
     state = request.app.state
 
     def operation() -> dict:
+        """Apply the captured mode change, replacing the stream if capture is active.
+
+        :returns: Session response with the new mode and model version, or the current snapshot for
+            a same-mode request.
+        """
         check_revision(record, body.expected_revision)
         check_state_version(record, body.expected_state_version)
         if record.mode == body.mode:
@@ -277,11 +344,27 @@ async def confirm_session(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
+    """Commit a live prediction to the transcript using an authenticated, idempotent command.
+
+    :param request: Request carrying session, recognition, and socket services.
+    :param session_id: ID of the session to update.
+    :param body: Stream ID, candidate ID, and expected transcript revision.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Updated session snapshot and the ID of the committed item.
+    """
     record = require_session(request, session_id, authorization)
     command_id = require_command_id(idempotency_key)
     state = request.app.state
 
     def operation() -> dict:
+        """Validate the captured stream and revision, commit its candidate, and publish transcript and
+        candidate events.
+
+        :returns: Session response and committed item ID.
+        :raises ApiError: The candidate or stream is no longer current, or transcript limits would
+            be exceeded.
+        """
         check_revision(record, body.expected_revision)
         if record.stream_id != body.stream_id:
             raise ApiError(409, "STALE_STREAM", "The capture stream has changed.")
@@ -291,6 +374,12 @@ async def confirm_session(
             )
 
         def append(prediction):
+            """Append one confirmed prediction to the captured session with model provenance and mapped
+            English text.
+
+            :param prediction: Prediction selected from the active stream.
+            :returns: New confirmed transcript item with manual confirmation recorded.
+            """
             return append_model_item(
                 record,
                 text=prediction.text,
@@ -346,11 +435,26 @@ async def end_session(
     authorization: Authorization = None,
     idempotency_key: CommandKey = None,
 ):
+    """End capture and keep the confirmed transcript available for review, with replay of a successful
+    retry.
+
+    :param request: Request carrying session, recognition, and socket services.
+    :param session_id: ID of the session to end.
+    :param body: Expected transcript revision.
+    :param authorization: Bearer capability for the session.
+    :param idempotency_key: Canonical UUID used to deduplicate retries.
+    :returns: Ended session snapshot.
+    """
     record = require_session(request, session_id, authorization)
     command_id = require_command_id(idempotency_key)
     state = request.app.state
 
     def operation() -> dict:
+        """End the captured session, invalidate recognition, and publish the terminal event before
+        socket closure.
+
+        :returns: Session response with the final review snapshot.
+        """
         check_revision(record, body.expected_revision)
         if record.stream_id is not None:
             state.recognition_service.invalidate_stream(record.stream_id)
@@ -379,6 +483,13 @@ async def end_session(
 async def delete_session(
     request: Request, session_id: str, authorization: Authorization = None
 ):
+    """Delete the session and treat a retry against its authenticated deletion record as success.
+
+    :param request: Request carrying the session store.
+    :param session_id: ID of the session to delete.
+    :param authorization: Bearer capability for the session.
+    :returns: Empty HTTP 204 response after deletion or a recognized repeat.
+    """
     try:
         record = require_session(request, session_id, authorization)
         async with record.lock:

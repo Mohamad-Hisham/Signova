@@ -4,21 +4,42 @@ import "./SiteNavbar.css";
 
 type Props = {
   activePage: "home" | "library";
+  /** Navigate to the homepage or scroll to its start when already there. */
   onHome: () => void;
+  /** Open the Sign Library from site navigation. */
   onOpenLibrary: () => void;
+  /** Scroll to the recognition mode choices on pages supporting the get-started action. */
   onGetStarted?: () => void;
 };
 
+/**
+ * Render shared desktop and mobile navigation with page-aware links and an optional get-started
+ * action.
+ *
+ * @param props - Active page and supplied home, library, and optional get-started callbacks.
+ * @returns React site header and navigation menus.
+ */
 export default function SiteNavbar({
   activePage,
   onHome,
   onOpenLibrary,
   onGetStarted,
 }: Props) {
+  /**
+   * Use client-side library navigation when the library anchor is clicked.
+   *
+   * @param event - Anchor click event whose default browser navigation is suppressed.
+   */
   const navigateToLibrary = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     onOpenLibrary();
   };
+  /**
+   * Build a section link relative to the active page.
+   *
+   * @param section - Section ID on the homepage.
+   * @returns Same-page fragment on home or a homepage link with that fragment elsewhere.
+   */
   const sectionHref = (section: string) =>
     activePage === "home" ? `#${section}` : `/#${section}`;
 
@@ -29,6 +50,11 @@ export default function SiteNavbar({
           className="brand"
           href="/"
           aria-label="Signova home"
+          /**
+           * Handle the brand link through the supplied home callback.
+           *
+           * @param event - Anchor click event to intercept.
+           */
           onClick={event => {
             event.preventDefault();
             onHome();
@@ -84,6 +110,11 @@ export default function SiteNavbar({
           <a
             className="nav-action library-nav-action"
             href="/#modes"
+            /**
+             * Use the home callback for the library's Explore Signova action.
+             *
+             * @param event - Anchor click event to intercept.
+             */
             onClick={event => {
               event.preventDefault();
               onHome();

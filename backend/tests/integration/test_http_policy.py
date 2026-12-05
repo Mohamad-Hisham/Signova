@@ -12,6 +12,7 @@ from app.utilities.time import Clock
 
 @pytest.mark.asyncio
 async def test_readable_validation_without_rejected_values():
+    """Verify that REST validation returns actionable field paths without exposing rejected values."""
     app = create_app(Settings(_env_file=None), load_models=False)
     private = "private marker"
     cases = [
@@ -61,11 +62,16 @@ async def test_readable_validation_without_rejected_values():
 
 @pytest.mark.asyncio
 async def test_http_body_limit_checks_declared_and_chunked_bytes():
+    """Verify that excessive REST payloads are rejected for both declared and streamed body lengths."""
     app = create_app(
         Settings(_env_file=None, max_rest_body_bytes=32), load_models=False
     )
 
     async def oversized_chunks():
+        """Generate an oversized body in parts for the chunked request test.
+
+        :returns: Yields byte chunks whose combined length exceeds the test app's body limit.
+        """
         yield b" " * 30
         yield b" " * 5
 
@@ -86,6 +92,9 @@ async def test_http_body_limit_checks_declared_and_chunked_bytes():
 
 @pytest.mark.asyncio
 async def test_creation_and_fresh_mutation_limits_preserve_exact_replays():
+    """Verify that creation and fresh mutations are rate-limited while exact command replays still
+    succeed.
+    """
     now = [0.0]
     app = create_app(
         Settings(
@@ -93,6 +102,7 @@ async def test_creation_and_fresh_mutation_limits_preserve_exact_replays():
             creation_requests_per_minute=1,
             mutation_requests_per_minute=1,
         ),
+        # Supply the mutable test time to the rate limiter as monotonic seconds.
         clock=Clock(lambda: now[0]),
         load_models=False,
     )
@@ -137,6 +147,7 @@ async def test_creation_and_fresh_mutation_limits_preserve_exact_replays():
 
 @pytest.mark.asyncio
 async def test_exact_cors_preflight_includes_session_headers():
+    """Verify that a preflight from the exact allowed origin accepts the configured session headers."""
     app = create_app(Settings(_env_file=None), load_models=False)
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"

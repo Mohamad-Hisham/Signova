@@ -22,7 +22,7 @@ or scale-to-zero clears sessions in memory. [Azure ingress](https://learn.micros
    `ml/alphabet/checkpoints/aasl31_best.pth` and
    `ml/words/checkpoints/karsl_vocab.pt`. The detectors are already in Git.
    The checkpoints go into the image in your private Azure Container Registry.
-   [Alphabet release handoff](../../artifacts/alphabet/README.md) · [Word model handoff](../../ml/words/README.md)
+   [Alphabet model handoff](../../ml/alphabet/README.md) · [Word model handoff](../../ml/words/README.md)
 
 3. Check your remaining credit in Azure Education Hub. Container Apps
    Consumption includes monthly free grants per subscription. This setup uses

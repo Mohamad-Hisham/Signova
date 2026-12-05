@@ -12,6 +12,12 @@ FRONTEND = ROOT / "frontend"
 
 
 def main() -> int:
+    """Parse runner options and execute repository validation, Python tests, frontend checks, and
+    Chromium smoke tests.
+
+    :returns: Exit status zero if every command succeeds, or one after reporting the failing
+        commands.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--node", default="node", help="Path to the Node.js executable")
     parser.add_argument("--word-clip", type=Path, help="Authorized KArSL hospital clip")

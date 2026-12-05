@@ -12,6 +12,13 @@ from .preprocessing import N_JOINTS, PAD, REST_Y, prepare_features
 
 class WordPredictor:
     def __init__(self, checkpoint_path, device="cpu", minimum_confidence=MIN_CONFIDENCE):
+        """Load the word checkpoint and expose its vocabulary, segmentation settings, and decision
+        threshold.
+
+        :param checkpoint_path: Path or seekable file containing a Version 1 word checkpoint.
+        :param device: PyTorch device used for inference.
+        :param minimum_confidence: Top-score threshold for the standalone predict method.
+        """
         self.model, self.checkpoint = load_model(checkpoint_path, device)
         self.device = device
         self.classes = list(self.checkpoint["classes"])
@@ -37,7 +44,14 @@ class WordPredictor:
         self.minimum_confidence = minimum_confidence
 
     def probabilities(self, joints, presence):
-        """Return one float32 class probability per checkpoint output index."""
+        """Validate and resample landmarks, then run the model and softmax without gradients.
+
+        :param joints: Nonempty [frames, 59, 2] array-like of pixel-space joints.
+        :param presence: Aligned [frames, 2] Boolean mask for left and right hands.
+        :returns: One-dimensional float32 probabilities in checkpoint class order.
+        :raises ValueError: Landmark positions or hand masks have the wrong shape or joint positions
+            are nonfinite.
+        """
         joints = np.asarray(joints, dtype=np.float32)
         presence = np.asarray(presence, dtype=bool)
         if (
@@ -54,6 +68,10 @@ class WordPredictor:
             return torch.softmax(self.model(batch), dim=1)[0].cpu().numpy()
 
     def warmup(self):
+        """Exercise the feature and model path on one blank landmark sample and verify finite scores.
+
+        :raises ValueError: The checkpoint produces nonfinite warmup probabilities.
+        """
         probabilities = self.probabilities(
             np.zeros((1, N_JOINTS, 2), dtype=np.float32),
             np.zeros((1, 2), dtype=bool),
@@ -62,6 +80,13 @@ class WordPredictor:
             raise ValueError("Word checkpoint produced non-finite warmup scores")
 
     def predict(self, joints, presence):
+        """Rank the word probabilities and apply the configured confidence threshold.
+
+        :param joints: Nonempty [frames, 59, 2] landmark sequence.
+        :param presence: Aligned Boolean left and right hand presence mask.
+        :returns: Dictionary with the chosen label or "not sure", up to three scored labels, and the
+            top score.
+        """
         label, top3, score = decide(
             self.probabilities(joints, presence),
             self.classes,

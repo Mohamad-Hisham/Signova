@@ -20,12 +20,24 @@ type Props = {
   sessionClosed: boolean;
   reconnecting: boolean;
   pending: string | null;
+  /** Request access to a local camera and start its preview. */
   onStartCamera: () => void;
+  /** Stop the local camera and end any active capture. */
   onStopCamera: () => void;
+  /** Start frame sampling for recognition using the ready camera and model. */
   onStartRecognition: () => void;
+  /** Pause active recognition through the workspace controller. */
   onPause: () => void;
 };
 
+/**
+ * Render the local video preview and enable capture controls according to camera, model, and
+ * session readiness.
+ *
+ * @param props - Mode, model and backend availability, video ref and camera state, session and
+ *   connection guards, pending operation, and camera and recognition handlers.
+ * @returns React section with the preview, status, and allowed camera actions.
+ */
 export default function CameraPanel({
   mode,
   model,

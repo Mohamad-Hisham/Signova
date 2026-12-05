@@ -18,6 +18,12 @@ from ml.alphabet.src.camera import largest_hand_box
 
 
 def encode(image, format="JPEG"):
+    """Encode an in-memory image in the requested format for adapter tests.
+
+    :param image: PIL image to serialize.
+    :param format: Pillow output format, defaulting to JPEG.
+    :returns: Encoded image bytes.
+    """
     with BytesIO() as output:
         image.save(output, format=format)
         return output.getvalue()
@@ -25,6 +31,11 @@ def encode(image, format="JPEG"):
 
 @pytest.fixture
 def adapter_stubs():
+    """Create an alphabet adapter with mocked classification, hand localization, and detector cleanup.
+
+    :returns: Yields the adapter, predictor, box callback, and cleanup callback. Closes the adapter
+        on teardown.
+    """
     probabilities = Mock()
     probabilities.topk.return_value = [0.91, 0.09], [1, 0]
     predictor = SimpleNamespace(
@@ -46,6 +57,7 @@ def adapter_stubs():
 
 
 def test_largest_padded_hand_box_is_clipped():
+    """Verify largest-box selection, clipping to the image, and rejection of invalid landmarks."""
     small = [SimpleNamespace(x=0.3, y=0.3), SimpleNamespace(x=0.4, y=0.4)]
     large = [SimpleNamespace(x=-0.1, y=-0.1), SimpleNamespace(x=1.1, y=1.1)]
     assert largest_hand_box([small], 320, 240) == (90, 62, 133, 105)
@@ -56,6 +68,10 @@ def test_largest_padded_hand_box_is_clipped():
 
 
 def test_usable_prediction_preserves_mapping_and_uses_rgb_crop(adapter_stubs):
+    """Verify that accepted JPEG evidence uses the correct RGB hand crop and Arabic class mapping.
+
+    :param adapter_stubs: Adapter and model and detector stubs used to inspect calls.
+    """
     adapter, predictor, find_hand_box, _ = adapter_stubs
     frame = encode(Image.new("L", (32, 24)))
     result = adapter.predict([frame], [0])
@@ -77,6 +93,10 @@ def test_usable_prediction_preserves_mapping_and_uses_rgb_crop(adapter_stubs):
 
 
 def test_no_hand_skips_classifier_and_is_uncertain(adapter_stubs):
+    """Verify that a missing hand returns unusable evidence without invoking the classifier.
+
+    :param adapter_stubs: Adapter with mock detector and predictor.
+    """
     adapter, predictor, find_hand_box, _ = adapter_stubs
     find_hand_box.return_value = None
     result = adapter.predict([encode(Image.new("RGB", (32, 24)))], [0])
@@ -89,6 +109,11 @@ def test_no_hand_skips_classifier_and_is_uncertain(adapter_stubs):
 
 @pytest.mark.parametrize("scores", [[0.65, 0.35], [0.70, 0.69]])
 def test_low_score_or_margin_hides_label(adapter_stubs, scores):
+    """Verify that a low top score or narrow score margin hides the predicted label.
+
+    :param adapter_stubs: Adapter with replaceable classifier output.
+    :param scores: Pair of winning and runner-up scores for the test case.
+    """
     adapter, predictor, _, _ = adapter_stubs
     predictor.probabilities.return_value.topk.return_value = scores, [0, 1]
     result = adapter.predict([encode(Image.new("RGB", (32, 24)))], [0])
@@ -99,6 +124,10 @@ def test_low_score_or_margin_hides_label(adapter_stubs, scores):
 
 
 def test_wrong_window_and_non_jpeg_are_rejected(adapter_stubs):
+    """Verify that the adapter rejects incorrect window sizes and non-JPEG samples.
+
+    :param adapter_stubs: Stubbed alphabet adapter to exercise.
+    """
     adapter, _, find_hand_box, _ = adapter_stubs
     with pytest.raises(ValueError, match="one frame and timestamp"):
         adapter.predict([], [0])
@@ -108,6 +137,10 @@ def test_wrong_window_and_non_jpeg_are_rejected(adapter_stubs):
 
 
 def test_close_is_idempotent_and_prevents_inference(adapter_stubs):
+    """Verify that repeated close calls release the detector once and forbid later prediction.
+
+    :param adapter_stubs: Adapter and mocked detector cleanup fixture.
+    """
     adapter, _, find_hand_box, close_detector = adapter_stubs
     adapter.reset_stream("a-prior-stream")
     adapter.close()
@@ -119,6 +152,7 @@ def test_close_is_idempotent_and_prevents_inference(adapter_stubs):
 
 
 def test_class_map_must_match_checkpoint():
+    """Verify that an Arabic label map must match the classes declared by the alphabet checkpoint."""
     with pytest.raises(ValueError, match="do not match"):
         AlphabetAdapter(
             SimpleNamespace(classes=["Ain", "Alef"]),
@@ -131,6 +165,11 @@ def test_class_map_must_match_checkpoint():
 
 @pytest.mark.parametrize("incorrect_digest", ["checkpoint", "detector"])
 def test_asset_checksum_mismatch_fails_before_model_load(tmp_path, incorrect_digest):
+    """Verify that a model or detector checksum mismatch is reported before native model loading.
+
+    :param tmp_path: Directory for dummy checkpoint and detector files.
+    :param incorrect_digest: Artifact whose supplied digest should be invalid.
+    """
     checkpoint = tmp_path / "model.pth"
     detector = tmp_path / "hand.task"
     checkpoint.write_bytes(b"invalid checkpoint file")
@@ -145,11 +184,20 @@ def test_asset_checksum_mismatch_fails_before_model_load(tmp_path, incorrect_dig
 
 
 def test_missing_checkpoint_fails_before_importing_model(tmp_path):
+    """Verify that a missing checkpoint fails before native dependencies are loaded.
+
+    :param tmp_path: Directory supplying the nonexistent artifact paths.
+    """
     with pytest.raises(FileNotFoundError):
         AlphabetAdapter.load(tmp_path / "missing.pth", tmp_path / "hand.task")
 
 
 def test_checkpoint_rejects_boolean_class_indices(tmp_path):
+    """Verify that boolean class indices are rejected even though booleans are integer subclasses in
+    Python.
+
+    :param tmp_path: Directory for a synthetic malformed checkpoint.
+    """
     torch = pytest.importorskip("torch")
     pytest.importorskip("torchvision")
     from ml.alphabet.src.predict import AlphabetPredictor
@@ -168,6 +216,10 @@ def test_checkpoint_rejects_boolean_class_indices(tmp_path):
 
 @pytest.mark.parametrize("logits", [[[0.0]], [[0.0, float("nan")]]])
 def test_predictor_rejects_malformed_model_output(logits):
+    """Verify that model outputs with the wrong size or nonfinite entries fail the score contract.
+
+    :param logits: Invalid batch of raw model logits.
+    """
     torch = pytest.importorskip("torch")
     pytest.importorskip("torchvision")
     from ml.alphabet.src.predict import AlphabetPredictor
@@ -183,6 +235,10 @@ def test_predictor_rejects_malformed_model_output(logits):
 
 @pytest.fixture(scope="module")
 def local_assets():
+    """Locate local alphabet assets and require their native Python dependencies.
+
+    :returns: Checkpoint and hand detector path pair, or a pytest skip when unavailable.
+    """
     checkpoint = LOCAL_ALPHABET_CHECKPOINT
     hand_model = LOCAL_ALPHABET_HAND_MODEL
     if not checkpoint.is_file() or not hand_model.is_file():
@@ -194,6 +250,10 @@ def local_assets():
 
 
 def test_real_model_assets_load_and_reject_blank_frame(local_assets):
+    """Verify that the real alphabet adapter loads and rejects a blank camera image.
+
+    :param local_assets: Local checkpoint and hand detector paths.
+    """
     adapter = AlphabetAdapter.load(
         *local_assets,
         checkpoint_sha256=LOCAL_ALPHABET_CHECKPOINT_SHA256,
@@ -214,6 +274,10 @@ def test_real_model_assets_load_and_reject_blank_frame(local_assets):
 
 
 def test_adapter_score_matches_checkpoint_on_the_same_crop(local_assets):
+    """Verify that the adapter's confidence matches the classifier for the same known hand crop.
+
+    :param local_assets: Local checkpoint and hand detector paths.
+    """
     import torch
 
     from ml.alphabet.src.predict import ARABIC_LABELS, AlphabetPredictor
@@ -225,6 +289,8 @@ def test_adapter_score_matches_checkpoint_on_the_same_crop(local_assets):
     adapter = AlphabetAdapter(
         predictor,
         arabic_labels=ARABIC_LABELS,
+        # Return the fixed crop box for every supplied image so score comparisons use identical
+        # inputs.
         find_hand_box=lambda _image: box,
         close_detector=Mock(),
         model_version="test-version",

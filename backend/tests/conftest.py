@@ -10,6 +10,11 @@ import uvicorn
 
 
 def pytest_asyncio_loop_factories():
+    """Match the asyncio loop factory used by Uvicorn on this platform.
+
+    :returns: Mapping containing the uvloop factory when installed, otherwise the standard asyncio
+        factory.
+    """
     try:
         from uvloop import new_event_loop as uvloop_factory
     except ImportError:
@@ -19,8 +24,18 @@ def pytest_asyncio_loop_factories():
 
 @pytest.fixture
 def serve_backend():
+    """Provide the real-server fixture for HTTP and WebSocket integration tests.
+
+    :returns: Async context manager factory that starts and stops a loopback Uvicorn server.
+    """
     @asynccontextmanager
     async def serve(app):
+        """Run the test app on an ephemeral loopback port and stop it when the test finishes.
+
+        :param app: ASGI app to serve, with its lifespan enabled.
+        :returns: Yields the bound host:port address. Skips the test if loopback listening is
+            blocked.
+        """
         with socket.socket() as listener:
             try:
                 listener.bind(("127.0.0.1", 0))

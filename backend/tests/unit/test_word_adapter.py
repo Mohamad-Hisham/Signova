@@ -15,9 +15,16 @@ from app.models.word import WordAdapter
 
 
 def test_standby_detector_is_fresh_and_stream_owned():
+    """Verify that standby detectors start untouched, belong to one stream, and are closed or
+    replenished on reset.
+    """
     detectors = []
 
     def create_detector():
+        """Create and track a mock detector that emits no landmarks.
+
+        :returns: Mock with a predictable extract_jpeg result.
+        """
         detector = Mock()
         detector.extract_jpeg.return_value = None
         detectors.append(detector)
@@ -58,6 +65,11 @@ def test_standby_detector_is_fresh_and_stream_owned():
 
 @pytest.mark.asyncio
 async def test_notebook_checkpoint_format_loads_and_preserves_class_order(tmp_path):
+    """Verify that the exported notebook checkpoint loads as a word adapter in its original class
+    order.
+
+    :param tmp_path: Temporary directory for the checkpoint test fixture.
+    """
     torch = pytest.importorskip("torch")
     pytest.importorskip("mediapipe")
     pytest.importorskip("cv2")

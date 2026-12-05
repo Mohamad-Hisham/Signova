@@ -24,29 +24,69 @@ type Props = {
   maxCharacters: number;
   pending: string | null;
   notice: Notice | null;
+  /** Copy the confirmed transcript visibly displayed in the panel. */
   onCopy: () => void;
+  /** Request a text file for the confirmed transcript. */
   onDownload: () => void;
+  /** Open the text correction editor for the current confirmed revision. */
   onEdit: () => void;
+  /**
+   * Update the local correction draft.
+   *
+   * @param text - New text from the editor.
+   */
   onDraftChange: (text: string) => void;
+  /** Save the current correction. */
   onSave: () => void;
+  /** Close the correction editor and discard the local draft. */
   onCancelEdit: () => void;
+  /** Request an explicit space in alphabet mode. */
   onAddSpace: () => void;
+  /** Clear the transcript after the user confirms the action. */
   onClear: () => void;
+  /** End the session after the user confirms the action. */
   onEnd: () => void;
+  /** Delete the server session after the user confirms the action. */
   onDelete: () => void;
 };
 
 type DialogKind = "clear" | "end" | "delete" | null;
 
+/**
+ * Count whitespace-delimited words after trimming the input.
+ *
+ * @param text - Rendered transcript text.
+ * @returns Number of nonempty words, or zero for whitespace-only text.
+ */
 function wordCount(text: string): number {
   const trimmed = text.trim();
   return trimmed ? trimmed.split(/\s+/u).length : 0;
 }
 
+/**
+ * Count non-whitespace Unicode code points in alphabet text.
+ *
+ * @param text - Rendered transcript text.
+ * @returns Number of code points other than whitespace.
+ */
 function characterCount(text: string): number {
+  /**
+   * Select one non-whitespace character for the alphabet counter.
+   *
+   * @param character - Unicode code point from the rendered text.
+   * @returns True when the character is not whitespace.
+   */
   return Array.from(text).filter(character => !/\s/u.test(character)).length;
 }
 
+/**
+ * Render confirmed Arabic and English text, transcript counts, correction controls, and session
+ * action dialogs.
+ *
+ * @param props - Recognition mode, session snapshot and visibility, editor draft and character
+ *   limit, pending state and notice, and transcript action callbacks.
+ * @returns React transcript section with actions gated by the current session state.
+ */
 export default function TranscriptPanel({
   mode,
   session,
@@ -76,24 +116,58 @@ export default function TranscriptPanel({
   const items = hidden ? [] : session?.transcript.items ?? [];
   const terminal = sessionUnavailable || session?.status === "ended" || session?.status === "disconnected";
   const isAlphabet = mode === "alphabet";
+  /**
+   * Detect an item from the other recognition mode for mixed-transcript counting.
+   *
+   * @param item - Confirmed transcript item.
+   * @returns True for a word in alphabet mode or a letter in word mode.
+   */
   const hasOtherMode = items.some(item => item.kind === (isAlphabet ? "word" : "letter"));
   const count = hasOtherMode ? items.length : isAlphabet ? characterCount(text) : wordCount(text);
   const draftLength = Array.from(draft).length;
 
+  /**
+   * Load educational English glosses as a fallback for items without translated text.
+   *
+   * @returns Cleanup callback that abandons the catalogue request on unmount.
+   */
   useEffect(() => {
     const controller = new AbortController();
     void api.getSignLibrary(controller.signal).then(
+      /**
+       * Index English catalogue text by the public sign ID while the request is current.
+       *
+       * @param catalogue - Validated educational catalogue response.
+       */
       catalogue => {
         if (controller.signal.aborted) return;
         setEnglishByLabel(Object.fromEntries(
+          /**
+           * Convert a Sign Library entry to an English lookup pair.
+           *
+           * @param entry - Catalogue entry with its public ID and English gloss.
+           * @returns Pair containing the sign ID and English text.
+           */
           catalogue.entries.map(entry => [entry.id, entry.english]),
         ));
       },
+      /**
+       * Keep the current fallback mapping when the educational catalogue cannot be loaded.
+       *
+       * @returns Undefined.
+       */
       () => undefined,
     );
+    /** Cancel the English catalogue fetch when the transcript panel unmounts. */
     return () => controller.abort();
   }, []);
 
+  /**
+   * Resolve an item's English display text using its confirmed gloss or a catalogue lookup.
+   *
+   * @param item - Confirmed transcript item, possibly missing English text.
+   * @returns Item copy with the display gloss filled in when available.
+   */
   const resolvedItems = items.map(item => ({
     ...item,
     english: item.english ?? (
@@ -101,10 +175,26 @@ export default function TranscriptPanel({
     ),
   }));
   const englishText = resolvedItems
+    /**
+     * Keep only items with English text for the combined gloss display.
+     *
+     * @param item - Resolved bilingual transcript item.
+     * @returns Truthy English text when the item contributes to the display.
+     */
     .filter(item => item.english)
+    /**
+     * Extract the resolved English gloss for joining into a display string.
+     *
+     * @param item - Transcript item that passed the English-text filter.
+     * @returns English gloss stored on the resolved item.
+     */
     .map(item => item.english)
     .join(" ");
 
+  /**
+   * Focus the cancel control when opening a dialog or editor and restore the previous focus when
+   * it closes.
+   */
   useEffect(() => {
     if (dialog || editing) {
       priorFocus.current = document.activeElement as HTMLElement | null;
@@ -114,13 +204,20 @@ export default function TranscriptPanel({
     }
   }, [dialog, editing]);
 
+  /** Dismiss the current confirmation dialog. */
   const closeDialog = () => setDialog(null);
+  /** Run the action for the active clear, end, or delete dialog and then close it. */
   const confirmDialog = () => {
     if (dialog === "clear") onClear();
     if (dialog === "end") onEnd();
     if (dialog === "delete") onDelete();
     setDialog(null);
   };
+  /**
+   * Dismiss the confirmation or editing state when Escape is pressed.
+   *
+   * @param event - Keyboard event from the panel's interactive area.
+   */
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       closeDialog();
@@ -129,6 +226,7 @@ export default function TranscriptPanel({
   };
 
   return (
+    /** Open the confirmation dialog for clearing the transcript. */
     <section className="translator-card transcript-panel" aria-labelledby="transcript-heading">
       <div className="panel-heading transcript-heading">
         <div>
@@ -149,6 +247,12 @@ export default function TranscriptPanel({
               : "Transcript hidden while server removal is being confirmed."}</p>
           </div>
         ) : text ? (
+          /**
+           * Render one confirmed transcript item with right-to-left Arabic and optional English.
+           *
+           * @param item - Resolved confirmed item with stable ID and display text.
+           * @returns React span for the bilingual or Arabic-only item.
+           */
           <>
             <p className="transcript-text" lang="ar" dir="rtl">{text}</p>
             {englishText && (
@@ -216,6 +320,11 @@ export default function TranscriptPanel({
               lang="ar"
               dir="rtl"
               value={draft}
+              /**
+               * Forward changed text from the transcript editor to the parent draft state.
+               *
+               * @param event - Textarea change event containing the new draft.
+               */
               onChange={event => onDraftChange(event.target.value)}
               autoFocus
             />
@@ -309,12 +418,14 @@ export default function TranscriptPanel({
       </div>
 
       {session && !sessionUnavailable && (
+        /** Open the confirmation dialog for deleting the session. */
         <div className="session-actions">
           <span>
             Temporary session · revision {session.transcript.revision}
           </span>
           <div>
             {session.status !== "ended" && (
+              /** Open the confirmation dialog for ending the session. */
               <button className="text-action" type="button" onClick={() => setDialog("end")} disabled={pending !== null}>
                 End session
               </button>

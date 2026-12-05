@@ -28,6 +28,19 @@ class WordGate:
         manual_mode: bool = True,
         continuous_alphabet: bool = False,
     ):
+        """Initialize the state machine for candidate stability and release.
+
+        :param clock: Monotonic clock for timing observations.
+        :param entry_score: Score required to start tracking.
+        :param exit_score: Minimum score to retain eligibility.
+        :param stability_seconds: Seconds a label must remain stable.
+        :param neutral_dwell_seconds: Seconds of neutral evidence required before release.
+        :param minimum_observations: Number of observations required for eligibility.
+        :param candidate_freshness_seconds: Seconds an eligible prediction remains fresh.
+        :param manual_mode: Whether tracking can start immediately without first observing release.
+        :param continuous_alphabet: Whether to suppress only the confirmed letter until hand
+            release.
+        """
         self.clock = clock
         self.entry_score = entry_score
         self.exit_score = exit_score
@@ -40,6 +53,11 @@ class WordGate:
         self.reset()
 
     def reset(self, *, manual: bool | None = None) -> None:
+        """Clear tracked labels, candidates, and release timing and return the gate to its initial
+        state.
+
+        :param manual: Optional replacement for the current manual-mode setting.
+        """
         if manual is not None:
             self.manual_mode = manual
         self.state = (
@@ -54,6 +72,7 @@ class WordGate:
         self.candidate_deadline = 0.0
 
     def break_continuity(self) -> None:
+        """Drop in-progress evidence and restore idle tracking unless release is still required."""
         self.active_label = None
         self.observation_count = 0
         self.tracking_start = 0.0
@@ -65,14 +84,30 @@ class WordGate:
 
     @property
     def locked(self) -> bool:
+        """Check whether the gate currently requires deliberate release.
+
+        :returns: True when locked or waiting for release.
+        """
         return self.state in (WordGateState.LOCKED, WordGateState.WAIT_RELEASE)
 
     def blocks_label(self, label_id: str | None) -> bool:
+        """Check whether a label is suppressed by the gate or by an already confirmed letter.
+
+        :param label_id: Label ID of the incoming evidence, or None.
+        :returns: True if the gate prevents this label from being tracked.
+        """
         return self.locked or (
             self.confirmed_letter is not None and self.confirmed_letter == label_id
         )
 
     def update(self, prediction: Prediction | None) -> Prediction | None:
+        """Update stability and release state from one observation, clearing stale or interrupted
+        evidence.
+
+        :param prediction: Optional classified observation, including neutral and unusable evidence.
+        :returns: Latest eligible prediction, or None while tracking, releasing, or rejecting
+            evidence.
+        """
         now = self.clock.now_monotonic()
         if self.candidate is not None and now >= self.candidate_deadline:
             self.break_continuity()
@@ -132,11 +167,18 @@ class WordGate:
         return self.candidate
 
     def eligible_candidate(self) -> Prediction | None:
+        """Return current eligible evidence and drop it once its freshness interval expires.
+
+        :returns: Fresh prediction, or None when there is no confirmable candidate.
+        """
         if self.candidate is not None and self.clock.expired(self.candidate_deadline):
             self.break_continuity()
         return self.candidate
 
     def lock_segment(self) -> None:
+        """Consume the current track and require release. In continuous alphabet mode suppress just the
+        confirmed label.
+        """
         if self.continuous_alphabet:
             self.confirmed_letter = self.active_label
         self.break_continuity()
@@ -144,6 +186,10 @@ class WordGate:
             self.state = WordGateState.LOCKED
 
     def confirm_once(self) -> Prediction | None:
+        """Read and consume the current eligible prediction once.
+
+        :returns: Prediction eligible at the time of confirmation, or None if absent or expired.
+        """
         candidate = self.eligible_candidate()
         if candidate is not None:
             self.lock_segment()

@@ -34,17 +34,35 @@ class TestAdapter:
 
     @property
     def model_version(self):
+        """Derive deterministic model-version metadata for a test adapter.
+
+        :returns: Version string based on the adapter mode.
+        """
         return f"{self.mode}-network-test"
 
     @property
     def labels(self):
+        """Expose the configured test label through the adapter catalogue.
+
+        :returns: Single label record with a kind determined by the mode.
+        """
         kind = "word" if self.mode == "word" else "letter"
         return [{"label_id": self.label_id, "text": self.text, "kind": kind}]
 
     def reset_stream(self, _stream_id):
+        """Accept a stream reset for this stateless test adapter.
+
+        :param _stream_id: Unused stream identifier.
+        """
         pass
 
     def predict(self, frames, times_ms):
+        """Verify that inference sees a JPEG and valid capture time, then return fixed label evidence.
+
+        :param frames: Window of encoded frames.
+        :param times_ms: Capture timestamps for the frames.
+        :returns: Usable versioned prediction containing the configured label.
+        """
         assert frames[0].startswith(b"\xff\xd8")
         assert times_ms[0] >= 0
         return Prediction(
@@ -58,10 +76,22 @@ class TestAdapter:
 
 
 async def send(socket, message_type, **data):
+    """Send a versioned JSON client message over the test's real WebSocket.
+
+    :param socket: Connected WebSocket client.
+    :param message_type: Live message type.
+    :param data: Additional message payload fields.
+    """
     await socket.send(json.dumps({"protocol_version": 1, "type": message_type, **data}))
 
 
 async def event(socket, expected_type):
+    """Read and validate one live event within the network test timeout.
+
+    :param socket: Connected WebSocket client.
+    :param expected_type: Type expected for the next server event.
+    :returns: Validated envelope's event data.
+    """
     envelope = ServerEnvelope.model_validate_json(
         await asyncio.wait_for(socket.recv(), 4)
     )
@@ -70,6 +100,10 @@ async def event(socket, expected_type):
 
 
 def jpeg():
+    """Generate a synthetic JPEG image for the network transport test.
+
+    :returns: Base64-encoded 16 by 12 pixel JPEG.
+    """
     with BytesIO() as image:
         Image.new("RGB", (16, 12), (32, 48, 64)).save(image, format="JPEG")
         return base64.b64encode(image.getvalue()).decode()
@@ -77,9 +111,15 @@ def jpeg():
 
 @pytest.mark.asyncio
 async def test_uvicorn_serves_all_public_routes_and_session_lifecycle(serve_backend):
+    """Exercise REST route discovery, session mutation, and the live socket over a running Uvicorn
+    process.
+
+    :param serve_backend: Async fixture that serves a FastAPI app at a loopback address.
+    """
     now = [100.0]
     app = create_app(
         Settings(_env_file=None, required_modes=("alphabet", "word")),
+        # Read monotonic seconds from the network test's simulated time.
         clock=Clock(lambda: now[0]),
         load_models=False,
     )
@@ -127,6 +167,14 @@ async def test_uvicorn_serves_all_public_routes_and_session_lifecycle(serve_back
         auth = {"Authorization": f"Bearer {token}"}
 
         async def command(suffix, data, *, method="POST"):
+            """Send a session request through the test's real HTTP client with authorization and a new
+            command key.
+
+            :param suffix: Route suffix for the session operation.
+            :param data: JSON payload for the request.
+            :param method: HTTP method to use, defaulting to POST.
+            :returns: HTTP response from the loopback server.
+            """
             return await client.request(
                 method,
                 f"{path}/{suffix}",

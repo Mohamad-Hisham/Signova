@@ -12,16 +12,31 @@ from app.utilities.time import Clock
 
 @pytest.fixture
 def app():
+    """Create an isolated session API test app without real models or .env configuration.
+
+    :returns: FastAPI app with an empty model registry.
+    """
     return create_app(Settings(_env_file=None), load_models=False)
 
 
 def register(app, mode):
+    """Register a mock adapter so the mode can create sessions without running inference.
+
+    :param app: Test FastAPI application.
+    :param mode: Recognition mode to register.
+    :returns: Registered mock adapter.
+    """
     adapter = Mock(spec=ModelAdapter, model_version=f"{mode}-test-v1")
     app.state.adapter_registry.register(mode, adapter)
     return adapter
 
 
 async def create_alphabet_session(client):
+    """Create an alphabet session and assert that the server returns HTTP 201.
+
+    :param client: In-process client used to call the creation route.
+    :returns: Pair of the session resource path and an authorization header mapping.
+    """
     response = await client.post("/api/v1/sessions", json={"mode": "alphabet"})
     assert response.status_code == 201, response.text
     payload = response.json()
@@ -32,10 +47,22 @@ async def create_alphabet_session(client):
 
 
 def command(access, key=None):
+    """Prepare protected session command headers with a fresh or supplied key.
+
+    :param access: Existing bearer authorization headers.
+    :param key: Optional existing idempotency key for replay tests.
+    :returns: Header mapping containing authorization and Idempotency-Key.
+    """
     return {**access, "Idempotency-Key": key or str(uuid4())}
 
 
 def error_code(response, status, code):
+    """Assert that a session request produced the expected safe API error.
+
+    :param response: HTTP response under test.
+    :param status: Expected HTTP status code.
+    :param code: Expected machine-readable error code.
+    """
     assert response.status_code == status, response.text
     assert response.json()["error"]["code"] == code
 
@@ -43,6 +70,12 @@ def error_code(response, status, code):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["alphabet", "word"])
 async def test_create_and_read_session(app, mode):
+    """Verify session creation and read shape, no-store caching, and capability enforcement for each
+    ready mode.
+
+    :param app: Session API test application.
+    :param mode: Recognition mode to exercise.
+    """
     adapter = register(app, mode)
 
     async with AsyncClient(
@@ -89,6 +122,11 @@ async def test_create_and_read_session(app, mode):
 
 @pytest.mark.asyncio
 async def test_create_session_for_unavailable_mode(app):
+    """Verify that a mode without a registered adapter returns model-unavailable during session
+    creation.
+
+    :param app: App with no adapters registered.
+    """
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as client:
@@ -100,6 +138,10 @@ async def test_create_session_for_unavailable_mode(app):
 
 @pytest.mark.asyncio
 async def test_mode_switch_keeps_identity_transcript_and_command_history(app):
+    """Verify that a mode change preserves session identity, confirmed items, and replayable commands.
+
+    :param app: App in which both mode adapters will be registered.
+    """
     register(app, "alphabet")
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
@@ -155,6 +197,10 @@ async def test_mode_switch_keeps_identity_transcript_and_command_history(app):
 
 @pytest.mark.asyncio
 async def test_capture_start_requires_socket_and_current_state(app):
+    """Verify that starting capture depends on the current state version and an attached socket.
+
+    :param app: App in which a test session is created.
+    """
     register(app, "alphabet")
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
@@ -177,9 +223,13 @@ async def test_capture_start_requires_socket_and_current_state(app):
 
 @pytest.mark.asyncio
 async def test_end_review_delete_and_capability_bound_tombstone():
+    """Verify that ended sessions remain readable for review and that deletion markers are bound to the
+    original capability.
+    """
     now = [0.0]
     app = create_app(
         Settings(_env_file=None, idle_timeout_seconds=5, end_review_seconds=10),
+        # Read the mutable monotonic time used to test the end-review deadline.
         clock=Clock(lambda: now[0]),
         load_models=False,
     )
@@ -235,9 +285,13 @@ async def test_end_review_delete_and_capability_bound_tombstone():
 
 @pytest.mark.asyncio
 async def test_idle_reads_do_not_renew_and_expiry_releases_capacity():
+    """Verify that reading an idle session does not extend its deadline and that expiry admits a new
+    session at capacity.
+    """
     now = [0.0]
     app = create_app(
         Settings(_env_file=None, idle_timeout_seconds=5, max_sessions=1),
+        # Read the test clock so idle expiry can be advanced deterministically.
         clock=Clock(lambda: now[0]),
         load_models=False,
     )
@@ -258,6 +312,11 @@ async def test_idle_reads_do_not_renew_and_expiry_releases_capacity():
 
 
 def test_openapi_lists_actual_create_response(app):
+    """Verify that generated API documentation advertises the actual session-creation response and
+    error contract.
+
+    :param app: Test application whose OpenAPI spec is inspected.
+    """
     api = app.openapi()
     operation = api["paths"]["/api/v1/sessions"]["post"]
     responses = operation["responses"]
@@ -275,9 +334,15 @@ def test_openapi_lists_actual_create_response(app):
 
 @pytest.mark.asyncio
 async def test_delete_expiry_after_authentication_returns_gone(monkeypatch):
+    """Verify that deletion detects a session expiring after authentication but before the locked
+    delete.
+
+    :param monkeypatch: Pytest fixture for replacing the store's authentication method.
+    """
     now = [0.0]
     app = create_app(
         Settings(_env_file=None, idle_timeout_seconds=10),
+        # Read the simulated time advanced between authentication and deletion.
         clock=Clock(lambda: now[0]),
         load_models=False,
     )
@@ -286,6 +351,12 @@ async def test_delete_expiry_after_authentication_returns_gone(monkeypatch):
     authenticate = store.authenticate
 
     def authenticate_before_deadline(session_id, token):
+        """Authenticate the record before moving the test clock to the expiry time.
+
+        :param session_id: Session UUID presented by the request.
+        :param token: Raw bearer capability to authenticate.
+        :returns: Session record that was still valid immediately before expiry.
+        """
         record = authenticate(session_id, token)
         now[0] = 10
         return record

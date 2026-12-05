@@ -7,6 +7,10 @@ from app.models.base import AdapterRegistry, Prediction, validate_prediction
 
 
 def valid_prediction():
+    """Create baseline valid usable recognition evidence for boundary tests.
+
+    :returns: Prediction with consistent label, text, confidence, and version fields.
+    """
     return Prediction("Alef", "ا", 0.9, False, True, model_version="test-model")
 
 
@@ -22,6 +26,12 @@ def valid_prediction():
     ],
 )
 def test_prediction_rejects_invalid_adapter_scores(score, error, message):
+    """Verify rejection of invalid score values using the expected exception type and diagnostic.
+
+    :param score: Malformed score to put in the prediction.
+    :param error: Expected exception class.
+    :param message: Expected message pattern.
+    """
     with pytest.raises(error, match=message):
         validate_prediction(replace(valid_prediction(), score=score))
 
@@ -31,11 +41,18 @@ def test_prediction_rejects_invalid_adapter_scores(score, error, message):
     [{"text": None}, {"label_id": None}, {"neutral": True}, {"usable": False}],
 )
 def test_prediction_rejects_inconsistent_evidence(changes):
+    """Verify that combinations of label, text, neutral, and usable fields obey the evidence contract.
+
+    :param changes: Field overrides applied to a valid prediction.
+    """
     with pytest.raises(ValueError):
         validate_prediction(replace(valid_prediction(), **changes))
 
 
 def test_prediction_distinguishes_rejected_and_evaluated_neutral():
+    """Verify that rejected evidence and evaluated neutral evidence retain their distinct flags at the
+    adapter boundary.
+    """
     for neutral in (False, True):
         prediction = Prediction(
             None, None, 0, neutral, False, model_version="test-model"
@@ -46,6 +63,7 @@ def test_prediction_distinguishes_rejected_and_evaluated_neutral():
 
 
 def test_registry_rejects_duplicate_and_unsupported_modes():
+    """Verify that the registry accepts only the supported modes and refuses duplicate registration."""
     registry = AdapterRegistry()
     adapter = Mock()
     with pytest.raises(ValueError, match="alphabet or word"):

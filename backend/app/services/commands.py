@@ -37,10 +37,15 @@ class StateConflict(Exception):
 
 class CommandCache:
     def __init__(self, max_entries: int = 60):
+        """Initialize a bounded insertion-ordered cache of successful session commands.
+
+        :param max_entries: Maximum number of command results retained.
+        """
         self.max_entries = max_entries
         self._entries: OrderedDict[str, tuple[str, Any]] = OrderedDict()
 
     def purge(self) -> None:
+        """Remove all cached command fingerprints and results from the session."""
         self._entries.clear()
 
     def execute(
@@ -49,6 +54,15 @@ class CommandCache:
         fingerprint: str,
         operation: Callable[[], Any],
     ) -> Any:
+        """Replay a matching success or run a fresh operation and evict the oldest excess entries.
+
+        :param command_id: Unique client command ID.
+        :param fingerprint: Canonical description of the command's method, path, and body.
+        :param operation: Zero-argument mutation called only on a cache miss.
+        :returns: Deep copy of the successful response.
+        :raises IdempotencyConflict: The command ID is already associated with a different
+            fingerprint.
+        """
         cached = self._entries.get(command_id)
         if cached is not None:
             cached_fingerprint, result = cached
@@ -67,10 +81,22 @@ class CommandCache:
 
 
 def check_revision(record, expected_revision: int) -> None:
+    """Guard a transcript mutation against concurrent changes.
+
+    :param record: Session-like record holding the latest transcript revision.
+    :param expected_revision: Transcript revision the caller expects.
+    :raises RevisionConflict: The supplied revision differs from the current revision.
+    """
     if record.transcript_revision != expected_revision:
         raise RevisionConflict
 
 
 def check_state_version(record, expected_state_version: int) -> None:
+    """Guard capture state changes against a stale client snapshot.
+
+    :param record: Session-like record holding the current state version.
+    :param expected_state_version: State version the caller expects.
+    :raises StateConflict: The supplied version differs from the current state version.
+    """
     if record.state_version != expected_state_version:
         raise StateConflict

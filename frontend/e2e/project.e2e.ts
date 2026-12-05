@@ -9,13 +9,35 @@ import {
 
 const wordClip = process.env.SIGNOVA_E2E_WORD_CLIP;
 
+/**
+ * Wait for the next matching API call in a browser test.
+ *
+ * @param page - Playwright page observing responses.
+ * @param method - Expected HTTP request method.
+ * @param pathname - Regular expression matching the response URL pathname.
+ * @returns Promise for the matching Playwright network response.
+ */
 function waitForApi(page: Page, method: string, pathname: RegExp) {
+  /**
+   * Filter network responses to the expected method and API pathname.
+   *
+   * @param response - Candidate Playwright response.
+   * @returns True when the request method and pathname both match.
+   */
   return page.waitForResponse(response =>
     response.request().method() === method &&
     pathname.test(new URL(response.url()).pathname),
   );
 }
 
+/**
+ * Open the requested translator, verify model and vocabulary readiness, and close the
+ * supported-signs list.
+ *
+ * @param page - Playwright page to navigate.
+ * @param mode - Translator mode under test.
+ * @returns Promise for the ready model's version string.
+ */
 async function openTranslator(page: Page, mode: "alphabet" | "word") {
   await page.goto("/");
   const modeButton = page.getByRole("button", { name: new RegExp(`open ${mode} workspace`, "i") });
@@ -25,6 +47,12 @@ async function openTranslator(page: Page, mode: "alphabet" | "word") {
   const response = await models;
   expect(response.ok()).toBeTruthy();
   const { models: available } = await response.json();
+  /**
+   * Select the catalogue entry for the requested translator mode.
+   *
+   * @param entry - Model entry from the server's catalogue.
+   * @returns True if its mode matches the requested one.
+   */
   const model = available.find((entry: { mode: string }) => entry.mode === mode);
   expect(model?.ready, `The backend must load the ${mode} checkpoint`).toBe(true);
   await expect(page.getByText("Model ready", { exact: true })).toBeVisible();
@@ -41,12 +69,26 @@ async function openTranslator(page: Page, mode: "alphabet" | "word") {
   return model.model_version as string;
 }
 
+/**
+ * Start the camera and recognition through the UI and verify creation, capture, and live socket
+ * state.
+ *
+ * @param page - Playwright page displaying the translator.
+ * @param version - Expected recognition model version.
+ * @returns Promise for the capturing session snapshot and its live WebSocket.
+ */
 async function startCapture(page: Page, version: string) {
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(page.getByRole("button", { name: "Start recognition" })).toBeEnabled();
 
   const created = waitForApi(page, "POST", /\/sessions$/);
   const started = waitForApi(page, "POST", /\/capture$/);
+  /**
+   * Select the translator's live session socket among browser connections.
+   *
+   * @param socket - Socket reported by Playwright.
+   * @returns True when its URL contains the live session route.
+   */
   const socket = page.waitForEvent("websocket", { predicate: socket => socket.url().includes("/ws/sessions/") });
   await page.getByRole("button", { name: "Start recognition" }).click();
   expect((await created).status()).toBe(201);
@@ -62,9 +104,22 @@ async function startCapture(page: Page, version: string) {
   return { session, live };
 }
 
+/**
+ * Wait for a specified number of processed frame acknowledgments from the live connection.
+ *
+ * @param live - Playwright WebSocket being monitored.
+ * @param count - Number of processed frames required before returning.
+ * @returns Promise that resolves after the requested acknowledgments arrive.
+ */
 async function waitForProcessedFrames(live: WebSocket, count: number) {
   let processed = 0;
   await live.waitForEvent("framereceived", {
+    /**
+     * Count processed acknowledgments and let the event wait complete on the requested one.
+     *
+     * @param frame - Frame event containing the raw WebSocket payload.
+     * @returns True for the processed acknowledgment that reaches the required count.
+     */
     predicate: ({ payload }) => {
       if (typeof payload !== "string") return false;
       const event = JSON.parse(payload);
@@ -76,6 +131,15 @@ async function waitForProcessedFrames(live: WebSocket, count: number) {
   });
 }
 
+/**
+ * Confirm the visible candidate, then verify the new item and transcript in the response and UI.
+ *
+ * @param page - Playwright page showing the translator.
+ * @param buttonName - Accessible name of the confirmation button.
+ * @param label - Expected label ID for the committed item.
+ * @param text - Expected full Arabic transcript after confirmation.
+ * @returns Promise resolving to the confirmed session snapshot.
+ */
 async function confirm(page: Page, buttonName: string, label: string, text: string) {
   const button = page.getByRole("button", { name: buttonName });
   await expect(button).toBeEnabled();
@@ -90,10 +154,22 @@ async function confirm(page: Page, buttonName: string, label: string, text: stri
   return session;
 }
 
+/**
+ * Verify catalogue counts, letter image loading, and word playback and enlargement behavior in
+ * the browser.
+ *
+ * @param fixtures - Playwright fixture providing the browser page.
+ */
 test("Sign Library serves its catalogue and enlarges autoplaying word cards", async ({ page }) => {
   const externalMedia = process.env.SIGNOVA_E2E_EXTERNAL_MEDIA === "1";
   if (!externalMedia) {
     // Exercise video failure without making ordinary local runs depend on an external origin.
+    /**
+     * Abort external video requests when the run is using the offline error path.
+     *
+     * @param route - Intercepted video request route.
+     * @returns Promise for the aborted route.
+     */
     await page.route(/^https:\/\/.+\.mp4(?:\?.*)?$/, route => route.abort());
   }
   const catalogued = waitForApi(page, "GET", /^\/api\/v1\/sign-library$/);
@@ -101,7 +177,19 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   const response = await catalogued;
   expect(response.ok()).toBeTruthy();
   const { entries } = await response.json();
+  /**
+   * Identify alphabet entries for the catalogue-count assertion.
+   *
+   * @param entry - Catalogue entry containing a kind.
+   * @returns True when the kind is letter.
+   */
   expect(entries.filter((entry: { kind: string }) => entry.kind === "letter")).toHaveLength(31);
+  /**
+   * Identify word entries for the catalogue-count assertion.
+   *
+   * @param entry - Catalogue entry containing a kind.
+   * @returns True when the kind is word.
+   */
   expect(entries.filter((entry: { kind: string }) => entry.kind === "word")).toHaveLength(100);
   await expect(page.getByRole("heading", { name: "Sign Library" })).toBeVisible();
   await expect(page.getByText("131 signs", { exact: true })).toBeVisible();
@@ -115,6 +203,17 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   await expect(dialog.getByRole("heading", { name: "ا", exact: true })).toBeVisible();
   const photo = dialog.getByRole("img");
   await expect(photo).toHaveAttribute("src", /\/api\/v1\/sign-library\/media\//);
+  /**
+   * Poll whether the reference letter photo loaded at its natural size.
+   *
+   * @returns Promise for the photo's intrinsic width.
+   */
+  /**
+   * Read the intrinsic width of the reference photo in the page.
+   *
+   * @param image - Letter image element.
+   * @returns Natural width in pixels, zero before decoding.
+   */
   await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await dialog.getByRole("button", { name: "Close sign details" }).click();
   await expect(alef).toBeFocused();
@@ -129,10 +228,32 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   await expect(wordCards.last().locator("video")).not.toHaveAttribute("src", /.+/);
   if (externalMedia) {
     await wordCards.first().scrollIntoViewIfNeeded();
+    /**
+     * Poll whether playback has started on the first word card.
+     *
+     * @returns Promise for the first player's current time.
+     */
     await expect.poll(() => wordCards.first().locator("video").evaluate(
+      /**
+       * Read the media playback position from the first word card's player.
+       *
+       * @param player - Video element in the page.
+       * @returns Playback offset in seconds.
+       */
       (player: HTMLVideoElement) => player.currentTime,
     )).toBeGreaterThan(0);
+    /**
+     * Poll the second word card for playback after it becomes active.
+     *
+     * @returns Promise for the second player's current time.
+     */
     await expect.poll(() => wordCards.nth(1).locator("video").evaluate(
+      /**
+       * Read the media playback offset for the second word-card player.
+       *
+       * @param player - Video element in the page.
+       * @returns Playback offset in seconds.
+       */
       (player: HTMLVideoElement) => player.currentTime,
     )).toBeGreaterThan(0);
   }
@@ -142,6 +263,17 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   await hospital.scrollIntoViewIfNeeded();
   const preview = hospital.locator("video");
   if (externalMedia) {
+    /**
+     * Poll the selected word preview for actual playback.
+     *
+     * @returns Promise for the preview's current playback time.
+     */
+    /**
+     * Read the selected preview player's playback position.
+     *
+     * @param player - Video element in the page.
+     * @returns Playback time in seconds.
+     */
     await expect.poll(() => preview.evaluate((player: HTMLVideoElement) => player.currentTime)).toBeGreaterThan(0);
     await expect(preview).toHaveJSProperty("muted", true);
     await expect(preview).toHaveJSProperty("loop", true);
@@ -155,7 +287,19 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   await expect(dialog.getByRole("link", { name: "Open source video" })).toHaveAttribute("href", /.+/);
   if (player) {
     const enlarged = dialog.locator("video");
+    /**
+     * Check whether enlarging the card kept the original player DOM node.
+     *
+     * @param element - Video element in the enlarged view.
+     * @param original - Original video element held before enlargement.
+     * @returns True when both references identify the same node.
+     */
     expect(await enlarged.evaluate((element, original) => element === original, player)).toBe(true);
+    /**
+     * Poll the enlarged player to check that it grows beyond the preview width.
+     *
+     * @returns Promise for the current bounding-box width, or zero if no box is available.
+     */
     await expect.poll(async () => (await enlarged.boundingBox())?.width ?? 0).toBeGreaterThan(previewWidth);
     await expect(enlarged).toHaveJSProperty("paused", false);
   } else {
@@ -164,8 +308,16 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   await dialog.getByRole("button", { name: "Close sign details" }).click();
   await expect(hospital).toBeFocused();
   if (player) {
+    /**
+     * Check whether closing the enlarged view restored the same player to the preview.
+     *
+     * @param element - Video element back in the preview.
+     * @param original - Original video element held before enlargement.
+     * @returns True when both references identify the same node.
+     */
     expect(await preview.evaluate((element, original) => element === original, player)).toBe(true);
     await expect(preview).toHaveJSProperty("paused", false);
+    /** Scroll the browser back to the top to resume the test from the initial position. */
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(preview).toHaveJSProperty("paused", true);
     await hospital.scrollIntoViewIfNeeded();
@@ -173,8 +325,19 @@ test("Sign Library serves its catalogue and enlarges autoplaying word cards", as
   }
 });
 
+/**
+ * Verify that the Sign Library can retry a failed catalogue request and render the loaded signs.
+ *
+ * @param fixtures - Playwright fixture providing the browser page.
+ */
 test("Sign Library retries after a catalogue connection error", async ({ page }) => {
   const endpoint = "**/api/v1/sign-library";
+  /**
+   * Simulate a catalogue connection failure by aborting its HTTP request.
+   *
+   * @param route - Intercepted catalogue route.
+   * @returns Promise that aborts the intercepted request.
+   */
   await page.route(endpoint, route => route.abort());
   await page.goto("/sign-library");
   await expect(page.getByRole("alert")).toContainText("couldn’t reach the catalogue");
@@ -183,6 +346,12 @@ test("Sign Library retries after a catalogue connection error", async ({ page })
   await expect(page.getByText("131 signs", { exact: true })).toBeVisible();
 });
 
+/**
+ * Verify the homepage's supported sign demo, sourced chat replies, follow-up context, and
+ * keyboard focus behavior.
+ *
+ * @param fixtures - Playwright fixture providing the browser page.
+ */
 test("homepage uses a supported sign and Ask Signova answers with sources", async ({ page }) => {
   const vocabulary = await page.request.get("/api/v1/vocabulary?mode=word");
   expect(vocabulary.ok()).toBeTruthy();
@@ -221,6 +390,12 @@ test("homepage uses a supported sign and Ask Signova answers with sources", asyn
   await expect(launcher).toBeFocused();
 });
 
+/**
+ * Verify native alphabet recognition, release and repeat behavior, transcript operations, and
+ * camera cleanup.
+ *
+ * @param fixtures - Playwright fixture providing the browser page.
+ */
 test("real alphabet model confirms consecutive letters and supports transcript controls", async ({ page }) => {
   await installTestCamera(page);
   const version = await openTranslator(page, "alphabet");
@@ -246,13 +421,40 @@ test("real alphabet model confirms consecutive letters and supports transcript c
   const repeated = await confirm(page, "Confirm letter", "Beh", "ابب");
   await expect(page.locator(".transcript-english")).toHaveText("Alef Beh Beh");
   expect(repeated.stream_id).toBe(session.stream_id);
+  /**
+   * Read the test camera's current track states to verify the stream remains live.
+   *
+   * @returns Array of track state strings from the page.
+   */
+  /**
+   * Read the ready state from one camera track.
+   *
+   * @param track - MediaStreamTrack in the camera fixture.
+   * @returns The track's readyState value.
+   */
   expect(await page.evaluate(() => window.signovaTestCamera.liveTracks.map(track => track.readyState)))
     .toEqual(["live"]);
 
   const paused = waitForApi(page, "POST", /\/capture$/);
   await page.getByRole("button", { name: "Pause recognition" }).click();
   expect((await paused).ok()).toBeTruthy();
+  /**
+   * Poll for the browser to stop all test camera tracks after pausing recognition.
+   *
+   * @returns Promise resolving to whether all recorded tracks have ended.
+   */
+  /**
+   * Check in the page whether each recorded fixture track has ended.
+   *
+   * @returns True once the recorded tracks are ended.
+   */
   await expect.poll(() => page.evaluate(() =>
+    /**
+     * Check the readiness of one previously created fixture track.
+     *
+     * @param track - MediaStreamTrack to inspect.
+     * @returns True when its ready state is ended.
+     */
     window.signovaTestCamera.liveTracks.every(track => track.readyState === "ended"),
   )).toBe(true);
 
@@ -269,6 +471,11 @@ test("real alphabet model confirms consecutive letters and supports transcript c
 
   await page.getByRole("button", { name: "Copy", exact: true }).click();
   await expect(page.getByText("Confirmed transcript copied.")).toBeVisible();
+  /**
+   * Read copied transcript text from the browser's clipboard.
+   *
+   * @returns Promise for the clipboard's text.
+   */
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("السلام");
 
   const exported = waitForApi(page, "GET", /\/export$/);
@@ -298,6 +505,12 @@ test("real alphabet model confirms consecutive letters and supports transcript c
   await expect(page.getByText("Session deleted.", { exact: true })).toBeVisible();
 });
 
+/**
+ * Verify repeated word confirmation from the approved camera clip, a live switch to alphabet
+ * mode, and transcript continuity.
+ *
+ * @param fixtures - Playwright fixture providing the browser page.
+ */
 test("real word model confirms consecutive gestures and switches active streams", async ({ page }) => {
   test.skip(!wordClip, "Set SIGNOVA_E2E_WORD_CLIP to the approved hospital fixture");
   const clip = wordFrames(wordClip!);
@@ -315,6 +528,17 @@ test("real word model confirms consecutive gestures and switches active streams"
   const second = await confirm(page, "Confirm word", "karsl-92", "مستشفى مستشفى");
   expect(second.stream_id).toBe(started.stream_id);
   expect(second.status).toBe("capturing");
+  /**
+   * Read the test camera track states after word recognition confirms a sign.
+   *
+   * @returns Array of fixture track state strings from the page.
+   */
+  /**
+   * Read the current readiness state of one fixture track.
+   *
+   * @param track - MediaStreamTrack created by the browser fixture.
+   * @returns The track's readyState value.
+   */
   expect(await page.evaluate(() => window.signovaTestCamera.liveTracks.map(track => track.readyState)))
     .toEqual(["live"]);
 

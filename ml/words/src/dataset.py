@@ -15,6 +15,14 @@ from .preprocessing import (
 
 class ClipDataset(Dataset):
     def __init__(self, clips, indices, labels, train=False):
+        """Prepare a dataset of selected landmark clips and corresponding classifier targets.
+
+        :param clips: Sequence of clips holding joint coordinates and hand presence masks.
+        :param indices: Indices of the selected clips in that sequence.
+        :param labels: Integer targets aligned with the selected indices.
+        :param train: Whether to apply randomized training transforms.
+        :raises ValueError: The index and label counts differ.
+        """
         self.clips = clips
         self.indices = np.asarray(indices, dtype=int)
         self.labels = np.asarray(labels, dtype=int)
@@ -23,9 +31,18 @@ class ClipDataset(Dataset):
             raise ValueError("indices and labels must have the same length")
 
     def __len__(self):
+        """Count the selected clips exposed by this dataset.
+
+        :returns: Number of selected clip indices.
+        """
         return len(self.indices)
 
     def __getitem__(self, position):
+        """Normalize a clip, optionally augment it, and resample it into the model's feature sequence.
+
+        :param position: Zero-based position in the selected indices.
+        :returns: Pair of a float feature tensor and an integer class target.
+        """
         joints, presence = self.clips[int(self.indices[position])]
         joints = normalize(joints, presence)
         presence = presence.copy()

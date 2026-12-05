@@ -29,6 +29,14 @@ class AlphabetPredictor:
     """Load the trained full-frame checkpoint and predict one RGB image."""
 
     def __init__(self, checkpoint_path, device=None):
+        """Load and validate alphabet checkpoint weights and class indices, then prepare deterministic
+        evaluation preprocessing.
+
+        :param checkpoint_path: Path to a trained alphabet checkpoint.
+        :param device: Optional PyTorch device. Defaults to CUDA when available and CPU otherwise.
+        :raises FileNotFoundError: The checkpoint does not exist.
+        :raises ValueError: The checkpoint's class mapping or weights are missing or invalid.
+        """
         self.checkpoint_path = Path(checkpoint_path)
         if not self.checkpoint_path.is_file():
             raise FileNotFoundError(f"Checkpoint not found: {self.checkpoint_path}")
@@ -49,6 +57,7 @@ class AlphabetPredictor:
         ):
             raise ValueError("Checkpoint requires nonempty labels and integer class indices")
 
+        # Use the stored index from each (class name, index) pair to recover classifier class order.
         ordered = sorted(class_to_idx.items(), key=lambda item: item[1])
         indices = [index for _, index in ordered]
         if indices != list(range(len(ordered))):
@@ -61,7 +70,12 @@ class AlphabetPredictor:
 
     @torch.inference_mode()
     def probabilities(self, image: Image.Image) -> torch.Tensor:
-        """Return finite probabilities in checkpoint class order."""
+        """Transform a PIL image and compute its softmax scores without gradients.
+
+        :param image: Image to convert to RGB, resize, and normalize.
+        :returns: One-dimensional tensor of finite probabilities in checkpoint class order.
+        :raises ValueError: The classifier output shape or logit values are invalid.
+        """
         tensor = self.transform(as_rgb(image)).unsqueeze(0).to(self.device)
         logits = self.model(tensor)
         if logits.shape != (1, len(self.classes)) or not torch.isfinite(logits).all():
@@ -69,7 +83,12 @@ class AlphabetPredictor:
         return torch.softmax(logits[0], dim=0)
 
     def predict(self, image: Image.Image) -> dict:
-        """Return the top class and its uncalibrated softmax model score."""
+        """Select the top class from the classifier's uncalibrated softmax scores.
+
+        :param image: PIL image to classify.
+        :returns: Mapping with class index, model label, optional Arabic text, and the winning
+            score.
+        """
         probabilities = self.probabilities(image)
         index = int(probabilities.argmax().item())
         label = self.classes[index]

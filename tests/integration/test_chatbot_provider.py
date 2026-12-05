@@ -10,13 +10,23 @@ from Chatbot.service import AskRequest, build_chatbot
 
 
 def test_chatbot_sends_retrieved_facts_and_recovers_from_provider_failure():
+    """Verify that the chatbot sends retrieved facts to a local provider, skips generation for
+    unrelated questions, and falls back after provider failure.
+    """
     requests = []
 
     class Provider(BaseHTTPRequestHandler):
         def log_message(self, *_args):
+            """Suppress the HTTP fixture server's default request log.
+
+            :param _args: Logging format and arguments supplied by the request handler.
+            """
             pass
 
         def do_POST(self):
+            """Record the submitted completion request, return one scripted reply, and simulate an
+            outage on later requests.
+            """
             payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append((self.path, payload))
             if len(requests) > 1:

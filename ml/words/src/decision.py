@@ -6,6 +6,15 @@ MIN_CONFIDENCE = 0.60
 
 
 def decide(probabilities, classes, minimum_confidence=MIN_CONFIDENCE):
+    """Rank word scores and require the winning score to meet the configured confidence threshold.
+
+    :param probabilities: One-dimensional probability vector in classifier order.
+    :param classes: Class values aligned with the probability vector.
+    :param minimum_confidence: Minimum winning score for an accepted label.
+    :returns: Winning class or "not sure", up to three ranked (class, score) pairs, and the top
+        score or None.
+    :raises ValueError: The probability vector does not match the class map.
+    """
     probabilities = np.asarray(probabilities, dtype=np.float64)
     if probabilities.ndim != 1 or probabilities.size != len(classes):
         raise ValueError("probabilities must match the class map")
