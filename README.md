@@ -48,8 +48,9 @@ Signova is a web application that recognizes **Arabic Sign Language (ArSL)**
 from a live webcam feed. It runs two independent recognition models:
 
 - **Alphabet mode** recognizes 31 static hand signs for the Arabic alphabet.
-- **Words mode** recognizes 30 isolated KArSL word signs from hand and body
-  movement.
+- **Words mode** recognizes isolated KArSL word signs from hand and body
+  movement. The Sign Library covers 100 KArSL words, and the **Supported signs**
+  panel shows which words the active model recognizes.
 
 Each recognized sign is shown as a preview, and you confirm it to add it to a
 transcript. You can edit, copy or download the transcript as a text file. A
@@ -195,7 +196,7 @@ flowchart LR
         w2 --> w3["Segmenter<br/>raise hands, sign, lower"]
         w3 --> w4["32 steps x<br/>322 features"]
         w4 --> w5["Conv1D, BiLSTM<br/>and attention"]
-        w5 --> w6["30-class softmax<br/>threshold 0.60"]
+        w5 --> w6["Class softmax<br/>threshold 0.60"]
     end
 
     a7 --> C(["Candidate preview, then user confirmation"])
@@ -205,19 +206,18 @@ flowchart LR
 | | Alphabet | Words |
 | --- | --- | --- |
 | **Dataset** | [RGB Arabic Alphabets Sign Language](https://www.kaggle.com/datasets/muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset), 7,856 images | KArSL isolated signs, 3 signers × 8 repetitions |
-| **Classes** | 31 letter signs | 30 words (export), 100 words (experiment) |
+| **Classes** | 31 letter signs | 100 words in the offline benchmark. The live vocabulary comes from the active checkpoint. |
 | **Input** | One RGB hand crop, 224 × 224 | 32 time steps × 322 landmark features |
 | **Architecture** | MobileNetV3-Small, ImageNet-pretrained | Linear projection, residual Conv1D, 2-layer BiLSTM, attention pooling |
 | **Training** | 12 epochs, AdamW `1e-4`, class-weighted cross entropy, Colab T4 | 40 epochs, hidden size 96, dropout 0.4 |
-| **Recorded result** | **93.24%** test accuracy, **93.00%** macro-F1, 1,227 test images | **95.7%** mean accuracy on 30 signs, **74.2%** on 100 signs (leave-one-signer-out) |
+| **Recorded result** | **93.24%** test accuracy, **93.00%** macro-F1, 1,227 test images | **74.2%** mean accuracy on 100 signs (leave-one-signer-out) |
 | **Model card** | [ml/alphabet/reports/MODEL_CARD.md](ml/alphabet/reports/MODEL_CARD.md) | [ml/words/reports/MODEL_CARD.md](ml/words/reports/MODEL_CARD.md) |
 
 > [!IMPORTANT]
 > These numbers come from offline evaluation and do not measure live-webcam
 > accuracy. The alphabet split groups images by filename suffix, which has not
-> been verified as signer identity. The 30-word vocabulary was chosen after the
-> 100-word experiment, so its score is exploratory. Model scores are not
-> calibrated, which is why every prediction needs your confirmation.
+> been verified as signer identity. Model scores are not calibrated, which is
+> why every prediction needs your confirmation.
 
 ## Tech stack
 
